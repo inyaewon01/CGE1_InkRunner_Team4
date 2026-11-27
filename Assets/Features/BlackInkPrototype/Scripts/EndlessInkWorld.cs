@@ -85,6 +85,7 @@ namespace InkRunner.BlackInkPrototype
         }
 
         private readonly List<Platform> platforms = new List<Platform>();
+        private readonly List<GameObject> flyingObstacles = new List<GameObject>();
         private readonly List<int> variantBag = new List<int>();
         [SerializeField, HideInInspector] private Transform generatedRoot;
         private Camera worldCamera;
@@ -94,6 +95,8 @@ namespace InkRunner.BlackInkPrototype
         private Vector2 spawnPoint;
         private float nextLeft, previousGap;
         private int platformsUntilObstacle, nextObstacleVariant, previousPlatformVariant = -1;
+        private bool hasRunnerStartedMoving;
+        private bool flyingObstacleSpawned;
 
         public void Initialize(Camera camera, Rigidbody2D character, PhysicsMaterial2D material)
         {
@@ -114,6 +117,8 @@ namespace InkRunner.BlackInkPrototype
             VisibleVariantsMask = ObstacleVariantsMask = 0;
             platformsUntilObstacle = 2;
             previousGap = 0f;
+            hasRunnerStartedMoving = false;
+            flyingObstacleSpawned = false;
             nextObstacleVariant = random.Next(Mathf.Max(1, ObstacleVariantCount));
             float left = worldCamera ? CameraEdge(0f) : bodyFoot.x - 2f;
             nextLeft = Mathf.Min(left - 1f, bodyFoot.x - 0.75f);
@@ -148,6 +153,49 @@ namespace InkRunner.BlackInkPrototype
             int limit = Mathf.Max(8, maximumActivePlatforms);
             while (nextLeft < targetRight && platforms.Count < limit)
                 CreatePlatform();
+
+            // Inkwarrior가 움직이기 시작한 이후에만 비행 장애물(obstacle_4)을 순서와 무관하게 등장시킴
+            if (!hasRunnerStartedMoving && runner && runner.position.x > spawnPoint.x + 0.05f)
+            {
+                hasRunnerStartedMoving = true;
+            }
+
+            if (hasRunnerStartedMoving && !flyingObstacleSpawned)
+            {
+                flyingObstacleSpawned = true;
+                SpawnFlyingObstaclesFromPrefabs(cameraRight);
+            }
+        }
+
+        private static bool IsFlyingObstaclePrefab(GameObject prefab) =>
+            prefab != null && (prefab.GetComponent<ObstacleFlyLeft>() != null ||
+                               prefab.name.StartsWith("obstacle_4", System.StringComparison.OrdinalIgnoreCase));
+
+        private void SpawnFlyingObstaclesFromPrefabs(float cameraRight)
+        {
+            if (obstaclePrefabs == null || !generatedRoot) return;
+
+            for (int i = 0; i < obstaclePrefabs.Length; i++)
+            {
+                GameObject prefab = obstaclePrefabs[i];
+                if (!IsFlyingObstaclePrefab(prefab)) continue;
+
+                GameObject instance = Object.Instantiate(prefab, generatedRoot);
+                instance.name = $"obstacle_{i + 1}";
+
+                if (instance.TryGetComponent<ObstacleFlyLeft>(out var flyLeft))
+                {
+                    flyLeft.SpawnAt(flyLeft.GetNextSpawnPosition());
+                }
+                else
+                {
+                    instance.transform.position = new Vector3(cameraRight + 1.5f, RandomRange(0.2843376f, 3.5f), 0f);
+                    instance.SetActive(true);
+                }
+
+                flyingObstacles.Add(instance);
+                ObstacleVariantsMask |= 1 << i;
+            }
         }
 
         private float CameraEdge(float viewportX)
@@ -214,7 +262,20 @@ namespace InkRunner.BlackInkPrototype
 
         private GameObject CreateObstacle(Transform platform, float platformWidth)
         {
-            int index = nextObstacleVariant++ % ObstacleVariantCount;
+            int count = ObstacleVariantCount;
+            int index = -1;
+            for (int attempt = 0; attempt < count; attempt++)
+            {
+                int candidate = nextObstacleVariant++ % count;
+                GameObject candidatePrefab = (obstaclePrefabs != null && candidate < obstaclePrefabs.Length)
+                    ? obstaclePrefabs[candidate] : null;
+                if (!IsFlyingObstaclePrefab(candidatePrefab))
+                {
+                    index = candidate;
+                    break;
+                }
+            }
+            if (index < 0) return null;
 
             // ── 프리팹 경로: obstaclePrefabs[index]가 연결되어 있으면 인스턴스화 ──
             GameObject prefab = (obstaclePrefabs != null && index < obstaclePrefabs.Length)
@@ -333,6 +394,12 @@ namespace InkRunner.BlackInkPrototype
             return instance;
         }
 
+        private static bool IsSingleTouchEraseObstacle(GameObject obstacle)
+        {
+            return obstacle.GetComponent<ObstacleFlyLeft>() != null ||
+                   obstacle.name.StartsWith("obstacle_4", System.StringComparison.OrdinalIgnoreCase);
+        }
+
         public void PaintWhiteInk(Vector2 start, Vector2 end, float thickness)
         {
             if (thickness <= 0f) return;
@@ -344,9 +411,19 @@ namespace InkRunner.BlackInkPrototype
                 SpriteRenderer renderer = platform.obstacle.GetComponent<SpriteRenderer>();
                 if (!collider && !renderer) continue;
                 Bounds bounds = collider ? collider.bounds : renderer.bounds;
+                if (!InkPathMath.BodyIntersectsBounds(start, end, thickness, bounds)) continue;
+
+                // obstacle_4(비행 장애물)는 1회 접촉 시 즉시 삭제 (방안 A)
+                if (IsSingleTouchEraseObstacle(platform.obstacle))
+                {
+                    platform.obstacle.SetActive(false);
+                    platform.hasObstacle = false;
+                    ActiveObstacleCount--;
+                    continue;
+                }
+
                 float cellWidth = bounds.size.x / 10f;
                 if (cellWidth <= 0f) continue;
-                if (!InkPathMath.BodyIntersectsBounds(start, end, thickness, bounds)) continue;
 
                 for (int cell = 0; cell < 10; cell++)
                 {
@@ -362,6 +439,21 @@ namespace InkRunner.BlackInkPrototype
                 platform.obstacle.SetActive(false);
                 platform.hasObstacle = false;
                 ActiveObstacleCount--;
+            }
+
+            foreach (GameObject flying in flyingObstacles)
+            {
+                if (!flying || !flying.activeInHierarchy) continue;
+                Collider2D collider = flying.GetComponent<Collider2D>();
+                SpriteRenderer renderer = flying.GetComponent<SpriteRenderer>();
+                if (!collider && !renderer) continue;
+                Bounds bounds = collider ? collider.bounds : renderer.bounds;
+                if (!InkPathMath.BodyIntersectsBounds(start, end, thickness, bounds)) continue;
+
+                if (flying.TryGetComponent<ObstacleFlyLeft>(out var flyLeft))
+                    flyLeft.ReturnToPool();
+                else
+                    flying.SetActive(false);
             }
         }
         private void AddSpriteRenderer(GameObject target, Sprite sprite, int sortingOrder)
@@ -415,6 +507,7 @@ namespace InkRunner.BlackInkPrototype
             if (generatedRoot) RemoveOwnedObject(generatedRoot.gameObject);
             generatedRoot = null;
             platforms.Clear();
+            flyingObstacles.Clear();
         }
 
         private static void RemoveOwnedObject(GameObject target)
