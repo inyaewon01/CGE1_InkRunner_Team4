@@ -3,7 +3,7 @@ using UnityEngine;
 /// <summary>
 /// obstacle_3 전용 Kinematic 장애물 컴포넌트.
 /// Obstacle.cs의 충돌 판정 기능을 그대로 포함하며,
-/// Rigidbody2D(Kinematic)를 이용해 좌우로 왕복 이동합니다.
+/// Rigidbody2D(Kinematic)를 이용해 Pivot을 기준으로 원형 회전합니다.
 /// </summary>
 [RequireComponent(typeof(Collider2D))]
 [RequireComponent(typeof(Rigidbody2D))]
@@ -20,17 +20,14 @@ public class ObstacleKinematic : MonoBehaviour
     [SerializeField] private bool isInstantKill = true;
 
     // ─────────────────────────────────────────────
-    //  Kinematic 좌우 이동 설정
+    //  Kinematic 원형 회전 설정
     // ─────────────────────────────────────────────
-    [Header("좌우 이동 설정")]
-    [Tooltip("이동 속도 (단위/초)")]
-    [SerializeField] private float moveSpeed = 3f;
+    [Header("원형 회전 설정")]
+    [Tooltip("초당 회전 속도 (도/초)")]
+    [SerializeField] private float rotateSpeed = 120f;
 
-    [Tooltip("좌우 이동 거리 (스폰 위치 기준 ±)")]
-    [SerializeField] private float moveRange = 2f;
-
-    [Tooltip("시작 이동 방향 (1 = 오른쪽, -1 = 왼쪽)")]
-    [SerializeField] private float startDirection = 1f;
+    [Tooltip("시계 방향 회전 여부 (체크: 시계 방향, 해제: 반시계 방향)")]
+    [SerializeField] private bool clockwise = true;
 
     // ─────────────────────────────────────────────
     //  프로퍼티
@@ -43,8 +40,6 @@ public class ObstacleKinematic : MonoBehaviour
     // ─────────────────────────────────────────────
     private Rigidbody2D rb;
     private Collider2D  col2D;
-    private float       originX;      // 스폰 시 X 위치 (왕복 중심)
-    private float       direction;    // 현재 이동 방향 (+1 or -1)
 
     // ─────────────────────────────────────────────
     //  Unity 생명주기
@@ -55,15 +50,12 @@ public class ObstacleKinematic : MonoBehaviour
         rb    = GetComponent<Rigidbody2D>();
 
         // Kinematic 설정 강제화
-        rb.bodyType        = RigidbodyType2D.Kinematic;
-        rb.interpolation   = RigidbodyInterpolation2D.Interpolate;
+        rb.bodyType               = RigidbodyType2D.Kinematic;
+        rb.interpolation          = RigidbodyInterpolation2D.Interpolate;
         rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
 
         if (string.IsNullOrEmpty(obstacleName))
             obstacleName = gameObject.name;
-
-        originX   = transform.position.x;
-        direction = Mathf.Sign(startDirection == 0f ? 1f : startDirection);
     }
 
     private void Reset()
@@ -73,29 +65,17 @@ public class ObstacleKinematic : MonoBehaviour
 
     private void FixedUpdate()
     {
-        MoveHorizontal();
+        RotateAroundPivot();
     }
 
     // ─────────────────────────────────────────────
-    //  좌우 왕복 이동 (Kinematic MovePosition)
+    //  Pivot 기준 원형 회전 (Kinematic MoveRotation)
     // ─────────────────────────────────────────────
-    private void MoveHorizontal()
+    private void RotateAroundPivot()
     {
-        float nextX = rb.position.x + direction * moveSpeed * Time.fixedDeltaTime;
-
-        // 범위 초과 시 방향 반전 & 위치 클램핑
-        if (nextX > originX + moveRange)
-        {
-            nextX     = originX + moveRange;
-            direction = -1f;
-        }
-        else if (nextX < originX - moveRange)
-        {
-            nextX     = originX - moveRange;
-            direction = 1f;
-        }
-
-        rb.MovePosition(new Vector2(nextX, rb.position.y));
+        float dir = clockwise ? -1f : 1f;
+        float nextAngle = rb.rotation + dir * rotateSpeed * Time.fixedDeltaTime;
+        rb.MoveRotation(nextAngle);
     }
 
     // ─────────────────────────────────────────────
@@ -165,24 +145,29 @@ public class ObstacleKinematic : MonoBehaviour
     }
 
     // ─────────────────────────────────────────────
-    //  에디터 Gizmo (이동 범위 시각화)
+    //  에디터 Gizmo (회전 Pivot 및 궤적 시각화)
     // ─────────────────────────────────────────────
 #if UNITY_EDITOR
     private void OnDrawGizmosSelected()
     {
-        float cx = Application.isPlaying ? originX : transform.position.x;
-        float cy = transform.position.y;
+        Vector3 pivot = transform.position;
 
-        Gizmos.color = new Color(1f, 0.5f, 0f, 0.8f);
-        // 이동 경로 선
-        Gizmos.DrawLine(new Vector3(cx - moveRange, cy, 0f),
-                        new Vector3(cx + moveRange, cy, 0f));
-        // 좌우 끝점 표시
-        Gizmos.DrawSphere(new Vector3(cx - moveRange, cy, 0f), 0.12f);
-        Gizmos.DrawSphere(new Vector3(cx + moveRange, cy, 0f), 0.12f);
-        // 중심점
+        // 회전 중심(Pivot) 표시
         Gizmos.color = Color.yellow;
-        Gizmos.DrawSphere(new Vector3(cx, cy, 0f), 0.08f);
+        Gizmos.DrawSphere(pivot, 0.08f);
+
+        // 회전 방향/반경 가이드 원 표시
+        Gizmos.color = new Color(1f, 0.5f, 0f, 0.8f);
+        const int segments = 32;
+        const float radius = 0.5f;
+        Vector3 prev = pivot + new Vector3(radius, 0f, 0f);
+        for (int i = 1; i <= segments; i++)
+        {
+            float angle = (i / (float)segments) * Mathf.PI * 2f;
+            Vector3 next = pivot + new Vector3(Mathf.Cos(angle) * radius, Mathf.Sin(angle) * radius, 0f);
+            Gizmos.DrawLine(prev, next);
+            prev = next;
+        }
     }
 #endif
 }
