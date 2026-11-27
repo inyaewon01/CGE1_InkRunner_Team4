@@ -37,7 +37,7 @@ namespace InkRunner.BlackInkPrototype
         [Min(0.01f)] public float costPerUnit = 10f;
         [Min(0f)] public float inkRegenerationDelay = 1f;
         [Tooltip("Fraction of maximum ink restored per second while running and not holding a valid draw gesture.")]
-        [Range(0f, 1f)] public float inkRegenerationRate = 0.2f;
+        [Range(0f, 1f)] public float inkRegenerationRate = 0.35f;
         [Tooltip("run_01: head to boot sole, approximately 210 pixels / 100 PPU; excludes sword and cape.")]
         [Min(0.1f)] public float characterBodyHeight = 2.10f;
         [Range(0.05f, 1.5f)] public float thicknessRatio = 0.25f;

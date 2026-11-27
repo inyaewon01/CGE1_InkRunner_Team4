@@ -692,7 +692,7 @@ MonoBehaviour:
   maximumInk: 100
   costPerUnit: 10
   inkRegenerationDelay: 1
-  inkRegenerationRate: 0.2
+  inkRegenerationRate: 0.35
   characterBodyHeight: 0.4
   thicknessRatio: 0.25
   minimumPointSpacingRatio: 0.025
