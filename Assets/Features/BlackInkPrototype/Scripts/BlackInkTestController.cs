@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Serialization;
 
 namespace InkRunner.BlackInkPrototype
 {
@@ -33,15 +34,28 @@ namespace InkRunner.BlackInkPrototype
         [Range(0.15f, 0.55f)] public float groundViewportY = 0.27f;
 
         [Header("Ink / measured reference pose")]
-        [Min(0.01f)] public float maximumInk = 100f;
-        [Min(0.01f)] public float costPerUnit = 10f;
+        [InspectorName("Black Maximum Ink"), Min(0.01f)] public float maximumInk = 75f;
+        [InspectorName("Black Cost Per Unit"), Min(0.01f)] public float costPerUnit = 10f;
+        [Min(0f)] public float blackInkRecoveryPerSecond = 25f;
+        [Min(0.01f)] public float maximumWhiteInk = 250f;
+        [Min(0.01f)] public float whiteCostPerUnit = 10f;
+        [Min(0f)] public float whiteInkRecoveryPerSecond = 75f;
         [Min(0f)] public float inkRegenerationDelay = 1f;
-        [Tooltip("Fraction of maximum ink restored per second while running and not holding a valid draw gesture.")]
-        [Range(0f, 1f)] public float inkRegenerationRate = 0.35f;
+        [FormerlySerializedAs("inkRegenerationRate"), SerializeField, HideInInspector]
+        private float legacyInkRegenerationRate = -1f;
+
+        // Preserve the normalized black-ink API used by existing editor tools.
+        public float inkRegenerationRate
+        {
+            get => blackInkRecoveryPerSecond / maximumInk;
+            set => blackInkRecoveryPerSecond = maximumInk * Mathf.Max(0f, value);
+        }
         [Tooltip("run_01: head to boot sole, approximately 210 pixels / 100 PPU; excludes sword and cape.")]
         [Min(0.1f)] public float characterBodyHeight = 2.10f;
         [Range(0.05f, 1.5f)] public float thicknessRatio = 0.25f;
         [Min(0.001f)] public float minimumPointSpacingRatio = 0.025f;
+        [Tooltip("Minimum cursor-driven length before a new stroke is created, in world units.")]
+        [Min(0.001f)] public float minimumStrokeLength = 0.1f;
         public bool clearPreviousOnNewStroke;
 
         [Header("Trial")]
@@ -49,10 +63,14 @@ namespace InkRunner.BlackInkPrototype
         [Min(0.1f)] public float runSpeed = 1.8f;
         [Tooltip("Legacy two-platform trial only. In endless mode use EndlessInkWorld Minimum / Maximum Platform Gap.")]
         [Min(0f)] public float platformGap = 3f;
-        [Tooltip("Maximum walkable / drawable slope. Steeper contacts block forward movement.")]
-        [Range(5f, 80f)] public float maximumSlope = 60f;
+        [Tooltip("Maximum walkable slope. Steeper contacts block forward movement.")]
+        [Range(5f, 80f)] public float maximumSlope = 55f;
         [Tooltip("Maximum grounded step height as a fraction of the fixed character body height.")]
-        [Range(0f, 0.8f)] public float maximumStepRatio = 0.4f;
+        [Range(0f, 0.8f)] public float maximumStepRatio = 0.6f;
+        [Tooltip("Front-facing black ink must also be unwalkable before this death angle applies.")]
+        [Range(5f, 90f)] public float inkWallDeathAngle = 55f;
+        [Tooltip("Connected blocking ink must rise above this multiple of the fixed body height.")]
+        [Min(0f)] public float inkWallDeathHeightRatio = 1f;
         public float failureY = -5f;
         public Rect drawingBounds = new Rect(-12f, -3f, 28f, 7.5f);
 
@@ -66,7 +84,18 @@ namespace InkRunner.BlackInkPrototype
 
         public enum TrialState { Preparing, Running, Failed, Complete }
         public TrialState State { get; private set; }
-        public float CurrentInk { get; private set; }
+        public float BlackInk { get; private set; }
+        public float WhiteInk { get; private set; }
+        public float CurrentInk
+        {
+            get => whiteInk ? WhiteInk : BlackInk;
+            private set
+            {
+                if (whiteInk) WhiteInk = value;
+                else BlackInk = value;
+            }
+        }
+        public float SelectedCostPerUnit => whiteInk ? whiteCostPerUnit : costPerUnit;
         public float Thickness => characterBodyHeight * thicknessRatio;
         public float MinimumPointSpacing => characterBodyHeight * minimumPointSpacingRatio;
         public int StrokeCount => strokes.Count;
@@ -90,20 +119,35 @@ namespace InkRunner.BlackInkPrototype
         private Vector2 previousScreen;
         private bool held, suppressUntilRelease, hasAnchor, focused = true;
         private bool validDrawHeld;
+        private bool drawingWhiteInk;
         private float inkRegenerationReadyAt;
+        private float whiteInkRegenerationReadyAt;
         private int strokeDirection;
+        private bool verticalStroke;
         private float preparationRemaining;
+        private bool countdownPaused;
+        private float timeScaleBeforeCountdown = 1f;
         private readonly ContactPoint2D[] groundContacts = new ContactPoint2D[32];
         private readonly RaycastHit2D[] groundHits = new RaycastHit2D[16];
         private bool wasSupported;
         private bool stepLiftPending;
         private readonly RaycastHit2D[] stepHits = new RaycastHit2D[16];
         private readonly Collider2D[] stepOverlaps = new Collider2D[16];
+        private struct InkWallFace
+        {
+            public PolygonCollider2D collider;
+            public Vector2 start, end;
+            public Bounds reach;
+            public bool connected;
+        }
+        private readonly List<InkWallFace> inkWallFaces = new List<InkWallFace>();
+        private readonly List<int> connectedInkWallFaces = new List<int>();
         private string feedback = "Draw across the gap before the runner arrives.";
         private string failureReason;
 
         private void Awake()
         {
+            MigrateInkRecovery();
             if (!character || !characterBody || !drawingCamera || !inkRoot || !inkMaterial)
             {
                 Debug.LogError("BlackInkTestScene has missing references. Use Tools > InkRunner > Rebuild Black Ink Test Scene.", this);
@@ -144,14 +188,16 @@ namespace InkRunner.BlackInkPrototype
             // Losing pointer focus ends painting, but must not pause the countdown or run.
             if (State == TrialState.Preparing)
             {
-                preparationRemaining = Mathf.Max(0f, preparationRemaining - Time.deltaTime);
+                preparationRemaining = Mathf.Max(0f, preparationRemaining - Time.unscaledDeltaTime);
                 if (preparationRemaining <= 0f)
                 {
+                    ResumeAfterCountdown();
                     State = TrialState.Running;
+                    feedback = "Left drag draws ink. Right click switches color.";
                     if (characterAnimator) characterAnimator.speed = 1f;
                 }
             }
-            if (character.position.y < failureY && State != TrialState.Failed) Finish(TrialState.Failed);
+            if (State == TrialState.Running && character.position.y < failureY) Finish(TrialState.Failed);
             if (!endlessMode && State == TrialState.Running && arrivalPlatform &&
                 characterBody.bounds.center.x > arrivalPlatform.bounds.min.x + 0.65f &&
                 characterBody.IsTouching(arrivalPlatform)) Finish(TrialState.Complete);
@@ -165,13 +211,52 @@ namespace InkRunner.BlackInkPrototype
             UpdateHud();
         }
 
+        private void PauseForCountdown()
+        {
+            if (!countdownPaused) timeScaleBeforeCountdown = Time.timeScale;
+            countdownPaused = true;
+            Time.timeScale = 0f;
+        }
+
+        private void ResumeAfterCountdown()
+        {
+            if (!countdownPaused) return;
+            Time.timeScale = timeScaleBeforeCountdown;
+            countdownPaused = false;
+        }
+
         private void RegenerateInk()
         {
-            if (State != TrialState.Running || validDrawHeld) return;
-            float recoverySeconds = Mathf.Max(0f,
-                Time.time - Mathf.Max(inkRegenerationReadyAt, Time.time - Time.deltaTime));
-            CurrentInk = Mathf.Min(maximumInk,
-                CurrentInk + maximumInk * inkRegenerationRate * recoverySeconds);
+            if (State != TrialState.Running) return;
+            float frameStart = Time.time - Time.deltaTime;
+            if (!validDrawHeld || drawingWhiteInk)
+            {
+                float seconds = Mathf.Max(0f, Time.time - Mathf.Max(inkRegenerationReadyAt, frameStart));
+                BlackInk = Mathf.Min(maximumInk, BlackInk + blackInkRecoveryPerSecond * seconds);
+            }
+            if (!validDrawHeld || !drawingWhiteInk)
+            {
+                float seconds = Mathf.Max(0f, Time.time - Mathf.Max(whiteInkRegenerationReadyAt, frameStart));
+                WhiteInk = Mathf.Min(maximumWhiteInk, WhiteInk + whiteInkRecoveryPerSecond * seconds);
+            }
+        }
+
+        private void EndInkInput()
+        {
+            if (validDrawHeld)
+            {
+                if (drawingWhiteInk) whiteInkRegenerationReadyAt = Time.time + inkRegenerationDelay;
+                else inkRegenerationReadyAt = Time.time + inkRegenerationDelay;
+            }
+            validDrawHeld = false;
+        }
+
+        private void MigrateInkRecovery()
+        {
+            if (legacyInkRegenerationRate < 0f) return;
+            blackInkRecoveryPerSecond = maximumInk * legacyInkRegenerationRate;
+            whiteInkRecoveryPerSecond = blackInkRecoveryPerSecond;
+            legacyInkRegenerationRate = -1f;
         }
 
         private void FixedUpdate()
@@ -192,29 +277,31 @@ namespace InkRunner.BlackInkPrototype
                 return;
             }
 
-            float minimumNormalY = Mathf.Cos(maximumSlope * Mathf.Deg2Rad) - 0.0001f;
+            float minimumNormalY = Mathf.Cos(maximumSlope * Mathf.Deg2Rad);
             Vector2 normal = Vector2.zero;
             bool wall = false;
             var filter = new ContactFilter2D();
             filter.NoFilter();
             filter.useTriggers = false;
             int count = characterBody.GetContacts(filter, groundContacts);
+            int actualContactCount = count;
             for (int i = 0; i < count; i++)
             {
                 var contact = groundContacts[i];
                 Collider2D surface = contact.collider == characterBody ? contact.otherCollider : contact.collider;
                 Vector2 n = SurfaceNormal(surface, contact.point, contact.normal);
-                if (n.x < -0.01f && n.y < minimumNormalY && n.y > -0.1f) wall = true;
-                if (n.y >= minimumNormalY && n.y > normal.y &&
+                if (n.x < -0.01f && n.y <= minimumNormalY && n.y > -0.1f)
+                {
+                    bool lowInkEdge = TryInkStepCorner(surface, contact.point.x, out Vector2 entry, out Vector2 entryNormal) &&
+                        entryNormal.y > minimumNormalY &&
+                        entry.y <= characterBody.bounds.min.y + Mathf.Max(0.001f, characterBodyHeight * 0.01f);
+                    if (!lowInkEdge) wall = true;
+                }
+                if (n.y > minimumNormalY && n.y > normal.y &&
                     groundContacts[i].point.y <= characterBody.bounds.center.y)
                     normal = n;
             }
-            if (wasSupported && normal != Vector2.zero && TryStepUp(filter))
-            {
-                wasSupported = false;
-                stepLiftPending = true;
-                return;
-            }
+
             // Only recover an immediately adjacent support after a grounded step.
             // There is no position snap, long downward ray, or attachment across a cliff.
             if (normal == Vector2.zero && wasSupported && velocity.y <= 0.01f)
@@ -222,10 +309,17 @@ namespace InkRunner.BlackInkPrototype
                 count = characterBody.Cast(Vector2.down, filter, groundHits, 0.02f);
                 for (int i = 0; i < count; i++)
                 {
-                    Vector2 n = groundHits[i].normal;
-                    if (n.y >= minimumNormalY && n.y > normal.y) normal = n;
+                    Vector2 n = SurfaceNormal(groundHits[i].collider, groundHits[i].point, groundHits[i].normal);
+                    if (n.y > minimumNormalY && n.y > normal.y) normal = n;
                 }
             }
+            if (normal != Vector2.zero && TryStepUp(filter))
+            {
+                wasSupported = false;
+                stepLiftPending = true;
+                return;
+            }
+            if (TryKillAtInkWall(actualContactCount, normal != Vector2.zero)) return;
             wasSupported = normal != Vector2.zero;
             if (wasSupported)
             {
@@ -239,49 +333,154 @@ namespace InkRunner.BlackInkPrototype
             character.linearVelocity = velocity;
         }
 
+        private bool TryKillAtInkWall(int contactCount, bool grounded)
+        {
+            Bounds body = characterBody.bounds;
+            float skin = Mathf.Max(0.001f, characterBodyHeight * 0.01f);
+            float normalLimit = Mathf.Cos(Mathf.Max(maximumSlope, inkWallDeathAngle) * Mathf.Deg2Rad);
+            for (int i = 0; i < contactCount; i++)
+            {
+                ContactPoint2D contact = groundContacts[i];
+                Collider2D surface = contact.collider == characterBody ? contact.otherCollider : contact.collider;
+                if (!(surface is PolygonCollider2D inkCollider) || !surface.GetComponent<InkStrokeGeometry>()) continue;
+                Vector2 n = SurfaceNormal(surface, contact.point, contact.normal);
+                if (n.x >= -0.01f || n.y < -0.01f || n.y > normalLimit ||
+                    contact.point.x <= body.center.x || contact.point.y <= body.min.y + skin) continue;
+                // A foot-first airborne landing is not a frontal wall impact.
+                if (!grounded && contact.point.y < body.center.y) continue;
+                if (!InkWallExceedsHeight(inkCollider, contact.point, normalLimit, body.min.y)) continue;
+                var collision = character.GetComponent<InkWarriorCollision>();
+                if (collision) collision.Die("높은 검은 잉크 벽 충돌");
+                else Fail("높은 검은 잉크 벽 충돌");
+                return true;
+            }
+            return false;
+        }
+
+        private bool InkWallExceedsHeight(PolygonCollider2D struck, Vector2 contact, float normalLimit, float footY)
+        {
+            inkWallFaces.Clear();
+            connectedInkWallFaces.Clear();
+            int seed = -1;
+            float nearest = float.PositiveInfinity;
+            float skin = Mathf.Max(0.001f, characterBodyHeight * 0.01f);
+            foreach (InkStrokeGeometry stroke in strokes)
+            {
+                if (!stroke || !stroke.isActiveAndEnabled ||
+                    !stroke.TryGetComponent(out PolygonCollider2D collider) || !collider.enabled) continue;
+                Vector2[] outline = collider.GetPath(0);
+                float orientation = Mathf.Sign(collider.transform.lossyScale.x * collider.transform.lossyScale.y);
+                for (int edge = 0; edge < outline.Length; edge++)
+                {
+                    Vector2 a = collider.transform.TransformPoint(outline[edge]);
+                    Vector2 b = collider.transform.TransformPoint(outline[(edge + 1) % outline.Length]);
+                    Vector2 delta = b - a;
+                    if (delta.sqrMagnitude < 0.00000001f) continue;
+                    Vector2 n = orientation * new Vector2(-delta.y, delta.x).normalized;
+                    if (n.x >= -0.01f || n.y < -0.01f || n.y > normalLimit) continue;
+                    Bounds reach = new Bounds((a + b) * 0.5f,
+                        new Vector3(Mathf.Abs(delta.x), Mathf.Abs(delta.y), 1f));
+                    reach.Expand(Thickness * 2f + skin);
+                    inkWallFaces.Add(new InkWallFace { collider = collider, start = a, end = b, reach = reach });
+                    if (collider != struck) continue;
+                    float t = Mathf.Clamp01(Vector2.Dot(contact - a, delta) / delta.sqrMagnitude);
+                    float distance = (contact - a - delta * t).sqrMagnitude;
+                    if (distance >= nearest) continue;
+                    nearest = distance;
+                    seed = inkWallFaces.Count - 1;
+                }
+            }
+            if (seed < 0 || nearest > (Thickness + skin) * (Thickness + skin)) return false;
+            InkWallFace first = inkWallFaces[seed];
+            first.connected = true;
+            inkWallFaces[seed] = first;
+            connectedInkWallFaces.Add(seed);
+            float heightLimit = footY + characterBodyHeight * inkWallDeathHeightRatio;
+            for (int cursor = 0; cursor < connectedInkWallFaces.Count; cursor++)
+            {
+                InkWallFace face = inkWallFaces[connectedInkWallFaces[cursor]];
+                if (Mathf.Max(face.start.y, face.end.y) > heightLimit + 0.0001f) return true;
+                for (int next = 0; next < inkWallFaces.Count; next++)
+                {
+                    InkWallFace candidate = inkWallFaces[next];
+                    if (candidate.connected || !face.reach.Intersects(candidate.reach)) continue;
+                    if (face.collider != candidate.collider)
+                    {
+                        ColliderDistance2D separation = face.collider.Distance(candidate.collider);
+                        if (!separation.isValid || separation.distance > skin) continue;
+                    }
+                    candidate.connected = true;
+                    inkWallFaces[next] = candidate;
+                    connectedInkWallFaces.Add(next);
+                }
+            }
+            return false;
+        }
         private bool TryStepUp(ContactFilter2D filter)
         {
             float limit = characterBodyHeight * maximumStepRatio;
             if (limit <= 0f || runSpeed <= 0f) return false;
             Bounds body = characterBody.bounds;
             float skin = Mathf.Max(0.001f, characterBodyHeight * 0.01f);
-            float minimumNormalY = Mathf.Cos(maximumSlope * Mathf.Deg2Rad) - 0.0001f;
+            float minimumNormalY = Mathf.Cos(maximumSlope * Mathf.Deg2Rad);
             if (!TryStepSurface(new Vector2(body.center.x, body.min.y + skin),
                     characterBodyHeight * 0.5f, filter, minimumNormalY, out RaycastHit2D support)) return false;
             Vector2 supportPoint = support.point;
             Vector2 groundNormal = SurfaceNormal(support.collider, support.point, support.normal);
+            // Allow the capsule's normal clearance on a slope, but not a floor below an airborne body.
+            float supportClearance = body.extents.x * (1f / groundNormal.y - 1f);
+            if (body.min.y - supportPoint.y > supportClearance + Mathf.Max(0.02f, skin * 2f)) return false;
             int count = characterBody.Cast(Vector2.right, filter, stepHits, runSpeed * Time.fixedDeltaTime + skin);
             RaycastHit2D front = default;
             for (int i = 0; i < count; i++)
             {
                 RaycastHit2D hit = stepHits[i];
                 Vector2 n = SurfaceNormal(hit.collider, hit.point, hit.normal);
-                if (n.x < -0.01f && n.y < minimumNormalY && n.y > -0.1f &&
+                if (n.x < -0.01f && n.y <= minimumNormalY && n.y > -0.1f &&
                     (!front.collider || hit.distance < front.distance)) front = hit;
             }
             if (!front.collider || IsStepObstacle(front.collider)) return false;
 
-            float baseline = supportPoint.y - groundNormal.x / groundNormal.y * (front.point.x - supportPoint.x);
+            float baseline = supportPoint.y;
             Vector2 probe = new Vector2(front.point.x + skin, baseline + limit + skin);
-            if (!TryStepSurface(probe, limit + skin * 2f, filter, minimumNormalY, out RaycastHit2D top))
-                return false;
-            Vector2 topNormal = SurfaceNormal(top.collider, top.point, top.normal);
-            float height = top.point.y + topNormal.x / topNormal.y * skin - baseline;
+            bool inkEntrance = TryInkStepCorner(front.collider, front.point.x,
+                out Vector2 corner, out Vector2 topNormal) && topNormal.y > minimumNormalY;
+            if (!inkEntrance)
+            {
+                RaycastHit2D top = default;
+                topNormal = Vector2.zero;
+                for (float offset = skin; offset <= body.size.x + skin; offset += skin)
+                {
+                    probe.x = front.point.x + offset;
+                    if (!TryStepSurface(probe, limit + skin * 2f, filter, 0.0001f, out top))
+                        return false;
+                    topNormal = SurfaceNormal(top.collider, top.point, top.normal);
+                    if (topNormal.y > minimumNormalY) break;
+                }
+                if (topNormal.y <= minimumNormalY) return false;
+                corner = new Vector2(front.point.x,
+                    top.point.y + topNormal.x / topNormal.y * (probe.x - front.point.x));
+            }
+            float height = corner.y - baseline;
             if (height <= skin || height > limit + 0.0001f) return false;
-            Vector2 landingProbe = probe + new Vector2(body.size.x, -topNormal.x / topNormal.y * body.size.x);
+            float entryAdvance = Mathf.Max(skin * 2f, runSpeed * Time.fixedDeltaTime);
+            Vector2 landingProbe = corner + new Vector2(entryAdvance,
+                limit + skin - topNormal.x / topNormal.y * entryAdvance);
             if (!TryStepSurface(landingProbe, limit + skin * 2f,
                     filter, minimumNormalY, out RaycastHit2D landing) ||
-                Mathf.Abs(landing.point.y - top.point.y) > Mathf.Tan(maximumSlope * Mathf.Deg2Rad) * body.size.x + skin) return false;
-
-            // Require continuous supporting floor up to the riser, including edge-only terrain.
+                Mathf.Abs(landing.point.y - corner.y) >
+                    Mathf.Tan(maximumSlope * Mathf.Deg2Rad) * entryAdvance + skin) return false;
+            // Follow the actual lower ink surface rather than extending one contact's slope across the seam.
+            float floorY = supportPoint.y;
+            float floorReach = skin * (2f + Mathf.Tan(maximumSlope * Mathf.Deg2Rad));
             for (float x = body.center.x; x < front.point.x; x += skin)
             {
-                float floorY = supportPoint.y - groundNormal.x / groundNormal.y * (x - supportPoint.x);
-                if (!TryStepSurface(new Vector2(x, floorY + skin), skin * 2f,
-                        filter, minimumNormalY, out _)) return false;
+                if (!TryStepSurface(new Vector2(x, floorY + floorReach), floorReach * 2f,
+                        filter, minimumNormalY, out RaycastHit2D floor)) return false;
+                floorY = floor.point.y;
             }
 
-            float lift = top.point.y - body.min.y + skin;
+            float lift = corner.y - body.min.y + skin;
             if (lift <= 0f) return false;
             count = characterBody.Cast(Vector2.up, filter, stepHits, lift);
             for (int i = 0; i < count; i++)
@@ -293,7 +492,7 @@ namespace InkRunner.BlackInkPrototype
                 if (stepOverlaps[i].attachedRigidbody != character) return false;
 
             Vector2 raisedCenter = (Vector2)body.center + Vector2.up * lift;
-            float landingDistance = Mathf.Max(0f, front.point.x + body.size.x - body.center.x);
+            float landingDistance = entryAdvance;
             count = Physics2D.CapsuleCast(raisedCenter, body.size, characterBody.direction,
                 character.rotation, Vector2.right, filter, stepHits, landingDistance);
             if (count == stepHits.Length) return false;
@@ -301,14 +500,37 @@ namespace InkRunner.BlackInkPrototype
             {
                 RaycastHit2D hit = stepHits[i];
                 if (hit.collider.attachedRigidbody == character) continue;
-                if (IsStepObstacle(hit.collider) ||
-                    SurfaceNormal(hit.collider, hit.point, hit.normal).y < minimumNormalY) return false;
+                if (IsStepObstacle(hit.collider)) return false;
+                if (hit.point.y <= corner.y + skin) continue;
+                if (SurfaceNormal(hit.collider, hit.point, hit.normal).y <= minimumNormalY) return false;
             }
 
             character.MovePosition(character.position + Vector2.up * lift);
             return true;
         }
 
+        private bool TryInkStepCorner(Collider2D surface, float x, out Vector2 corner, out Vector2 normal)
+        {
+            corner = normal = Vector2.zero;
+            if (!surface) return false;
+            var ink = surface.GetComponent<InkStrokeGeometry>();
+            if (!ink || ink.PointCount < 2) return false;
+            float margin = Mathf.Max(0.001f, characterBodyHeight * 0.01f);
+            for (int i = 1; i < ink.PointCount; i++)
+            {
+                Vector2 a = ink.transform.TransformPoint(ink.Points[i - 1]);
+                Vector2 b = ink.transform.TransformPoint(ink.Points[i]);
+                float dx = b.x - a.x;
+                if (Mathf.Abs(dx) <= 0.00001f ||
+                    x < Mathf.Min(a.x, b.x) - margin || x > Mathf.Max(a.x, b.x) + margin) continue;
+                corner = Vector2.Lerp(a, b, Mathf.Clamp01((x - a.x) / dx));
+                Vector2 tangent = (b - a).normalized;
+                normal = new Vector2(-tangent.y, tangent.x);
+                if (normal.y < 0f) normal = -normal;
+                return true;
+            }
+            return false;
+        }
         private bool TryStepSurface(Vector2 origin, float distance, ContactFilter2D filter,
             float minimumNormalY, out RaycastHit2D surface)
         {
@@ -321,7 +543,7 @@ namespace InkRunner.BlackInkPrototype
                 if (!surface.collider || hit.distance < surface.distance) surface = hit;
             }
             return surface.collider && !IsStepObstacle(surface.collider) &&
-                SurfaceNormal(surface.collider, surface.point, surface.normal).y >= minimumNormalY;
+                SurfaceNormal(surface.collider, surface.point, surface.normal).y > minimumNormalY;
         }
 
         private static bool IsStepObstacle(Collider2D surface) =>
@@ -353,7 +575,7 @@ namespace InkRunner.BlackInkPrototype
 
         private void LateUpdate()
         {
-            if (!endlessMode || !drawingCamera || !characterBody) return;
+            if (State != TrialState.Running || !endlessMode || !drawingCamera || !characterBody) return;
             UpdateRunnerCamera();
             if (endlessWorld) endlessWorld.Tick();
         }
@@ -371,11 +593,12 @@ namespace InkRunner.BlackInkPrototype
 
         private void UpdateHud()
         {
-            string state = State == TrialState.Preparing ? $"READY  {preparationRemaining:0.0}s  / draw now" :
+            string state = State == TrialState.Preparing ? $"READY  {preparationRemaining:0.0}s  / wait for start" :
                 State == TrialState.Running ? (endlessMode ? "RUNNING  / endless route" : "RUNNING  / bridge the gap") :
                 State == TrialState.Failed ? (!string.IsNullOrEmpty(failureReason) ? $"GAME OVER  / {failureReason} - press Reset" : "GAME OVER  / press Reset to retry") : "CROSSED  / test complete";
-            if (hud) hud.Present(CurrentInk, maximumInk, characterBodyHeight, Thickness, costPerUnit,
-                clearPreviousOnNewStroke, PointCount, StrokeCount, state, feedback, whiteInk ? "WHITE" : "BLACK");
+            if (hud) hud.Present(BlackInk, maximumInk, characterBodyHeight, Thickness, costPerUnit,
+                clearPreviousOnNewStroke, PointCount, StrokeCount, state, feedback, whiteInk ? "WHITE" : "BLACK",
+                WhiteInk, maximumWhiteInk, whiteCostPerUnit);
             if (hud && endlessMode)
                 hud.PresentRunner(DistanceTravelled, ProjectedBodyHeightPixels, ProjectedInkThicknessPixels,
                     endlessWorld.ActivePlatformCount, endlessWorld.ActiveObstacleCount);
@@ -384,6 +607,15 @@ namespace InkRunner.BlackInkPrototype
         // Public input seam also used by deterministic editor validation; no legacy Input API.
         public void ProcessPointer(Vector2 screen, bool pressed, bool down, bool released, bool switchInk = false)
         {
+            if (State != TrialState.Running)
+            {
+                EndInkInput();
+                EndStroke();
+                held = false;
+                suppressUntilRelease = down;
+                previousScreen = screen;
+                return;
+            }
             if (switchInk && focused)
             {
                 whiteInk = !whiteInk;
@@ -399,8 +631,7 @@ namespace InkRunner.BlackInkPrototype
             {
                 if (released && held && !suppressUntilRelease && focused && InWindow(screen))
                     PaintSweep(screen, true);
-                if (validDrawHeld) inkRegenerationReadyAt = Time.time + inkRegenerationDelay;
-                validDrawHeld = false;
+                EndInkInput();
                 EndStroke();
                 held = false;
                 suppressUntilRelease = false;
@@ -412,6 +643,7 @@ namespace InkRunner.BlackInkPrototype
                 EndStroke();
                 held = true;
                 previousScreen = screen;
+                drawingWhiteInk = whiteInk;
                 // An empty tank still counts as a draw attempt until the left button is released.
                 validDrawHeld = !suppressUntilRelease && !IsOverUI(screen) && InWindow(screen) &&
                     PointAllowed(ScreenToInk(screen));
@@ -478,7 +710,7 @@ namespace InkRunner.BlackInkPrototype
             if (!InsideDrawingArea(local)) return false;
             Vector2 world = inkRoot.TransformPoint(local);
             Bounds body = characterBody.bounds;
-            body.Expand(0.035f);
+            body.Expand(Thickness * 0.5f + 0.04f);
             if (body.Contains(new Vector3(world.x, world.y, body.center.z))) return false;
             foreach (Collider2D zone in noDrawZones)
                 if (zone && zone.enabled && zone.OverlapPoint(world)) return false;
@@ -494,48 +726,25 @@ namespace InkRunner.BlackInkPrototype
 
         public bool AppendTo(Vector2 requestedEnd, bool forceShortSegment = false, Vector2 scrollDelta = default)
         {
-            if (!hasAnchor || CurrentInk <= 0f) return false;
+            if (State != TrialState.Running || !hasAnchor || CurrentInk <= 0f) return false;
             float requestedLength = Vector2.Distance(anchor, requestedEnd);
             if (requestedLength < (forceShortSegment ? 0.00001f : MinimumPointSpacing)) return false;
             float inputLength = (requestedEnd - anchor - scrollDelta).magnitude;
             if (inputLength < 0.00001f) return false;
-            float fraction = Mathf.Min(1f, CurrentInk / (inputLength * costPerUnit));
+            float fraction = Mathf.Min(1f, CurrentInk / (inputLength * SelectedCostPerUnit));
             Vector2 end = Vector2.Lerp(anchor, requestedEnd, fraction);
             float length = Vector2.Distance(anchor, end);
             if (length < 0.00001f) return false;
-            int direction = end.x >= anchor.x ? 1 : -1;
-            bool reversing = strokeDirection != 0 && strokeDirection != direction &&
-                Mathf.Abs(end.x - anchor.x) > 0.00001f;
-            bool gentle = InkPathMath.GentleSegment(anchor, end, maximumSlope);
-            // A rounded cursor at the slope limit can overshoot by one pixel.
-            // Correct only that precision error; mesh and collider share this top,
-            // and every committed segment still respects the configured angle.
-            float maxRise = Mathf.Abs(end.x - anchor.x) * Mathf.Tan(maximumSlope * Mathf.Deg2Rad);
-            float pixel = 2f * drawingCamera.orthographicSize / Mathf.Max(1, drawingCamera.pixelHeight);
-            float excess = Mathf.Abs(end.y - anchor.y) - maxRise;
-            if (!gentle && !reversing && Mathf.Abs(end.x - anchor.x) > 0.00001f &&
-                excess > 0f && excess <= pixel * 1.01f)
+            bool vertical = Mathf.Abs(end.x - anchor.x) <= 0.00001f;
+            int direction = (vertical ? end.y - anchor.y : end.x - anchor.x) >= 0f ? 1 : -1;
+            if (activeStroke && (vertical != verticalStroke || direction != strokeDirection))
             {
-                end.y = anchor.y + Mathf.Sign(end.y - anchor.y) * maxRise;
-                length = Vector2.Distance(anchor, end);
-                gentle = true;
-            }
-            // At the 40 px body scale the spacing is one pixel. A rounded mouse
-            // step can be (1, 1) even on a 20-degree line. Keep the last valid
-            // anchor until a few pixels establish the slope, instead of ending
-            // the collider at every such step. Pending input creates no ink/cost.
-            // Created-path reversals, forbidden bodies and sustained steep input still split.
-            if (!gentle && !reversing && requestedLength < MinimumPointSpacing * 6f &&
-                SegmentAllowed(anchor, end))
-                return false;
-            if (!gentle || reversing)
-            {
+                Vector2 previousEnd = anchor;
+                Vector2 previousViewOrigin = anchorViewOrigin;
                 EndStroke();
-                anchor = requestedEnd;
-                anchorViewOrigin = ScreenToInk(Vector2.zero);
-                hasAnchor = PointAllowed(requestedEnd);
-                feedback = $"Use a left-to-right or right-to-left path with slopes under {maximumSlope:0} degrees.";
-                return false;
+                anchor = previousEnd;
+                anchorViewOrigin = previousViewOrigin;
+                hasAnchor = true;
             }
             if (!SegmentAllowed(anchor, end))
             {
@@ -545,6 +754,7 @@ namespace InkRunner.BlackInkPrototype
             }
 
             bool first = !activeStroke;
+            if (first && (inputLength < minimumStrokeLength || length < minimumStrokeLength)) return false;
             int retainedPoints = first && clearPreviousOnNewStroke ? 0 : PointCount;
             int retainedSegments = first && clearPreviousOnNewStroke ? 0 : SegmentCount;
             int retainedStrokes = first && clearPreviousOnNewStroke ? 0 : strokes.Count;
@@ -568,6 +778,7 @@ namespace InkRunner.BlackInkPrototype
                 activePoints.Add(anchor);
                 PointCount++;
                 strokeDirection = direction;
+                verticalStroke = vertical;
             }
             Vector2 paintedStart = anchor;
             activePoints.Add(end);
@@ -576,12 +787,13 @@ namespace InkRunner.BlackInkPrototype
             SegmentCount++;
             CreatedLength += length;
             float chargedLength = (end - anchor - scrollDelta * fraction).magnitude;
-            CurrentInk = Mathf.Max(0f, CurrentInk - chargedLength * costPerUnit);
+            CurrentInk = Mathf.Max(0f, CurrentInk - chargedLength * SelectedCostPerUnit);
             anchor = end;
             anchorViewOrigin = ScreenToInk(Vector2.zero);
             Physics2D.SyncTransforms();
             if (whiteInk && endlessWorld)
-                endlessWorld.PaintWhiteInk(inkRoot.TransformPoint(paintedStart), inkRoot.TransformPoint(end), Thickness);
+                endlessWorld.PaintWhiteInk(inkRoot.TransformPoint(paintedStart), inkRoot.TransformPoint(end), Thickness,
+                    inkRoot.TransformVector(InkPathMath.BrushDirection(paintedStart, end)));
             feedback = $"Created {CreatedLength:0.00} world units.";
             if (CurrentInk < 0.0001f)
             {
@@ -598,10 +810,11 @@ namespace InkRunner.BlackInkPrototype
             if (!InsideDrawingArea(localEnd)) return false;
             Vector2 a = inkRoot.TransformPoint(localStart), b = inkRoot.TransformPoint(localEnd);
             Bounds body = characterBody.bounds;
-            body.Expand(0.035f);
-            if (InkPathMath.BodyIntersectsBounds(a, b, Thickness, body)) return false;
+            body.Expand(Thickness * 0.5f + 0.04f);
+            Vector2 brushDirection = inkRoot.TransformVector(InkPathMath.BrushDirection(localStart, localEnd));
+            if (InkPathMath.BodyIntersectsBounds(a, b, Thickness, body, brushDirection)) return false;
             foreach (Collider2D zone in noDrawZones)
-                if (zone && zone.enabled && InkPathMath.BodyIntersectsBounds(a, b, Thickness, zone.bounds)) return false;
+                if (zone && zone.enabled && InkPathMath.BodyIntersectsBounds(a, b, Thickness, zone.bounds, brushDirection)) return false;
             return true;
         }
 
@@ -611,6 +824,7 @@ namespace InkRunner.BlackInkPrototype
             activePoints.Clear();
             hasAnchor = false;
             strokeDirection = 0;
+            verticalStroke = false;
         }
 
         public void ResetTrial()
@@ -645,13 +859,17 @@ namespace InkRunner.BlackInkPrototype
                 Vector2 foot = new Vector2(characterBody.bounds.center.x, 0f);
                 endlessWorld.ResetWorld(foot);
             }
-            CurrentInk = maximumInk;
+            BlackInk = maximumInk;
+            WhiteInk = maximumWhiteInk;
             CreatedLength = 0f;
             whiteInk = false;
             validDrawHeld = false;
+            drawingWhiteInk = false;
             inkRegenerationReadyAt = Time.time + inkRegenerationDelay;
+            whiteInkRegenerationReadyAt = inkRegenerationReadyAt;
             preparationRemaining = preparationSeconds;
             State = TrialState.Preparing;
+            PauseForCountdown();
             wasSupported = false;
             stepLiftPending = false;
             inkThicknessPixels = characterHeightPixels * thicknessRatio;
@@ -663,15 +881,16 @@ namespace InkRunner.BlackInkPrototype
                 characterAnimator.Update(0f);
                 characterAnimator.speed = 0f;
             }
-            feedback = endlessMode ? $"Bridge the random gaps with {inkThicknessPixels:0} px ink. Obstacles are visual only." :
-                "Draw a bridge along y = 0. The mouse path is the platform TOP.";
+            feedback = "Wait for the countdown before drawing.";
             Physics2D.SyncTransforms();
             UpdateHud();
         }
 
         public void Refill()
         {
-            CurrentInk = maximumInk;
+            if (State != TrialState.Running) return;
+            BlackInk = maximumInk;
+            WhiteInk = maximumWhiteInk;
             EndStroke();
             suppressUntilRelease = true;
             feedback = "Ink refilled. Release, then start a new left drag.";
@@ -742,8 +961,7 @@ namespace InkRunner.BlackInkPrototype
         private void OnApplicationFocus(bool value)
         {
             focused = value;
-            if (validDrawHeld) inkRegenerationReadyAt = Time.time + inkRegenerationDelay;
-            validDrawHeld = false;
+            EndInkInput();
             EndStroke();
             held = false;
             suppressUntilRelease = true;
@@ -751,18 +969,25 @@ namespace InkRunner.BlackInkPrototype
 
         private void OnDisable()
         {
-            if (validDrawHeld) inkRegenerationReadyAt = Time.time + inkRegenerationDelay;
-            validDrawHeld = false;
+            ResumeAfterCountdown();
+            EndInkInput();
             EndStroke();
             held = false;
         }
 
         private void OnValidate()
         {
+            MigrateInkRecovery();
             maximumInk = Mathf.Max(0.01f, maximumInk);
             costPerUnit = Mathf.Max(0.01f, costPerUnit);
             inkRegenerationDelay = Mathf.Max(0f, inkRegenerationDelay);
-            inkRegenerationRate = Mathf.Clamp01(inkRegenerationRate);
+            maximumWhiteInk = Mathf.Max(0.01f, maximumWhiteInk);
+            whiteCostPerUnit = Mathf.Max(0.01f, whiteCostPerUnit);
+            blackInkRecoveryPerSecond = Mathf.Max(0f, blackInkRecoveryPerSecond);
+            whiteInkRecoveryPerSecond = Mathf.Max(0f, whiteInkRecoveryPerSecond);
+            BlackInk = Mathf.Clamp(BlackInk, 0f, maximumInk);
+            WhiteInk = Mathf.Clamp(WhiteInk, 0f, maximumWhiteInk);
+            minimumStrokeLength = Mathf.Max(0.001f, minimumStrokeLength);
             maximumPoints = Mathf.Max(2, maximumPoints);
             maximumSegments = Mathf.Max(1, maximumSegments);
             maximumStrokes = Mathf.Max(1, maximumStrokes);
@@ -771,6 +996,8 @@ namespace InkRunner.BlackInkPrototype
             inkThicknessPixels = Mathf.Max(1f, inkThicknessPixels);
             thicknessRatio = Mathf.Clamp(thicknessRatio, 0.05f, 1.5f);
             maximumSlope = Mathf.Clamp(maximumSlope, 5f, 80f);
+            inkWallDeathAngle = Mathf.Clamp(inkWallDeathAngle, 5f, 90f);
+            inkWallDeathHeightRatio = Mathf.Max(0f, inkWallDeathHeightRatio);
         }
     }
 }

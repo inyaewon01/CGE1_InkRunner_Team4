@@ -400,7 +400,7 @@ namespace InkRunner.BlackInkPrototype
                    obstacle.name.StartsWith("obstacle_4", System.StringComparison.OrdinalIgnoreCase);
         }
 
-        public void PaintWhiteInk(Vector2 start, Vector2 end, float thickness)
+        public void PaintWhiteInk(Vector2 start, Vector2 end, float thickness, Vector2 brushDirection = default)
         {
             if (thickness <= 0f) return;
             int required = Mathf.Clamp(Mathf.CeilToInt(whiteInkCoverageThreshold * 10f - 0.00001f), 1, 10);
@@ -411,7 +411,7 @@ namespace InkRunner.BlackInkPrototype
                 SpriteRenderer renderer = platform.obstacle.GetComponent<SpriteRenderer>();
                 if (!collider && !renderer) continue;
                 Bounds bounds = collider ? collider.bounds : renderer.bounds;
-                if (!InkPathMath.BodyIntersectsBounds(start, end, thickness, bounds)) continue;
+                if (!InkPathMath.BodyIntersectsBounds(start, end, thickness, bounds, brushDirection)) continue;
 
                 // obstacle_4(비행 장애물)는 1회 접촉 시 즉시 삭제 (방안 A)
                 if (IsSingleTouchEraseObstacle(platform.obstacle))
@@ -431,7 +431,7 @@ namespace InkRunner.BlackInkPrototype
                     if ((platform.paintedCells & bit) != 0) continue;
                     Bounds area = new Bounds(new Vector3(bounds.min.x + (cell + 0.5f) * cellWidth,
                         bounds.center.y), new Vector3(cellWidth * 0.999f, bounds.size.y, 1f));
-                    if (!InkPathMath.BodyIntersectsBounds(start, end, thickness, area)) continue;
+                    if (!InkPathMath.BodyIntersectsBounds(start, end, thickness, area, brushDirection)) continue;
                     platform.paintedCells |= bit;
                     platform.paintedCellCount++;
                 }
@@ -448,7 +448,7 @@ namespace InkRunner.BlackInkPrototype
                 SpriteRenderer renderer = flying.GetComponent<SpriteRenderer>();
                 if (!collider && !renderer) continue;
                 Bounds bounds = collider ? collider.bounds : renderer.bounds;
-                if (!InkPathMath.BodyIntersectsBounds(start, end, thickness, bounds)) continue;
+                if (!InkPathMath.BodyIntersectsBounds(start, end, thickness, bounds, brushDirection)) continue;
 
                 if (flying.TryGetComponent<ObstacleFlyLeft>(out var flyLeft))
                     flyLeft.ReturnToPool();

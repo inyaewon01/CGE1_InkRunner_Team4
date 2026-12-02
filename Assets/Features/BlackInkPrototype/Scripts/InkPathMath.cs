@@ -26,9 +26,14 @@ namespace InkRunner.BlackInkPrototype
 
         // SAT against the whole convex platform quad, not only its sampled endpoints.
         // Character AABBs are deliberately conservative around the actual capsule.
-        public static bool BodyIntersectsBounds(Vector2 a, Vector2 b, float thickness, Bounds bounds)
+        public static Vector2 BrushDirection(Vector2 a, Vector2 b) =>
+            Mathf.Abs(b.x - a.x) <= 0.00001f ? Vector2.right : Vector2.down;
+
+        public static bool BodyIntersectsBounds(Vector2 a, Vector2 b, float thickness, Bounds bounds,
+            Vector2 brushDirection = default)
         {
-            Vector2[] quad = { a, b, b + Vector2.down * thickness, a + Vector2.down * thickness };
+            if (brushDirection == Vector2.zero) brushDirection = Vector2.down;
+            Vector2[] quad = { a, b, b + brushDirection * thickness, a + brushDirection * thickness };
             Vector2 center = bounds.center;
             Vector2 extents = bounds.extents;
             if (Separated(quad, center, extents, Vector2.right) || Separated(quad, center, extents, Vector2.up))

@@ -7,7 +7,7 @@ namespace InkRunner.BlackInkPrototype
 {
     /// <summary>
     /// A single brush stroke. All points lie on its top edge in the
-    /// scrolling terrain root's local space; thickness is measured vertically down.
+    /// scrolling terrain root's local space; vertical strokes extend their thickness sideways.
     /// For solid strokes, the collision polygon contains only the opaque body. Small bristle tips and
     /// the feathered lower edge belong to the visual mesh and have no colliders.
     /// </summary>
@@ -45,11 +45,12 @@ namespace InkRunner.BlackInkPrototype
         private float textureScale = 1f;
         private float edgeRoughness = 0.65f;
         private bool hasCollision = true;
+        private Vector2 brushDirection = Vector2.down;
         private bool reversedTextureAnchor;
         private Vector2 originalTextureOrigin;
 
         public IReadOnlyList<Vector2> Points => readOnlyPoints ?? (readOnlyPoints = points.AsReadOnly());
-        public float RightmostX => points.Count == 0 ? float.NegativeInfinity : points[points.Count - 1].x;
+        public float RightmostX => points.Count == 0 ? float.NegativeInfinity : points[points.Count - 1].x + Mathf.Max(0f, brushDirection.x * thickness);
         public int PointCount => points.Count;
         public float WorldLength { get; private set; }
 
@@ -135,8 +136,12 @@ namespace InkRunner.BlackInkPrototype
                 return;
 
             Vector2 originalStart = candidatePoints.Count > 0 ? candidatePoints[0] : Vector2.zero;
-            bool reversed = candidatePoints.Count >= 2 &&
-                candidatePoints[candidatePoints.Count - 1].x < candidatePoints[0].x;
+            if (candidatePoints.Count >= 2)
+                brushDirection = InkPathMath.BrushDirection(candidatePoints[0], candidatePoints[candidatePoints.Count - 1]);
+            bool vertical = brushDirection == Vector2.right;
+            bool reversed = candidatePoints.Count >= 2 && (vertical ?
+                candidatePoints[candidatePoints.Count - 1].y < candidatePoints[0].y :
+                candidatePoints[candidatePoints.Count - 1].x < candidatePoints[0].x);
             reversedTextureAnchor = reversed;
             originalTextureOrigin = originalStart;
             points.Clear();
@@ -164,7 +169,7 @@ namespace InkRunner.BlackInkPrototype
 
         /// <summary>
         /// Pure geometry check used by editor validation: only finite paths with a
-        /// consistent, nonzero X direction can create a single-valued top surface.
+        /// consistent horizontal direction, or a vertical direction, can form one stroke.
         /// </summary>
         public static bool TryMeasureMonotonicPath(IReadOnlyList<Vector2> path,
             out float worldLength, out float rightmostX)
@@ -174,14 +179,17 @@ namespace InkRunner.BlackInkPrototype
             if (path == null || path.Count < 2 || !IsFinite(path[0]))
                 return false;
 
-            float direction = Mathf.Sign(path[path.Count - 1].x - path[0].x);
+            bool vertical = InkPathMath.BrushDirection(path[0], path[path.Count - 1]) == Vector2.right;
+            Vector2 extent = path[path.Count - 1] - path[0];
+            float direction = Mathf.Sign(vertical ? extent.y : extent.x);
             rightmostX = path[0].x;
             for (int i = 1; i < path.Count; i++)
             {
                 if (!IsFinite(path[i]))
                     return false;
                 Vector2 delta = path[i] - path[i - 1];
-                if (delta.x * direction <= CoordinateEpsilon)
+                if ((vertical ? delta.y : delta.x) * direction <= CoordinateEpsilon ||
+                    (vertical && Mathf.Abs(delta.x) > CoordinateEpsilon))
                     return false;
                 worldLength += delta.magnitude;
                 rightmostX = Mathf.Max(rightmostX, path[i].x);
@@ -268,7 +276,7 @@ namespace InkRunner.BlackInkPrototype
                 for (int i = 0; i < points.Count; i++)
                 {
                     collisionPath[i] = points[i];
-                    collisionPath[points.Count * 2 - 1 - i] = points[i] + Vector2.down * thickness;
+                    collisionPath[points.Count * 2 - 1 - i] = points[i] + brushDirection * thickness;
                 }
                 polygonCollider.pathCount = 1;
                 polygonCollider.SetPath(0, collisionPath);
@@ -290,7 +298,8 @@ namespace InkRunner.BlackInkPrototype
         {
             for (int row = 0; row < RibbonRows.Length; row++)
             {
-                vertices.Add(new Vector3(top.x, top.y - RibbonRows[row] * thickness, 0f));
+                Vector2 position = top + brushDirection * (RibbonRows[row] * thickness);
+                vertices.Add(new Vector3(position.x, position.y, 0f));
                 textureCoordinates.Add(new Vector2(arcLength / textureScale, RibbonRows[row]));
             }
         }

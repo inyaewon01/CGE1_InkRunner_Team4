@@ -21,12 +21,15 @@ namespace InkRunner.BlackInkPrototype
         private Canvas hudCanvas;
         private GraphicRaycaster raycaster;
         private RectTransform fillMask;
+        private RectTransform whiteFillMask;
         private TextMeshProUGUI inkReadout;
+        private TextMeshProUGUI whiteInkReadout;
         private TextMeshProUGUI inkColorLabel;
         private TextMeshProUGUI measurements;
         private TextMeshProUGUI stateLabel;
         private TextMeshProUGUI feedbackLabel;
         private Texture2D fillTexture;
+        private Texture2D whiteFillTexture;
         private Material brushMaterial;
         private Material frameMaterial;
         private GameObject ownedEventSystem;
@@ -57,26 +60,29 @@ namespace InkRunner.BlackInkPrototype
             raycaster = canvasObject.GetComponent<GraphicRaycaster>();
 
             var panel = Panel("Ink and test measurements", canvasObject.transform, new Vector2(22f, 22f),
-                new Vector2(546f, 246f));
-            Label("BLACK INK / ENDLESS RUNNER", panel, new Vector2(20f, 12f), new Vector2(506f, 25f),
+                new Vector2(546f, 335f));
+            Label("INK / ENDLESS RUNNER", panel, new Vector2(20f, 12f), new Vector2(506f, 25f),
                 18f, Red, FontStyles.Bold);
             inkColorLabel = Label("", panel, new Vector2(405f, 12f), new Vector2(121f, 25f),
                 18f, Red, FontStyles.Bold);
             inkColorLabel.alignment = TextAlignmentOptions.TopRight;
-            BuildGauge(panel, gaugeSource);
-            inkReadout = Label("", panel, new Vector2(22f, 100f), new Vector2(504f, 27f), 19f, Ink,
+            fillMask = BuildGauge(panel, gaugeSource, 43f, false);
+            inkReadout = Label("", panel, new Vector2(22f, 100f), new Vector2(504f, 27f), 18f, Ink,
                 FontStyles.Bold);
-            measurements = Label("", panel, new Vector2(22f, 133f), new Vector2(504f, 64f), 16f, Ink);
-            Button("Reset", panel, new Vector2(22f, 204f), () => resetAction?.Invoke());
-            Button("Refill", panel, new Vector2(164f, 204f), () => refillAction?.Invoke());
-            Label("Reset restarts the 3 s preparation.", panel, new Vector2(310f, 211f),
+            whiteFillMask = BuildGauge(panel, gaugeSource, 132f, true);
+            whiteInkReadout = Label("", panel, new Vector2(22f, 189f), new Vector2(504f, 27f), 18f, Ink,
+                FontStyles.Bold);
+            measurements = Label("", panel, new Vector2(22f, 222f), new Vector2(504f, 64f), 16f, Ink);
+            Button("Reset", panel, new Vector2(22f, 293f), () => resetAction?.Invoke());
+            Button("Refill", panel, new Vector2(164f, 293f), () => refillAction?.Invoke());
+            Label("Reset restarts the 3 s preparation.", panel, new Vector2(310f, 300f),
                 new Vector2(215f, 20f), 13f, new Color(0.37f, 0.32f, 0.27f));
 
             var instructions = Panel("Drawing instructions", canvasObject.transform, new Vector2(-22f, 22f),
                 new Vector2(462f, 111f), new Vector2(1f, 1f));
             Label("RUN AND DRAW INK", instructions, new Vector2(18f, 12f), new Vector2(426f, 25f),
                 18f, Red, FontStyles.Bold);
-            Label("Left drag: draw ink bridges across the gaps.\nObstacles are visual only. Refill restores ink.\nReset starts a fresh run.",
+            Label("Wait for countdown. Left drag draws ink.\nRight click switches ink. Refill restores ink.\nReset starts a fresh run.",
                 instructions, new Vector2(18f, 43f), new Vector2(426f, 58f), 16f, Ink);
 
             var status = Panel("Run status", canvasObject.transform, new Vector2(0f, -22f),
@@ -89,7 +95,8 @@ namespace InkRunner.BlackInkPrototype
         }
 
         public void Present(float current, float maximum, float bodyHeight, float thickness, float costPerUnit,
-            bool replace, int points, int strokes, string state, string feedback, string inkColor)
+            bool replace, int points, int strokes, string state, string feedback, string inkColor,
+            float whiteCurrent = 0f, float whiteMaximum = 250f, float whiteCostPerUnit = 10f)
         {
             if (hudCanvas == null)
                 return;
@@ -101,7 +108,13 @@ namespace InkRunner.BlackInkPrototype
             fillMask.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, FillWidth * fraction);
             fillMask.gameObject.SetActive(fraction > 0f);
             float availableLength = costPerUnit > 0f ? value / costPerUnit : 0f;
-            inkReadout.text = $"INK  {value:0.0} / {Mathf.Max(0f, maximum):0.0}     |     {availableLength:0.00} u available";
+            inkReadout.text = $"BLACK  {value:0.0} / {Mathf.Max(0f, maximum):0.0}   |   {availableLength:0.00} u available";
+            float whiteValue = Mathf.Clamp(whiteCurrent, 0f, Mathf.Max(0f, whiteMaximum));
+            float whiteFraction = whiteMaximum > 0f ? Mathf.Clamp01(whiteValue / whiteMaximum) : 0f;
+            whiteFillMask.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, FillWidth * whiteFraction);
+            whiteFillMask.gameObject.SetActive(whiteFraction > 0f);
+            float whiteAvailableLength = whiteCostPerUnit > 0f ? whiteValue / whiteCostPerUnit : 0f;
+            whiteInkReadout.text = $"WHITE  {whiteValue:0.0} / {Mathf.Max(0f, whiteMaximum):0.0}   |   {whiteAvailableLength:0.00} u available";
             inkColorLabel.text = inkColor;
             measurements.text = $"BODY  {bodyHeight:0.000} u     |     THICKNESS  {thickness:0.000} u\n" +
                                 $"COST  {costPerUnit:0.0} / u     |     PREVIOUS  {(replace ? "REPLACE" : "KEEP")}\n" +
@@ -142,20 +155,24 @@ namespace InkRunner.BlackInkPrototype
             return false;
         }
 
-        private void BuildGauge(RectTransform panel, Texture2D source)
+        private RectTransform BuildGauge(RectTransform panel, Texture2D source, float top, bool white)
         {
-            var gauge = Rect("Ink gauge (500 x 50)", panel, new Vector2(22f, 43f), new Vector2(500f, 50f));
+            var gauge = Rect((white ? "White" : "Black") + " ink gauge (500 x 50)", panel,
+                new Vector2(22f, top), new Vector2(500f, 50f));
             var empty = Rect("Empty interior", gauge, new Vector2(50f, 17f), new Vector2(FillWidth, 20f));
             var emptyImage = empty.gameObject.AddComponent<Image>();
-            emptyImage.color = new Color(0.68f, 0.65f, 0.59f, 0.48f);
+            emptyImage.color = white ? new Color(0.32f, 0.29f, 0.26f, 0.65f) :
+                new Color(0.68f, 0.65f, 0.59f, 0.48f);
             emptyImage.raycastTarget = false;
 
-            fillMask = Rect("Ink visibility mask", gauge, new Vector2(50f, 17f), new Vector2(FillWidth, 20f));
-            fillMask.gameObject.AddComponent<RectMask2D>();
-            var fill = Rect("Black ink texture (fixed width)", fillMask, Vector2.zero, new Vector2(FillWidth, 20f));
+            var mask = Rect("Ink visibility mask", gauge, new Vector2(50f, 17f), new Vector2(FillWidth, 20f));
+            mask.gameObject.AddComponent<RectMask2D>();
+            var fill = Rect((white ? "White" : "Black") + " ink texture (fixed width)", mask,
+                Vector2.zero, new Vector2(FillWidth, 20f));
             var fillImage = fill.gameObject.AddComponent<RawImage>();
-            fillTexture = CreateInkTexture();
-            fillImage.texture = fillTexture;
+            if (white) whiteFillTexture = CreateInkTexture(true);
+            else fillTexture = CreateInkTexture(false);
+            fillImage.texture = white ? whiteFillTexture : fillTexture;
             fillImage.raycastTarget = false;
 
             if (source == null)
@@ -163,11 +180,11 @@ namespace InkRunner.BlackInkPrototype
                 // Missing art remains visible as an explicit diagnostic, while all controls still work.
                 Label("INK GAUGE SOURCE MISSING", gauge, new Vector2(45f, 0f), new Vector2(455f, 50f),
                     18f, Red, FontStyles.Bold);
-                return;
+                return mask;
             }
 
             var shader = gaugeShader != null ? gaugeShader : Shader.Find("InkRunner/BlackInkPrototype/InkGaugeUI");
-            if (shader != null)
+            if (shader != null && frameMaterial == null)
             {
                 brushMaterial = new Material(shader) { name = "InkGauge Brush Crop (runtime)" };
                 brushMaterial.SetFloat("_SourceMode", 1f);
@@ -201,6 +218,7 @@ namespace InkRunner.BlackInkPrototype
             // 388 : 325 preserves the brush's source aspect in its approximately 50 x 50 area.
             SourcePart("Brush illustration", gauge, source, new Rect(25f, 165f, 388f, 325f),
                 new Vector2(0f, 4f), new Vector2(50f, 50f * 325f / 388f), brushMaterial);
+            return mask;
         }
 
         private static void SourcePart(string name, Transform parent, Texture2D source, Rect pixelsFromTop,
@@ -216,13 +234,13 @@ namespace InkRunner.BlackInkPrototype
             raw.raycastTarget = false;
         }
 
-        private static Texture2D CreateInkTexture()
+        private static Texture2D CreateInkTexture(bool white)
         {
             const int width = 512;
             const int height = 32;
             var texture = new Texture2D(width, height, TextureFormat.RGBA32, false)
             {
-                name = "BlackInk Gauge Grain (runtime)",
+                name = (white ? "WhiteInk" : "BlackInk") + " Gauge Grain (runtime)",
                 filterMode = FilterMode.Bilinear,
                 wrapMode = TextureWrapMode.Clamp
             };
@@ -230,11 +248,13 @@ namespace InkRunner.BlackInkPrototype
             for (int y = 0; y < height; y++)
             for (int x = 0; x < width; x++)
             {
-                // Opaque black body, subtle horizontal grain; only the mask changes width.
+                // Opaque pigment with horizontal grain; only the mask changes width.
                 uint hash = (uint)(x * 374761393u + y * 668265263u);
                 hash = (hash ^ (hash >> 13)) * 1274126177u;
                 byte shade = (byte)(7 + ((hash >> 25) & 7) + (y % 5 == 0 ? 4 : 0));
-                pixels[y * width + x] = new Color32(shade, (byte)(shade + 1), shade, 255);
+                pixels[y * width + x] = white ?
+                    new Color32((byte)(255 - shade), (byte)(254 - shade), (byte)(255 - shade), 255) :
+                    new Color32(shade, (byte)(shade + 1), shade, 255);
             }
             texture.SetPixels32(pixels);
             texture.Apply(false, true);
@@ -340,9 +360,11 @@ namespace InkRunner.BlackInkPrototype
             raycaster = null;
             blockingRects.Clear();
             Release(fillTexture);
+            Release(whiteFillTexture);
             Release(brushMaterial);
             Release(frameMaterial);
             fillTexture = null;
+            whiteFillTexture = null;
             brushMaterial = null;
             frameMaterial = null;
         }

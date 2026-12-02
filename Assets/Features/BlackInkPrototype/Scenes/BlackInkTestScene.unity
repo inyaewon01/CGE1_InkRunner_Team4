@@ -689,10 +689,13 @@ MonoBehaviour:
   originalCharacterBodyHeight: 2.1
   runnerViewportX: 0.08
   groundViewportY: 0.27
-  maximumInk: 100
+  maximumInk: 75
   costPerUnit: 10
+  blackInkRecoveryPerSecond: 25
+  maximumWhiteInk: 250
+  whiteCostPerUnit: 10
+  whiteInkRecoveryPerSecond: 75
   inkRegenerationDelay: 1
-  inkRegenerationRate: 0.35
   characterBodyHeight: 0.4
   thicknessRatio: 0.25
   minimumPointSpacingRatio: 0.025
@@ -700,8 +703,8 @@ MonoBehaviour:
   preparationSeconds: 3
   runSpeed: 1.8
   platformGap: 0
-  maximumSlope: 60
-  maximumStepRatio: 0.4
+  maximumSlope: 55
+  maximumStepRatio: 0.6
   failureY: -5
   drawingBounds:
     serializedVersion: 2
