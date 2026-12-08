@@ -1,0 +1,962 @@
+fileFormatVersion: 2
+guid: 721cff19d5967ed17befd5d24ef7d604
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 1432069053412511483
+    second: Black_Collision_Impact_01
+  - first:
+      213: 1210995370005243888
+    second: Black_Collision_Impact_02
+  - first:
+      213: 140136622880816720
+    second: Black_Collision_Impact_03
+  - first:
+      213: 2861594008399681987
+    second: Black_Collision_Impact_04
+  - first:
+      213: 8875451104885287031
+    second: Black_Collision_Collapse_01
+  - first:
+      213: 4530245008449706140
+    second: Black_Collision_Collapse_02
+  - first:
+      213: 6739190786491044829
+    second: Black_Collision_Collapse_03
+  - first:
+      213: 3865566652057185331
+    second: Black_Collision_Collapse_04
+  - first:
+      213: 228841200765728546
+    second: Black_Collision_Collapse_05
+  - first:
+      213: 2932773232678087741
+    second: Black_Collision_Collapse_06
+  - first:
+      213: 3643402113874124928
+    second: Black_Collision_Collapse_07
+  - first:
+      213: 4341683567410665377
+    second: Black_Collision_Collapse_08
+  - first:
+      213: 2249251743783611343
+    second: Black_Collision_Collapse_09
+  - first:
+      213: 118904403241059188
+    second: Black_Collision_Collapse_10
+  - first:
+      213: 875446382607939953
+    second: Black_Collision_Collapse_11
+  - first:
+      213: 4335085952873578532
+    second: Black_Collision_Collapse_12
+  - first:
+      213: 2447214613209615245
+    second: White_Collision_Impact_01
+  - first:
+      213: 1613184390929513020
+    second: White_Collision_Impact_02
+  - first:
+      213: 7023960433893350921
+    second: White_Collision_Impact_03
+  - first:
+      213: 88086227590989189
+    second: White_Collision_Impact_04
+  - first:
+      213: 5352796137833640024
+    second: White_Collision_Collapse_01
+  - first:
+      213: 4314602833772714960
+    second: White_Collision_Collapse_02
+  - first:
+      213: 8551244675258610691
+    second: White_Collision_Collapse_03
+  - first:
+      213: 5716449192311145208
+    second: White_Collision_Collapse_04
+  - first:
+      213: 4484733141290364706
+    second: White_Collision_Collapse_05
+  - first:
+      213: 5864457589778237563
+    second: White_Collision_Collapse_06
+  - first:
+      213: 8756657138581809928
+    second: White_Collision_Collapse_07
+  - first:
+      213: 6362621568513869547
+    second: White_Collision_Collapse_08
+  - first:
+      213: 5896162846209831722
+    second: White_Collision_Collapse_09
+  - first:
+      213: 1763521176819741478
+    second: White_Collision_Collapse_10
+  - first:
+      213: 2046558999251666873
+    second: White_Collision_Collapse_11
+  - first:
+      213: 8045167822770923811
+    second: White_Collision_Collapse_12
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 9
+  spritePivot: {x: 0.5, y: 0.0557184751}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Black_Collision_Impact_01
+      rect:
+        serializedVersion: 2
+        x: 4
+        y: 1703
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bfe8b76773bbfd310800000000000000
+      internalID: 1432069053412511483
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Black_Collision_Impact_02
+      rect:
+        serializedVersion: 2
+        x: 264
+        y: 1703
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0f72ec57fd15ec010800000000000000
+      internalID: 1210995370005243888
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Black_Collision_Impact_03
+      rect:
+        serializedVersion: 2
+        x: 524
+        y: 1703
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 05e75da148dd1f100800000000000000
+      internalID: 140136622880816720
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Black_Collision_Impact_04
+      rect:
+        serializedVersion: 2
+        x: 784
+        y: 1703
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3c99c0ad69c66b720800000000000000
+      internalID: 2861594008399681987
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Black_Collision_Collapse_01
+      rect:
+        serializedVersion: 2
+        x: 1044
+        y: 1703
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 778290871cfeb2b70800000000000000
+      internalID: 8875451104885287031
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Black_Collision_Collapse_02
+      rect:
+        serializedVersion: 2
+        x: 1304
+        y: 1703
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c98912a35d9aede30800000000000000
+      internalID: 4530245008449706140
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Black_Collision_Collapse_03
+      rect:
+        serializedVersion: 2
+        x: 1564
+        y: 1703
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dd35266805a668d50800000000000000
+      internalID: 6739190786491044829
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Black_Collision_Collapse_04
+      rect:
+        serializedVersion: 2
+        x: 4
+        y: 1358
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 33ce67fa36045a530800000000000000
+      internalID: 3865566652057185331
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Black_Collision_Collapse_05
+      rect:
+        serializedVersion: 2
+        x: 264
+        y: 1358
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2277d911cd10d2300800000000000000
+      internalID: 228841200765728546
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Black_Collision_Collapse_06
+      rect:
+        serializedVersion: 2
+        x: 524
+        y: 1358
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d3c2d8477bd43b820800000000000000
+      internalID: 2932773232678087741
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Black_Collision_Collapse_07
+      rect:
+        serializedVersion: 2
+        x: 784
+        y: 1358
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 080ef534be6ff8230800000000000000
+      internalID: 3643402113874124928
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Black_Collision_Collapse_08
+      rect:
+        serializedVersion: 2
+        x: 1044
+        y: 1358
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1a7d9aa8332c04c30800000000000000
+      internalID: 4341683567410665377
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Black_Collision_Collapse_09
+      rect:
+        serializedVersion: 2
+        x: 1304
+        y: 1358
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fcb66ae3b82f63f10800000000000000
+      internalID: 2249251743783611343
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Black_Collision_Collapse_10
+      rect:
+        serializedVersion: 2
+        x: 1564
+        y: 1358
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 473c96dbcee66a100800000000000000
+      internalID: 118904403241059188
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Black_Collision_Collapse_11
+      rect:
+        serializedVersion: 2
+        x: 4
+        y: 1013
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1793f3fb8d5362c00800000000000000
+      internalID: 875446382607939953
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Black_Collision_Collapse_12
+      rect:
+        serializedVersion: 2
+        x: 264
+        y: 1013
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 420c0d3b4b1592c30800000000000000
+      internalID: 4335085952873578532
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: White_Collision_Impact_01
+      rect:
+        serializedVersion: 2
+        x: 524
+        y: 1013
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d8b018d89b046f120800000000000000
+      internalID: 2447214613209615245
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: White_Collision_Impact_02
+      rect:
+        serializedVersion: 2
+        x: 784
+        y: 1013
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c3afe8218ae236610800000000000000
+      internalID: 1613184390929513020
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: White_Collision_Impact_03
+      rect:
+        serializedVersion: 2
+        x: 1044
+        y: 1013
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 90e9c92dcce1a7160800000000000000
+      internalID: 7023960433893350921
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: White_Collision_Impact_04
+      rect:
+        serializedVersion: 2
+        x: 1304
+        y: 1013
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5854a2115f1f83100800000000000000
+      internalID: 88086227590989189
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: White_Collision_Collapse_01
+      rect:
+        serializedVersion: 2
+        x: 1564
+        y: 1013
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 85038ae1ab3f84a40800000000000000
+      internalID: 5352796137833640024
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: White_Collision_Collapse_02
+      rect:
+        serializedVersion: 2
+        x: 4
+        y: 668
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0db9ae5ea6c80eb30800000000000000
+      internalID: 4314602833772714960
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: White_Collision_Collapse_03
+      rect:
+        serializedVersion: 2
+        x: 264
+        y: 668
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3047d38c9bf1ca670800000000000000
+      internalID: 8551244675258610691
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: White_Collision_Collapse_04
+      rect:
+        serializedVersion: 2
+        x: 524
+        y: 668
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8f2464cd048e45f40800000000000000
+      internalID: 5716449192311145208
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: White_Collision_Collapse_05
+      rect:
+        serializedVersion: 2
+        x: 784
+        y: 668
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 22fa807e709fc3e30800000000000000
+      internalID: 4484733141290364706
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: White_Collision_Collapse_06
+      rect:
+        serializedVersion: 2
+        x: 1044
+        y: 668
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b78431f4b1db26150800000000000000
+      internalID: 5864457589778237563
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: White_Collision_Collapse_07
+      rect:
+        serializedVersion: 2
+        x: 1304
+        y: 668
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 80bae05d545e58970800000000000000
+      internalID: 8756657138581809928
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: White_Collision_Collapse_08
+      rect:
+        serializedVersion: 2
+        x: 1564
+        y: 668
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: be6028f1b929c4850800000000000000
+      internalID: 6362621568513869547
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: White_Collision_Collapse_09
+      rect:
+        serializedVersion: 2
+        x: 4
+        y: 323
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a2371329ed063d150800000000000000
+      internalID: 5896162846209831722
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: White_Collision_Collapse_10
+      rect:
+        serializedVersion: 2
+        x: 264
+        y: 323
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6233832ba29497810800000000000000
+      internalID: 1763521176819741478
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: White_Collision_Collapse_11
+      rect:
+        serializedVersion: 2
+        x: 524
+        y: 323
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9b746421196d66c10800000000000000
+      internalID: 2046558999251666873
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: White_Collision_Collapse_12
+      rect:
+        serializedVersion: 2
+        x: 784
+        y: 323
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 329e9aa728d26af60800000000000000
+      internalID: 8045167822770923811
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: ea201b33b08716611caf9246127a26f3
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Black_Collision_Impact_01: 1432069053412511483
+      Black_Collision_Impact_02: 1210995370005243888
+      Black_Collision_Impact_03: 140136622880816720
+      Black_Collision_Impact_04: 2861594008399681987
+      Black_Collision_Collapse_01: 8875451104885287031
+      Black_Collision_Collapse_02: 4530245008449706140
+      Black_Collision_Collapse_03: 6739190786491044829
+      Black_Collision_Collapse_04: 3865566652057185331
+      Black_Collision_Collapse_05: 228841200765728546
+      Black_Collision_Collapse_06: 2932773232678087741
+      Black_Collision_Collapse_07: 3643402113874124928
+      Black_Collision_Collapse_08: 4341683567410665377
+      Black_Collision_Collapse_09: 2249251743783611343
+      Black_Collision_Collapse_10: 118904403241059188
+      Black_Collision_Collapse_11: 875446382607939953
+      Black_Collision_Collapse_12: 4335085952873578532
+      White_Collision_Impact_01: 2447214613209615245
+      White_Collision_Impact_02: 1613184390929513020
+      White_Collision_Impact_03: 7023960433893350921
+      White_Collision_Impact_04: 88086227590989189
+      White_Collision_Collapse_01: 5352796137833640024
+      White_Collision_Collapse_02: 4314602833772714960
+      White_Collision_Collapse_03: 8551244675258610691
+      White_Collision_Collapse_04: 5716449192311145208
+      White_Collision_Collapse_05: 4484733141290364706
+      White_Collision_Collapse_06: 5864457589778237563
+      White_Collision_Collapse_07: 8756657138581809928
+      White_Collision_Collapse_08: 6362621568513869547
+      White_Collision_Collapse_09: 5896162846209831722
+      White_Collision_Collapse_10: 1763521176819741478
+      White_Collision_Collapse_11: 2046558999251666873
+      White_Collision_Collapse_12: 8045167822770923811
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

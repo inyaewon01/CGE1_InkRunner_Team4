@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!221 &22100000
+AnimatorOverrideController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: InkRunner_Black
+  m_Controller: {fileID: 9100000, guid: 93d563d6f7ff0c2c28cb4094d4e746a7, type: 2}
+  m_Clips:
+  - m_OriginalClip: {fileID: 7400000, guid: e0a9856b811e237e4875a12bc734ba9e, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 327e67013c080756da4447bd92da8c94, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: 0c2d114ed4087e8ddd1a8d3f8625f3eb, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: aa7547fd6edd694d177f7be3f38aa6b6, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: 1783523ba2236d8c73c2941d9f9f0d37, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 43af8b5af1d42075309c5f85eb1d0ae2, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: 2279a792df1b01763bd4da2ddcc86d1d, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: f1a3d1ef201c6d72832710d5ed6e893c, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: eccabf18cf4517191b7abfbd14bf79f7, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: ce7c7a50864a6696a720eeaae63d5ff7, type: 2}

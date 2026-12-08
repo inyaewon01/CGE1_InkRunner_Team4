@@ -1,0 +1,159 @@
+Shader "InkRunner/Native Line Brush"
+{
+    Properties
+    {
+        _MainTex ("Twelve brush parts", 2D) = "white" {}
+        [HideInInspector] _BrushLayout ("Length, tail, head start and body span", Vector) = (1,.3,.7,1)
+        [HideInInspector] _BrushVariants ("Tail, body offset, body step and head", Vector) = (0,0,1,0)
+        [HideInInspector] _InkBleed ("Spread, opacity, stroke age, unused", Vector) = (.075,.31,0,0)
+        [HideInInspector] _InkTipHistory0 ("Current tip and three earlier lengths", Vector) = (0,0,0,0)
+        [HideInInspector] _InkTipHistory1 ("Four older tip lengths", Vector) = (0,0,0,0)
+    }
+    CGINCLUDE
+    #include "UnityCG.cginc"
+    sampler2D _MainTex;
+    float4 _BrushLayout, _BrushVariants;
+    float4 _InkBleed, _InkTipHistory0, _InkTipHistory1;
+    struct InputVertex { float4 position : POSITION; float2 uv : TEXCOORD0; };
+    struct Varyings { float4 position : SV_POSITION; float2 uv : TEXCOORD0; };
+
+    Varyings vert(InputVertex input)
+    {
+        Varyings output;
+        output.position = UnityObjectToClipPos(input.position);
+        output.uv = input.uv;
+        return output;
+    }
+    half4 samplePart(float slot, float along, float across)
+    {
+        float2 cell = float2(fmod(slot, 4), 2 - floor(slot / 4));
+        // Sample inside the matching edge texels, including on a cropped tile.
+        float2 pixel = cell * float2(256,96) + 0.5 + saturate(float2(along,across)) * float2(255,95);
+        return tex2D(_MainTex, pixel / float2(1024,288));
+    }
+    // A full interval counts once the tip has passed s, including an interval spent
+    // at rest on s. Linear interpolation estimates the deposition time between samples.
+    float ageInterval(float s, float newer, float older)
+    {
+        float distance = newer - older;
+        return distance > 0.00001 ? saturate((newer - s) / distance) : step(s, newer + 0.000001);
+    }
+    float wetAge(float s)
+    {
+        float4 a = _InkTipHistory0, b = _InkTipHistory1;
+        float age = ageInterval(s, a.x,a.y) + ageInterval(s, a.y,a.z) +
+                    ageInterval(s, a.z,a.w) + ageInterval(s, a.w,b.x) +
+                    ageInterval(s, b.x,b.y) + ageInterval(s, b.y,b.z) + ageInterval(s, b.z,b.w);
+        return min(saturate(_InkBleed.z), age / 7.0);
+    }
+    // x = atlas cell, y = local U, z = amount of texture at the cropped body/head join.
+    float3 brushCoord(float s)
+    {
+        if (s < _BrushLayout.y)
+            return float3(_BrushVariants.x, s / max(0.00001,_BrushLayout.y), 1);
+        if (s >= _BrushLayout.z)
+            return float3(9 + _BrushVariants.w, (s - _BrushLayout.z) /
+                          max(0.00001,_BrushLayout.x - _BrushLayout.z), 1);
+        float at = (s - _BrushLayout.y) / max(_BrushLayout.w, 0.00001);
+        float slot = 3 + fmod(_BrushVariants.y + floor(at) * _BrushVariants.z, 6);
+        return float3(slot, frac(at), smoothstep(0, _BrushLayout.w * 0.055, _BrushLayout.z - s));
+    }
+    half4 brushPixel(float3 source, float v)
+    {
+        half4 ink = samplePart(source.x, source.y, v);
+        if (source.z < 0.9999) ink = lerp(samplePart(source.x, 1, v), ink, source.z);
+        return ink;
+    }
+    float hashPaper(float2 p)
+    {
+        float3 h = frac(p.xyx * float3(0.1031,0.11369,0.13787));
+        h += dot(h, h.yzx + 19.19);
+        return frac((h.x + h.y) * h.z);
+    }
+    float paper(float2 p)
+    {
+        float2 i = floor(p), f = frac(p);
+        f = f * f * (3.0 - 2.0 * f);
+        return lerp(lerp(hashPaper(i),hashPaper(i + float2(1,0)),f.x),
+                    lerp(hashPaper(i + float2(0,1)),hashPaper(i + 1.0),f.x), f.y);
+    }
+    half4 frag(Varyings input) : SV_Target
+    {
+        float s = clamp(input.uv.x, 0.0, _BrushLayout.x);
+        float v = input.uv.y;
+        float3 source = brushCoord(s);
+        half4 ink = brushPixel(source, v);
+        if (ink.a > 0.997 || _InkBleed.x <= 0 || _InkBleed.y <= 0) return ink;
+
+        float age = wetAge(s);
+        if (age <= 0) return ink;
+        // Paper fibers remain fixed in stroke coordinates, even while the mouse moves.
+        float along = s / max(_BrushLayout.w, 0.00001);
+        float grain = paper(float2(along * 21.0 + 7.2, v * 7.0));
+        float fibers = paper(float2(along * 56.0, v * 13.0 + 3.1));
+        float reach = min(_InkBleed.x, 0.16) * (1.0 - (1.0-age)*(1.0-age)) *
+                      (0.48 + 0.37 * grain + 0.15 * fibers);
+        float towardCenter = (v < 0.5 ? 1.0 : -1.0) * reach;
+        // Four taps integrate ink from the actual silhouette. Keeping the same U
+        // makes both free ends shrink with the original broken brush marks.
+        half nearInk = brushPixel(source, v + towardCenter * 0.22).a;
+        half middleInk = brushPixel(source, v + towardCenter * 0.47).a;
+        half farInk = brushPixel(source, v + towardCenter * 0.76).a;
+        half lastInk = brushPixel(source, v + towardCenter).a;
+        half density = nearInk * 0.33h + middleInk * 0.31h + farInk * 0.24h + lastInk * 0.12h;
+        half rim = saturate(lastInk - middleInk) * smoothstep(0.55, 1.0, age);
+        float falloff = smoothstep(0, 0.025, min(v, 1.0 - v));
+        half wash = saturate(_InkBleed.y) * (density + 0.08h * rim) * (0.62 + 0.38 * grain)
+                    * smoothstep(0, 0.35, age) * falloff;
+        half3 washColor = lerp(half3(0.52h,0.51h,0.50h), half3(0.39h,0.38h,0.38h), rim);
+        #ifndef UNITY_COLORSPACE_GAMMA
+        washColor = GammaToLinearSpace(washColor);
+        #endif
+        half under = wash * (1.0h - ink.a);
+        half alpha = ink.a + under;
+        return half4((ink.rgb * ink.a + washColor * under) / max(alpha, 0.0001h), alpha);
+    }
+    ENDCG
+    SubShader
+    {
+        Tags { "RenderPipeline"="UniversalPipeline" "Queue"="Transparent" "RenderType"="Transparent" }
+        Cull Off
+        ZWrite Off
+        Blend SrcAlpha OneMinusSrcAlpha
+        Pass
+        {
+            Name "URP 2D"
+            Tags { "LightMode"="Universal2D" }
+            CGPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #pragma target 3.0
+            ENDCG
+        }
+        Pass
+        {
+            Name "URP 3D"
+            Tags { "LightMode"="UniversalForward" }
+            CGPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #pragma target 3.0
+            ENDCG
+        }
+    }
+    SubShader
+    {
+        Tags { "Queue"="Transparent" "RenderType"="Transparent" }
+        Cull Off
+        ZWrite Off
+        Blend SrcAlpha OneMinusSrcAlpha
+        Pass
+        {
+            CGPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #pragma target 3.0
+            ENDCG
+        }
+    }
+}
