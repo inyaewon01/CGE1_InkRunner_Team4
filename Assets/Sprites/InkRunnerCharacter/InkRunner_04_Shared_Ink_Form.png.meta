@@ -1,0 +1,1014 @@
+fileFormatVersion: 2
+guid: e29380529c898a750406e38d9512771a
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 424934622797073209
+    second: Black_Idle_Loop_01
+  - first:
+      213: 5758775223228567786
+    second: Black_Idle_Loop_02
+  - first:
+      213: 3212081440696588379
+    second: Black_Idle_Loop_03
+  - first:
+      213: 284284010962414509
+    second: Black_Idle_Loop_04
+  - first:
+      213: 7164109384471332037
+    second: Black_Idle_Loop_05
+  - first:
+      213: 8795676486472272990
+    second: Black_Idle_Loop_06
+  - first:
+      213: 1141488718410240321
+    second: Black_Idle_Loop_07
+  - first:
+      213: 8040720472492288413
+    second: Black_Idle_Loop_08
+  - first:
+      213: 3613747175727984510
+    second: Black_Run_Start_01
+  - first:
+      213: 6459761776677661912
+    second: Black_Run_Start_02
+  - first:
+      213: 7371794537216767710
+    second: Black_Run_Start_03
+  - first:
+      213: 5164071495753946810
+    second: Black_Run_Start_04
+  - first:
+      213: 3914182126410146753
+    second: White_Ink_Use_01
+  - first:
+      213: 5480404761986391323
+    second: White_Ink_Use_02
+  - first:
+      213: 55817881971134685
+    second: White_Ink_Use_03
+  - first:
+      213: 3081976455471307096
+    second: White_Ink_Use_04
+  - first:
+      213: 1185727839634780562
+    second: White_Ink_Use_05
+  - first:
+      213: 7447938027865818035
+    second: White_Ink_Use_06
+  - first:
+      213: 6538047185811246526
+    second: Black_Form_ToWhite_01
+  - first:
+      213: 5982171745065225651
+    second: Black_Form_ToWhite_02
+  - first:
+      213: 4315834095409663223
+    second: Black_Form_ToWhite_03
+  - first:
+      213: 6600693002169161110
+    second: Black_Form_ToWhite_04
+  - first:
+      213: 5155769054532149336
+    second: Black_Form_ToWhite_05
+  - first:
+      213: 5224069824869556389
+    second: Black_Form_ToWhite_06
+  - first:
+      213: 6387002303294720860
+    second: Black_Form_ToWhite_07
+  - first:
+      213: 802293295188971573
+    second: Black_Form_ToWhite_08
+  - first:
+      213: 2664096594325766283
+    second: White_Form_ToBlack_01
+  - first:
+      213: 1989650745433076924
+    second: White_Form_ToBlack_02
+  - first:
+      213: 8722189979384695061
+    second: White_Form_ToBlack_03
+  - first:
+      213: 3973829478121200297
+    second: White_Form_ToBlack_04
+  - first:
+      213: 841456828017111026
+    second: White_Form_ToBlack_05
+  - first:
+      213: 5796914668207269948
+    second: White_Form_ToBlack_06
+  - first:
+      213: 7289646953368119083
+    second: White_Form_ToBlack_07
+  - first:
+      213: 3982273280435254705
+    second: White_Form_ToBlack_08
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 9
+  spritePivot: {x: 0.5, y: 0.0557184751}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Black_Idle_Loop_01
+      rect:
+        serializedVersion: 2
+        x: 4
+        y: 1703
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 93b859cb9cba5e500800000000000000
+      internalID: 424934622797073209
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Black_Idle_Loop_02
+      rect:
+        serializedVersion: 2
+        x: 264
+        y: 1703
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ae01cd1ed874bef40800000000000000
+      internalID: 5758775223228567786
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Black_Idle_Loop_03
+      rect:
+        serializedVersion: 2
+        x: 524
+        y: 1703
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b58585e4d0b939c20800000000000000
+      internalID: 3212081440696588379
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Black_Idle_Loop_04
+      rect:
+        serializedVersion: 2
+        x: 784
+        y: 1703
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dabecb04dcaf1f300800000000000000
+      internalID: 284284010962414509
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Black_Idle_Loop_05
+      rect:
+        serializedVersion: 2
+        x: 1044
+        y: 1703
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5c4c47137870c6360800000000000000
+      internalID: 7164109384471332037
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Black_Idle_Loop_06
+      rect:
+        serializedVersion: 2
+        x: 1304
+        y: 1703
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e5c8f67b925801a70800000000000000
+      internalID: 8795676486472272990
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Black_Idle_Loop_07
+      rect:
+        serializedVersion: 2
+        x: 1564
+        y: 1703
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 14155f701f167df00800000000000000
+      internalID: 1141488718410240321
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Black_Idle_Loop_08
+      rect:
+        serializedVersion: 2
+        x: 4
+        y: 1358
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d992d1d0ba0669f60800000000000000
+      internalID: 8040720472492288413
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Black_Run_Start_01
+      rect:
+        serializedVersion: 2
+        x: 264
+        y: 1358
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e7f665de8eb962230800000000000000
+      internalID: 3613747175727984510
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Black_Run_Start_02
+      rect:
+        serializedVersion: 2
+        x: 524
+        y: 1358
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8dca4805c1fa5a950800000000000000
+      internalID: 6459761776677661912
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Black_Run_Start_03
+      rect:
+        serializedVersion: 2
+        x: 784
+        y: 1358
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ed678fbf210ed4660800000000000000
+      internalID: 7371794537216767710
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Black_Run_Start_04
+      rect:
+        serializedVersion: 2
+        x: 1044
+        y: 1358
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ab6522b3aa77aa740800000000000000
+      internalID: 5164071495753946810
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: White_Ink_Use_01
+      rect:
+        serializedVersion: 2
+        x: 1304
+        y: 1358
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1c32cded7e7f15630800000000000000
+      internalID: 3914182126410146753
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: White_Ink_Use_02
+      rect:
+        serializedVersion: 2
+        x: 1564
+        y: 1358
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b1dde87381f4e0c40800000000000000
+      internalID: 5480404761986391323
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: White_Ink_Use_03
+      rect:
+        serializedVersion: 2
+        x: 4
+        y: 1013
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dd01103611e46c000800000000000000
+      internalID: 55817881971134685
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: White_Ink_Use_04
+      rect:
+        serializedVersion: 2
+        x: 264
+        y: 1013
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8591c7ad14165ca20800000000000000
+      internalID: 3081976455471307096
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: White_Ink_Use_05
+      rect:
+        serializedVersion: 2
+        x: 524
+        y: 1013
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 291f8b9103d847010800000000000000
+      internalID: 1185727839634780562
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: White_Ink_Use_06
+      rect:
+        serializedVersion: 2
+        x: 784
+        y: 1013
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3b3c01cec246c5760800000000000000
+      internalID: 7447938027865818035
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Black_Form_ToWhite_01
+      rect:
+        serializedVersion: 2
+        x: 1044
+        y: 1013
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ebd8503864fcbba50800000000000000
+      internalID: 6538047185811246526
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Black_Form_ToWhite_02
+      rect:
+        serializedVersion: 2
+        x: 1304
+        y: 1013
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3bdcdf9d181f40350800000000000000
+      internalID: 5982171745065225651
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Black_Form_ToWhite_03
+      rect:
+        serializedVersion: 2
+        x: 1564
+        y: 1013
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7fc89665e3ce4eb30800000000000000
+      internalID: 4315834095409663223
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Black_Form_ToWhite_04
+      rect:
+        serializedVersion: 2
+        x: 4
+        y: 668
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 69513b1405f5a9b50800000000000000
+      internalID: 6600693002169161110
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Black_Form_ToWhite_05
+      rect:
+        serializedVersion: 2
+        x: 264
+        y: 668
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 850275f73a8fc8740800000000000000
+      internalID: 5155769054532149336
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Black_Form_ToWhite_06
+      rect:
+        serializedVersion: 2
+        x: 524
+        y: 668
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5a0ef21d3df9f7840800000000000000
+      internalID: 5224069824869556389
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Black_Form_ToWhite_07
+      rect:
+        serializedVersion: 2
+        x: 784
+        y: 668
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c5bcb7b41c033a850800000000000000
+      internalID: 6387002303294720860
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Black_Form_ToWhite_08
+      rect:
+        serializedVersion: 2
+        x: 1044
+        y: 668
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5309a615081522b00800000000000000
+      internalID: 802293295188971573
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: White_Form_ToBlack_01
+      rect:
+        serializedVersion: 2
+        x: 1304
+        y: 668
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b808d10dcb5c8f420800000000000000
+      internalID: 2664096594325766283
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: White_Form_ToBlack_02
+      rect:
+        serializedVersion: 2
+        x: 1564
+        y: 668
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cb431a4bfc8ac9b10800000000000000
+      internalID: 1989650745433076924
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: White_Form_ToBlack_03
+      rect:
+        serializedVersion: 2
+        x: 4
+        y: 323
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 51942b8f2917b0970800000000000000
+      internalID: 8722189979384695061
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: White_Form_ToBlack_04
+      rect:
+        serializedVersion: 2
+        x: 264
+        y: 323
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9aad3692bd0e52730800000000000000
+      internalID: 3973829478121200297
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: White_Form_ToBlack_05
+      rect:
+        serializedVersion: 2
+        x: 524
+        y: 323
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2ff69cfd6847dab00800000000000000
+      internalID: 841456828017111026
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: White_Form_ToBlack_06
+      rect:
+        serializedVersion: 2
+        x: 784
+        y: 323
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c38eeb76d27c27050800000000000000
+      internalID: 5796914668207269948
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: White_Form_ToBlack_07
+      rect:
+        serializedVersion: 2
+        x: 1044
+        y: 323
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b27e38928470a2560800000000000000
+      internalID: 7289646953368119083
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: White_Form_ToBlack_08
+      rect:
+        serializedVersion: 2
+        x: 1304
+        y: 323
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1b57fd61370e34730800000000000000
+      internalID: 3982273280435254705
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 60c9f24f21cae66a6ebceb666feb844f
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Black_Idle_Loop_01: 424934622797073209
+      Black_Idle_Loop_02: 5758775223228567786
+      Black_Idle_Loop_03: 3212081440696588379
+      Black_Idle_Loop_04: 284284010962414509
+      Black_Idle_Loop_05: 7164109384471332037
+      Black_Idle_Loop_06: 8795676486472272990
+      Black_Idle_Loop_07: 1141488718410240321
+      Black_Idle_Loop_08: 8040720472492288413
+      Black_Run_Start_01: 3613747175727984510
+      Black_Run_Start_02: 6459761776677661912
+      Black_Run_Start_03: 7371794537216767710
+      Black_Run_Start_04: 5164071495753946810
+      White_Ink_Use_01: 3914182126410146753
+      White_Ink_Use_02: 5480404761986391323
+      White_Ink_Use_03: 55817881971134685
+      White_Ink_Use_04: 3081976455471307096
+      White_Ink_Use_05: 1185727839634780562
+      White_Ink_Use_06: 7447938027865818035
+      Black_Form_ToWhite_01: 6538047185811246526
+      Black_Form_ToWhite_02: 5982171745065225651
+      Black_Form_ToWhite_03: 4315834095409663223
+      Black_Form_ToWhite_04: 6600693002169161110
+      Black_Form_ToWhite_05: 5155769054532149336
+      Black_Form_ToWhite_06: 5224069824869556389
+      Black_Form_ToWhite_07: 6387002303294720860
+      Black_Form_ToWhite_08: 802293295188971573
+      White_Form_ToBlack_01: 2664096594325766283
+      White_Form_ToBlack_02: 1989650745433076924
+      White_Form_ToBlack_03: 8722189979384695061
+      White_Form_ToBlack_04: 3973829478121200297
+      White_Form_ToBlack_05: 841456828017111026
+      White_Form_ToBlack_06: 5796914668207269948
+      White_Form_ToBlack_07: 7289646953368119083
+      White_Form_ToBlack_08: 3982273280435254705
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

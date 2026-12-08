@@ -1,0 +1,962 @@
+fileFormatVersion: 2
+guid: a3eaf3e18d8f3671635c25d4d10ab70d
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 2441378128180625925
+    second: Black_Run_Loop_01
+  - first:
+      213: 5617168711592597133
+    second: Black_Run_Loop_02
+  - first:
+      213: 3543357619168380122
+    second: Black_Run_Loop_03
+  - first:
+      213: 3480812812519665882
+    second: Black_Run_Loop_04
+  - first:
+      213: 5805674745256532004
+    second: Black_Run_Loop_05
+  - first:
+      213: 1740746326092070869
+    second: Black_Run_Loop_06
+  - first:
+      213: 4690569307267140065
+    second: Black_Run_Loop_07
+  - first:
+      213: 452086261908651639
+    second: Black_Run_Loop_08
+  - first:
+      213: 9023270904289196756
+    second: Black_Run_Loop_09
+  - first:
+      213: 6989527077708083726
+    second: Black_Run_Loop_10
+  - first:
+      213: 103125647116890688
+    second: Black_Run_Loop_11
+  - first:
+      213: 1236438237048501869
+    second: Black_Run_Loop_12
+  - first:
+      213: 3310087639242085291
+    second: Black_Run_Loop_13
+  - first:
+      213: 7400595342648466013
+    second: Black_Run_Loop_14
+  - first:
+      213: 3122773572353826248
+    second: Black_Run_Loop_15
+  - first:
+      213: 199837310350364176
+    second: Black_Run_Loop_16
+  - first:
+      213: 8398400155704924702
+    second: White_Run_Loop_01
+  - first:
+      213: 8831332044626963648
+    second: White_Run_Loop_02
+  - first:
+      213: 373635864762568447
+    second: White_Run_Loop_03
+  - first:
+      213: 3905368430391046719
+    second: White_Run_Loop_04
+  - first:
+      213: 3322240382855365477
+    second: White_Run_Loop_05
+  - first:
+      213: 5622400933920721081
+    second: White_Run_Loop_06
+  - first:
+      213: 213784488453680787
+    second: White_Run_Loop_07
+  - first:
+      213: 7422220815018213908
+    second: White_Run_Loop_08
+  - first:
+      213: 3863045726413144115
+    second: White_Run_Loop_09
+  - first:
+      213: 7441052868058331753
+    second: White_Run_Loop_10
+  - first:
+      213: 2690630116494310
+    second: White_Run_Loop_11
+  - first:
+      213: 835099157162786768
+    second: White_Run_Loop_12
+  - first:
+      213: 1408126491418481263
+    second: White_Run_Loop_13
+  - first:
+      213: 6242525586306797325
+    second: White_Run_Loop_14
+  - first:
+      213: 2051587354495816078
+    second: White_Run_Loop_15
+  - first:
+      213: 3262139040283962492
+    second: White_Run_Loop_16
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 9
+  spritePivot: {x: 0.5, y: 0.0557184751}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Black_Run_Loop_01
+      rect:
+        serializedVersion: 2
+        x: 4
+        y: 1703
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5024d9cf87481e120800000000000000
+      internalID: 2441378128180625925
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Black_Run_Loop_02
+      rect:
+        serializedVersion: 2
+        x: 264
+        y: 1703
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d865ae1ae2134fd40800000000000000
+      internalID: 5617168711592597133
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Black_Run_Loop_03
+      rect:
+        serializedVersion: 2
+        x: 524
+        y: 1703
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ad484ba2bf88c2130800000000000000
+      internalID: 3543357619168380122
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Black_Run_Loop_04
+      rect:
+        serializedVersion: 2
+        x: 784
+        y: 1703
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ad0fcd39fc45e4030800000000000000
+      internalID: 3480812812519665882
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Black_Run_Loop_05
+      rect:
+        serializedVersion: 2
+        x: 1044
+        y: 1703
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 428d878cb66e19050800000000000000
+      internalID: 5805674745256532004
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Black_Run_Loop_06
+      rect:
+        serializedVersion: 2
+        x: 1304
+        y: 1703
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5dfb8ca8f8f582810800000000000000
+      internalID: 1740746326092070869
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Black_Run_Loop_07
+      rect:
+        serializedVersion: 2
+        x: 1564
+        y: 1703
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1e9020aeeef381140800000000000000
+      internalID: 4690569307267140065
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Black_Run_Loop_08
+      rect:
+        serializedVersion: 2
+        x: 4
+        y: 1358
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 77e36e85f02264600800000000000000
+      internalID: 452086261908651639
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Black_Run_Loop_09
+      rect:
+        serializedVersion: 2
+        x: 264
+        y: 1358
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4da76428419193d70800000000000000
+      internalID: 9023270904289196756
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Black_Run_Loop_10
+      rect:
+        serializedVersion: 2
+        x: 524
+        y: 1358
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e02b3c658d9cff060800000000000000
+      internalID: 6989527077708083726
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Black_Run_Loop_11
+      rect:
+        serializedVersion: 2
+        x: 784
+        y: 1358
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 04272abca306e6100800000000000000
+      internalID: 103125647116890688
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Black_Run_Loop_12
+      rect:
+        serializedVersion: 2
+        x: 1044
+        y: 1358
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d667cf19606b82110800000000000000
+      internalID: 1236438237048501869
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Black_Run_Loop_13
+      rect:
+        serializedVersion: 2
+        x: 1304
+        y: 1358
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ba39f689b2bcfed20800000000000000
+      internalID: 3310087639242085291
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Black_Run_Loop_14
+      rect:
+        serializedVersion: 2
+        x: 1564
+        y: 1358
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d5ad8fc014234b660800000000000000
+      internalID: 7400595342648466013
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Black_Run_Loop_15
+      rect:
+        serializedVersion: 2
+        x: 4
+        y: 1013
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8cd9026d402565b20800000000000000
+      internalID: 3122773572353826248
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Black_Run_Loop_16
+      rect:
+        serializedVersion: 2
+        x: 264
+        y: 1013
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 01e8d4899f6f5c200800000000000000
+      internalID: 199837310350364176
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: White_Run_Loop_01
+      rect:
+        serializedVersion: 2
+        x: 524
+        y: 1013
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e1a906ae17c1d8470800000000000000
+      internalID: 8398400155704924702
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: White_Run_Loop_02
+      rect:
+        serializedVersion: 2
+        x: 784
+        y: 1013
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0cca38544b13f8a70800000000000000
+      internalID: 8831332044626963648
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: White_Run_Loop_03
+      rect:
+        serializedVersion: 2
+        x: 1044
+        y: 1013
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ffec482e6db6f2500800000000000000
+      internalID: 373635864762568447
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: White_Run_Loop_04
+      rect:
+        serializedVersion: 2
+        x: 1304
+        y: 1013
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f32bb7a55e7a23630800000000000000
+      internalID: 3905368430391046719
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: White_Run_Loop_05
+      rect:
+        serializedVersion: 2
+        x: 1564
+        y: 1013
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5634d86b608fa1e20800000000000000
+      internalID: 3322240382855365477
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: White_Run_Loop_06
+      rect:
+        serializedVersion: 2
+        x: 4
+        y: 668
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9b84b235cd7c60e40800000000000000
+      internalID: 5622400933920721081
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: White_Run_Loop_07
+      rect:
+        serializedVersion: 2
+        x: 264
+        y: 668
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 39e25cc0cd387f200800000000000000
+      internalID: 213784488453680787
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: White_Run_Loop_08
+      rect:
+        serializedVersion: 2
+        x: 524
+        y: 668
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 412cba3b186010760800000000000000
+      internalID: 7422220815018213908
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: White_Run_Loop_09
+      rect:
+        serializedVersion: 2
+        x: 784
+        y: 668
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 33042f1fe9b4c9530800000000000000
+      internalID: 3863045726413144115
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: White_Run_Loop_10
+      rect:
+        serializedVersion: 2
+        x: 1044
+        y: 668
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 96ab48bb82ee34760800000000000000
+      internalID: 7441052868058331753
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: White_Run_Loop_11
+      rect:
+        serializedVersion: 2
+        x: 1304
+        y: 668
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6ebc0542d1f890000800000000000000
+      internalID: 2690630116494310
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: White_Run_Loop_12
+      rect:
+        serializedVersion: 2
+        x: 1564
+        y: 668
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0df7ae6424ed69b00800000000000000
+      internalID: 835099157162786768
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: White_Run_Loop_13
+      rect:
+        serializedVersion: 2
+        x: 4
+        y: 323
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f62d0d7559baa8310800000000000000
+      internalID: 1408126491418481263
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: White_Run_Loop_14
+      rect:
+        serializedVersion: 2
+        x: 264
+        y: 323
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d0f8a1942f7e1a650800000000000000
+      internalID: 6242525586306797325
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: White_Run_Loop_15
+      rect:
+        serializedVersion: 2
+        x: 524
+        y: 323
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e81186244d3b87c10800000000000000
+      internalID: 2051587354495816078
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: White_Run_Loop_16
+      rect:
+        serializedVersion: 2
+        x: 784
+        y: 323
+        width: 256
+        height: 341
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0557184751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c7c2f007c22754d20800000000000000
+      internalID: 3262139040283962492
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 81d936752293050d7108b0c7b0b08b09
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Black_Run_Loop_01: 2441378128180625925
+      Black_Run_Loop_02: 5617168711592597133
+      Black_Run_Loop_03: 3543357619168380122
+      Black_Run_Loop_04: 3480812812519665882
+      Black_Run_Loop_05: 5805674745256532004
+      Black_Run_Loop_06: 1740746326092070869
+      Black_Run_Loop_07: 4690569307267140065
+      Black_Run_Loop_08: 452086261908651639
+      Black_Run_Loop_09: 9023270904289196756
+      Black_Run_Loop_10: 6989527077708083726
+      Black_Run_Loop_11: 103125647116890688
+      Black_Run_Loop_12: 1236438237048501869
+      Black_Run_Loop_13: 3310087639242085291
+      Black_Run_Loop_14: 7400595342648466013
+      Black_Run_Loop_15: 3122773572353826248
+      Black_Run_Loop_16: 199837310350364176
+      White_Run_Loop_01: 8398400155704924702
+      White_Run_Loop_02: 8831332044626963648
+      White_Run_Loop_03: 373635864762568447
+      White_Run_Loop_04: 3905368430391046719
+      White_Run_Loop_05: 3322240382855365477
+      White_Run_Loop_06: 5622400933920721081
+      White_Run_Loop_07: 213784488453680787
+      White_Run_Loop_08: 7422220815018213908
+      White_Run_Loop_09: 3863045726413144115
+      White_Run_Loop_10: 7441052868058331753
+      White_Run_Loop_11: 2690630116494310
+      White_Run_Loop_12: 835099157162786768
+      White_Run_Loop_13: 1408126491418481263
+      White_Run_Loop_14: 6242525586306797325
+      White_Run_Loop_15: 2051587354495816078
+      White_Run_Loop_16: 3262139040283962492
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
