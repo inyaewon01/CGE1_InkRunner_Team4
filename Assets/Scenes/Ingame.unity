@@ -1006,7 +1006,6 @@ MonoBehaviour:
   platformGap: 0
   maximumSlope: 55
   maximumStepRatio: 0.6
-  inkWallDeathAngle: 55
   inkWallDeathHeightRatio: 1
   failureY: -5
   drawingBounds:
