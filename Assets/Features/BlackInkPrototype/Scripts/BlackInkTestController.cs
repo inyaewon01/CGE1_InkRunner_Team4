@@ -67,10 +67,9 @@ namespace InkRunner.BlackInkPrototype
         [Range(5f, 80f)] public float maximumSlope = 55f;
         [Tooltip("Maximum grounded step height as a fraction of the fixed character body height.")]
         [Range(0f, 0.8f)] public float maximumStepRatio = 0.6f;
-        [Tooltip("Front-facing black ink must also be unwalkable before this death angle applies.")]
-        [Range(5f, 90f)] public float inkWallDeathAngle = 55f;
+
         [Tooltip("Connected blocking ink must rise above this multiple of the fixed body height.")]
-        [Min(0f)] public float inkWallDeathHeightRatio = 1f;
+        [Range(0f, 1f)] public float inkWallDeathHeightRatio = 1f;
         public float failureY = -5f;
         public Rect drawingBounds = new Rect(-12f, -3f, 28f, 7.5f);
 
@@ -144,6 +143,8 @@ namespace InkRunner.BlackInkPrototype
         private readonly ContactPoint2D[] groundContacts = new ContactPoint2D[32];
         private readonly RaycastHit2D[] groundHits = new RaycastHit2D[16];
         private bool wasSupported;
+        private float lastPhysicsX;
+        private bool triedToAdvance;
         private bool stepLiftPending;
         private readonly RaycastHit2D[] stepHits = new RaycastHit2D[16];
         private readonly Collider2D[] stepOverlaps = new Collider2D[16];
@@ -288,12 +289,19 @@ namespace InkRunner.BlackInkPrototype
                 velocity.x = 0f;
                 character.linearVelocity = velocity;
                 wasSupported = false;
+                triedToAdvance = false;
+                lastPhysicsX = character.position.x;
                 return;
             }
 
+            bool forwardBlocked = triedToAdvance && wasSupported &&
+                character.position.x - lastPhysicsX <= Mathf.Max(0.0001f, runSpeed * Time.fixedDeltaTime * 0.05f);
+            lastPhysicsX = character.position.x;
+            triedToAdvance = false;
             float minimumNormalY = Mathf.Cos(maximumSlope * Mathf.Deg2Rad);
             Vector2 normal = Vector2.zero;
             bool wall = false;
+            bool frontObstruction = false;
             var filter = new ContactFilter2D();
             filter.NoFilter();
             filter.useTriggers = false;
@@ -304,6 +312,9 @@ namespace InkRunner.BlackInkPrototype
                 var contact = groundContacts[i];
                 Collider2D surface = contact.collider == characterBody ? contact.otherCollider : contact.collider;
                 Vector2 n = SurfaceNormal(surface, contact.point, contact.normal);
+                if ((n.x < -0.01f && n.y <= minimumNormalY && contact.point.x > characterBody.bounds.center.x) ||
+                    (n.y < -0.01f && contact.point.y > characterBody.bounds.center.y))
+                    frontObstruction = true;
                 if (n.x < -0.01f && n.y <= minimumNormalY && n.y > -0.1f)
                 {
                     bool lowInkEdge = TryInkStepCorner(surface, contact.point.x, out Vector2 entry, out Vector2 entryNormal) &&
@@ -327,13 +338,15 @@ namespace InkRunner.BlackInkPrototype
                     if (n.y > minimumNormalY && n.y > normal.y) normal = n;
                 }
             }
+            if (TryKillAtInkWall(actualContactCount)) return;
             if (normal != Vector2.zero && TryStepUp(filter))
             {
                 wasSupported = false;
                 stepLiftPending = true;
                 return;
             }
-            if (TryKillAtInkWall(actualContactCount, normal != Vector2.zero)) return;
+
+            if (forwardBlocked && frontObstruction && TryKillAtInkWall(actualContactCount, true)) return;
             wasSupported = normal != Vector2.zero;
             if (wasSupported)
             {
@@ -345,24 +358,29 @@ namespace InkRunner.BlackInkPrototype
             }
             else velocity.x = wall ? 0f : runSpeed;
             character.linearVelocity = velocity;
+            triedToAdvance = runSpeed > 0f;
         }
 
-        private bool TryKillAtInkWall(int contactCount, bool grounded)
+        private bool TryKillAtInkWall(int contactCount, bool blockedBetweenSurfaces = false)
         {
             Bounds body = characterBody.bounds;
-            float skin = Mathf.Max(0.001f, characterBodyHeight * 0.01f);
-            float normalLimit = Mathf.Cos(Mathf.Max(maximumSlope, inkWallDeathAngle) * Mathf.Deg2Rad);
+            float normalLimit = Mathf.Cos(maximumSlope * Mathf.Deg2Rad);
+            float footY = body.min.y;
+            var floorFilter = new ContactFilter2D();
+            floorFilter.NoFilter();
+            floorFilter.useTriggers = false;
+            if (TryStepSurface(new Vector2(body.center.x, body.min.y + 0.02f), 0.04f,
+                    floorFilter, normalLimit, out RaycastHit2D floor))
+                footY = Mathf.Min(footY, floor.point.y);
             for (int i = 0; i < contactCount; i++)
             {
                 ContactPoint2D contact = groundContacts[i];
                 Collider2D surface = contact.collider == characterBody ? contact.otherCollider : contact.collider;
                 if (!(surface is PolygonCollider2D inkCollider) || !surface.GetComponent<InkStrokeGeometry>()) continue;
                 Vector2 n = SurfaceNormal(surface, contact.point, contact.normal);
-                if (n.x >= -0.01f || n.y < -0.01f || n.y > normalLimit ||
-                    contact.point.x <= body.center.x || contact.point.y <= body.min.y + skin) continue;
-                // A foot-first airborne landing is not a frontal wall impact.
-                if (!grounded && contact.point.y < body.center.y) continue;
-                if (!InkWallExceedsHeight(inkCollider, contact.point, normalLimit, body.min.y)) continue;
+                if (!blockedBetweenSurfaces &&
+                    (n.x >= -0.01f || n.y > normalLimit || contact.point.x <= body.center.x)) continue;
+                if (!InkWallExceedsHeight(inkCollider, contact.point, normalLimit, footY, blockedBetweenSurfaces)) continue;
                 var collision = character.GetComponent<InkWarriorCollision>();
                 if (collision) collision.Die("높은 검은 잉크 벽 충돌");
                 else Fail("높은 검은 잉크 벽 충돌");
@@ -371,7 +389,8 @@ namespace InkRunner.BlackInkPrototype
             return false;
         }
 
-        private bool InkWallExceedsHeight(PolygonCollider2D struck, Vector2 contact, float normalLimit, float footY)
+        private bool InkWallExceedsHeight(PolygonCollider2D struck, Vector2 contact, float normalLimit, float footY,
+            bool includeWalkableFaces = false)
         {
             inkWallFaces.Clear();
             connectedInkWallFaces.Clear();
@@ -391,7 +410,7 @@ namespace InkRunner.BlackInkPrototype
                     Vector2 delta = b - a;
                     if (delta.sqrMagnitude < 0.00000001f) continue;
                     Vector2 n = orientation * new Vector2(-delta.y, delta.x).normalized;
-                    if (n.x >= -0.01f || n.y < -0.01f || n.y > normalLimit) continue;
+                    if (!includeWalkableFaces && (n.x >= -0.01f || n.y > normalLimit)) continue;
                     Bounds reach = new Bounds((a + b) * 0.5f,
                         new Vector3(Mathf.Abs(delta.x), Mathf.Abs(delta.y), 1f));
                     reach.Expand(Thickness * 2f + skin);
@@ -409,11 +428,11 @@ namespace InkRunner.BlackInkPrototype
             first.connected = true;
             inkWallFaces[seed] = first;
             connectedInkWallFaces.Add(seed);
-            float heightLimit = footY + characterBodyHeight * inkWallDeathHeightRatio;
+            float heightLimit = footY + characterBodyHeight * Mathf.Clamp01(inkWallDeathHeightRatio);
             for (int cursor = 0; cursor < connectedInkWallFaces.Count; cursor++)
             {
                 InkWallFace face = inkWallFaces[connectedInkWallFaces[cursor]];
-                if (Mathf.Max(face.start.y, face.end.y) > heightLimit + 0.0001f) return true;
+                if (Mathf.Max(face.start.y, face.end.y) >= heightLimit - 0.0001f) return true;
                 for (int next = 0; next < inkWallFaces.Count; next++)
                 {
                     InkWallFace candidate = inkWallFaces[next];
@@ -679,6 +698,14 @@ namespace InkRunner.BlackInkPrototype
         private void PaintSweep(Vector2 screen, bool flushEndpoint)
         {
             Vector2 screenDelta = screen - previousScreen;
+            if (screenDelta.x < 0f)
+            {
+                EndStroke();
+                held = false;
+                suppressUntilRelease = true;
+                previousScreen = screen;
+                return;
+            }
             if (screenDelta.sqrMagnitude < 0.01f)
             {
                 // Keep the existing stroke, but never paint or charge camera-only motion.
@@ -742,6 +769,14 @@ namespace InkRunner.BlackInkPrototype
         public bool AppendTo(Vector2 requestedEnd, bool forceShortSegment = false, Vector2 scrollDelta = default)
         {
             if (State != TrialState.Running || !hasAnchor || CurrentInk <= 0f) return false;
+            if (requestedEnd.x < anchor.x - 0.00001f ||
+                requestedEnd.x - anchor.x - scrollDelta.x < -0.00001f)
+            {
+                EndStroke();
+                held = false;
+                suppressUntilRelease = true;
+                return false;
+            }
             float requestedLength = Vector2.Distance(anchor, requestedEnd);
             if (requestedLength < (forceShortSegment ? 0.00001f : MinimumPointSpacing)) return false;
             float inputLength = (requestedEnd - anchor - scrollDelta).magnitude;
@@ -888,6 +923,8 @@ namespace InkRunner.BlackInkPrototype
             whiteInkRegenerationReadyAt = inkRegenerationReadyAt;
             preparationRemaining = preparationSeconds;
             State = TrialState.Preparing;
+            triedToAdvance = false;
+            lastPhysicsX = character.position.x;
             PauseForCountdown();
             wasSupported = false;
             stepLiftPending = false;
@@ -1017,8 +1054,8 @@ namespace InkRunner.BlackInkPrototype
             inkThicknessPixels = Mathf.Max(1f, inkThicknessPixels);
             thicknessRatio = Mathf.Clamp(thicknessRatio, 0.05f, 1.5f);
             maximumSlope = Mathf.Clamp(maximumSlope, 5f, 80f);
-            inkWallDeathAngle = Mathf.Clamp(inkWallDeathAngle, 5f, 90f);
-            inkWallDeathHeightRatio = Mathf.Max(0f, inkWallDeathHeightRatio);
+
+            inkWallDeathHeightRatio = Mathf.Clamp01(inkWallDeathHeightRatio);
         }
     }
 }
