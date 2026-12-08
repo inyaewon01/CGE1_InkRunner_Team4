@@ -45,7 +45,7 @@ AudioSource:
   OutputAudioMixerGroup: {fileID: 0}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 8300000, guid: 6e8772b49f34d402a90016ed445d8a2f, type: 3}
-  m_PlayOnAwake: 1
+  m_PlayOnAwake: 0
   m_Volume: 1
   m_Pitch: 1
   Loop: 0
@@ -139,7 +139,8 @@ MonoBehaviour:
   m_GameObject: {fileID: 7200470109506175761}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b7e6a1f65f517d749b3efd9c8e7187be, type: 3}
+  m_Script: {fileID: 11500000, guid: 9fc952fb2f3f4f35abb7eccd2c5aaa07, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DrawingSFX
+  m_EditorClassIdentifier: Assembly-CSharp::SwitchInkSFX
   source: {fileID: 6853822976365092054}
+  controller: {fileID: 0}

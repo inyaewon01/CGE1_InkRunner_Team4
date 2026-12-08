@@ -106,6 +106,18 @@ namespace InkRunner.BlackInkPrototype
         public float DistanceTravelled => Mathf.Max(0f, character.position.x - startPosition.x);
         public float ProjectedBodyHeightPixels => characterBodyHeight * drawingCamera.pixelHeight / (2f * drawingCamera.orthographicSize);
         public float ProjectedInkThicknessPixels => Thickness * drawingCamera.pixelHeight / (2f * drawingCamera.orthographicSize);
+        public bool IsUsingInk =>
+            enabled &&
+            gameObject.activeInHierarchy &&
+            State == TrialState.Running &&
+            Time.timeScale > 0f &&
+            held &&
+            !suppressUntilRelease &&
+            activeStroke != null &&
+            CurrentInk > 0f &&
+            Time.time - lastInkUseTime <= inkUseAudioGraceSeconds;
+        public event System.Action InkSwitched;
+        public event System.Action GameOver;
         [System.NonSerialized] public bool manualPointerForValidation;
 
         private readonly List<InkStrokeGeometry> strokes = new List<InkStrokeGeometry>();
@@ -122,6 +134,8 @@ namespace InkRunner.BlackInkPrototype
         private bool drawingWhiteInk;
         private float inkRegenerationReadyAt;
         private float whiteInkRegenerationReadyAt;
+        private float lastInkUseTime = float.NegativeInfinity;
+        private const float inkUseAudioGraceSeconds = 0.08f;
         private int strokeDirection;
         private bool verticalStroke;
         private float preparationRemaining;
@@ -619,6 +633,7 @@ namespace InkRunner.BlackInkPrototype
             if (switchInk && focused)
             {
                 whiteInk = !whiteInk;
+                InkSwitched?.Invoke();
                 if (held)
                 {
                     EndStroke();
@@ -787,7 +802,10 @@ namespace InkRunner.BlackInkPrototype
             SegmentCount++;
             CreatedLength += length;
             float chargedLength = (end - anchor - scrollDelta * fraction).magnitude;
-            CurrentInk = Mathf.Max(0f, CurrentInk - chargedLength * SelectedCostPerUnit);
+            float inkConsumed = chargedLength * SelectedCostPerUnit;
+            CurrentInk = Mathf.Max(0f, CurrentInk - inkConsumed);
+            if (inkConsumed > 0f)
+                lastInkUseTime = Time.time;
             anchor = end;
             anchorViewOrigin = ScreenToInk(Vector2.zero);
             Physics2D.SyncTransforms();
@@ -825,6 +843,7 @@ namespace InkRunner.BlackInkPrototype
             hasAnchor = false;
             strokeDirection = 0;
             verticalStroke = false;
+            lastInkUseTime = float.NegativeInfinity;
         }
 
         public void ResetTrial()
@@ -929,6 +948,7 @@ namespace InkRunner.BlackInkPrototype
 
         public void Finish(TrialState result)
         {
+            bool enteredFailed = result == TrialState.Failed && State != TrialState.Failed;
             State = result;
             validDrawHeld = false;
             EndStroke();
@@ -944,6 +964,7 @@ namespace InkRunner.BlackInkPrototype
             }
 
             if (characterAnimator) characterAnimator.speed = 0f;
+            if (enteredFailed) GameOver?.Invoke();
         }
 
         public void Fail(string customFeedback = null)
