@@ -20,7 +20,7 @@ public class TitleUIManager : MonoBehaviour
     private const string PLAY_SCENE_NAME = "Ingame";
 
     // 조작 안내 기본 문구
-    private const string HOW_TO_PLAY_GUIDE_TEXT = "마우스 좌클릭: 선택한 먹 사용 / 우클릭: 검은 먹&흰 먹 전환 / ESC: 일시정지";
+    private const string HOW_TO_PLAY_GUIDE_TEXT = "마우스 좌클릭: 선택한 먹 사용 / 우클릭 또는 R키: 검은 먹&흰 먹 전환 / ESC: 일시정지";
     #endregion
 
     #region Serialized Fields

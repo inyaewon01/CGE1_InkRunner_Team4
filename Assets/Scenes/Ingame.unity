@@ -970,6 +970,7 @@ MonoBehaviour:
   characterBody: {fileID: 425059724}
   characterAnimator: {fileID: 425059722}
   blackStrokeEffect: {fileID: 11400000, guid: 45ca84eface643eebae4dbc0e78d3602, type: 3}
+  whiteStrokeEffect: {fileID: 11400000, guid: 32b3780fcbf203f4fad16ebf1881670c, type: 3}
   drawingCamera: {fileID: 2014034246}
   inkRoot: {fileID: 1935010523}
   arrivalPlatform: {fileID: 0}

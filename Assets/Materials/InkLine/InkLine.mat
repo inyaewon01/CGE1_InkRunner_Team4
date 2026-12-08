@@ -19,15 +19,22 @@ Material:
   m_CustomRenderQueue: -1
   stringTagMap: {}
   disabledShaderPasses: []
-  m_LockedProperties:
+  m_LockedProperties: 
   m_SavedProperties:
     serializedVersion: 3
     m_TexEnvs:
     - _MainTex:
-        m_Texture: {fileID: 2800000, guid: e46bd051bbc44e9d9c46b1c4684803c5, type: 3}
-        m_Scale: {x: 1, y: 1}
-        m_Offset: {x: 0, y: 0}
+        m_Texture: {fileID: 2800000, guid: 58752ad3403b8d846b84908918fbc219, type: 3}
+        m_Scale: {x: 1, y: 0.5}
+        m_Offset: {x: 0, y: 0.5}
     m_Ints: []
-    m_Floats: []
-    m_Colors: []
+    m_Floats:
+    - _WhiteBleed: 0
+    m_Colors:
+    - _BrushLayout: {r: 1, g: 0.3, b: 0.7, a: 1}
+    - _BrushVariants: {r: 0, g: 0, b: 1, a: 0}
+    - _InkBleed: {r: 0.075, g: 0.31, b: 0, a: 0}
+    - _InkTipHistory0: {r: 0, g: 0, b: 0, a: 0}
+    - _InkTipHistory1: {r: 0, g: 0, b: 0, a: 0}
   m_BuildTextureStacks: []
+  m_AllowLocking: 1

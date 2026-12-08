@@ -13,6 +13,7 @@ namespace InkRunner.BlackInkPrototype
         public CapsuleCollider2D characterBody;
         public Animator characterAnimator;
         public InkLineStroke blackStrokeEffect;
+        public InkLineStroke whiteStrokeEffect;
         private InkLineStroke activeEffect;
         private InkRunner.Character.InkRunnerAnimation sceneCharacter;
         public Camera drawingCamera;
@@ -211,7 +212,7 @@ namespace InkRunner.BlackInkPrototype
                 {
                     ResumeAfterCountdown();
                     State = TrialState.Running;
-                    feedback = "Left drag draws ink. Right click switches color.";
+                    feedback = "Left drag draws ink. Right-click or press R to switch ink.";
                     if (characterAnimator) characterAnimator.speed = 1f;
                     if (sceneCharacter) sceneCharacter.BeginRun();
                 }
@@ -221,10 +222,14 @@ namespace InkRunner.BlackInkPrototype
                 characterBody.bounds.center.x > arrivalPlatform.bounds.min.x + 0.65f &&
                 characterBody.IsTouching(arrivalPlatform)) Finish(TrialState.Complete);
 
-            Mouse mouse = Mouse.current;
-            if (mouse != null && !manualPointerForValidation)
-                ProcessPointer(mouse.position.ReadValue(), mouse.leftButton.wasPressedThisFrame,
-                    mouse.leftButton.isPressed, mouse.leftButton.wasReleasedThisFrame, mouse.rightButton.wasPressedThisFrame);
+            if (!manualPointerForValidation)
+            {
+                Mouse mouse = Mouse.current;
+                bool switchInk = Keyboard.current?.rKey.wasPressedThisFrame == true ||
+                                 mouse?.rightButton.wasPressedThisFrame == true;
+                ProcessPointer(mouse?.position.ReadValue() ?? Vector2.zero, mouse?.leftButton.wasPressedThisFrame == true,
+                    mouse?.leftButton.isPressed == true, mouse?.leftButton.wasReleasedThisFrame == true, switchInk);
+            }
             RegenerateInk();
             CleanupBehindCamera();
             UpdateHud();
@@ -794,9 +799,10 @@ namespace InkRunner.BlackInkPrototype
                 strokeObject.transform.SetParent(inkRoot, false);
                 activeStroke = strokeObject.AddComponent<InkStrokeGeometry>();
                 activeStroke.Initialize(inkMaterial, Thickness, textureScale, edgeRoughness, surfaceMaterial, whiteInk);
-                if (!whiteInk && blackStrokeEffect)
+                InkLineStroke strokeEffect = whiteInk ? whiteStrokeEffect : blackStrokeEffect;
+                if (strokeEffect)
                 {
-                    activeEffect = Instantiate(blackStrokeEffect, strokeObject.transform, false);
+                    activeEffect = Instantiate(strokeEffect, strokeObject.transform, false);
                     Vector2 center = anchor + InkPathMath.BrushDirection(anchor, end) * (Thickness * 0.5f);
                     activeEffect.BeginOnSurface(inkRoot.TransformPoint(center), Thickness, activeStroke.GetComponent<MeshRenderer>());
                 }

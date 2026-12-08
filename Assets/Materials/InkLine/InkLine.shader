@@ -2,7 +2,8 @@ Shader "InkRunner/Native Line Brush"
 {
     Properties
     {
-        _MainTex ("Twelve brush parts", 2D) = "white" {}
+        _MainTex ("Brush atlas", 2D) = "white" {}
+        [Toggle] _WhiteBleed ("White ink bleed", Float) = 0
         [HideInInspector] _BrushLayout ("Length, tail, head start and body span", Vector) = (1,.3,.7,1)
         [HideInInspector] _BrushVariants ("Tail, body offset, body step and head", Vector) = (0,0,1,0)
         [HideInInspector] _InkBleed ("Spread, opacity, stroke age, unused", Vector) = (.075,.31,0,0)
@@ -12,6 +13,8 @@ Shader "InkRunner/Native Line Brush"
     CGINCLUDE
     #include "UnityCG.cginc"
     sampler2D _MainTex;
+    float4 _MainTex_ST;
+    half _WhiteBleed;
     float4 _BrushLayout, _BrushVariants;
     float4 _InkBleed, _InkTipHistory0, _InkTipHistory1;
     struct InputVertex { float4 position : POSITION; float2 uv : TEXCOORD0; };
@@ -29,7 +32,8 @@ Shader "InkRunner/Native Line Brush"
         float2 cell = float2(fmod(slot, 4), 2 - floor(slot / 4));
         // Sample inside the matching edge texels, including on a cropped tile.
         float2 pixel = cell * float2(256,96) + 0.5 + saturate(float2(along,across)) * float2(255,95);
-        return tex2D(_MainTex, pixel / float2(1024,288));
+        float2 sheetUV = pixel / float2(1024,288);
+        return tex2D(_MainTex, TRANSFORM_TEX(sheetUV, _MainTex));
     }
     // A full interval counts once the tip has passed s, including an interval spent
     // at rest on s. Linear interpolation estimates the deposition time between samples.
@@ -106,6 +110,7 @@ Shader "InkRunner/Native Line Brush"
         half wash = saturate(_InkBleed.y) * (density + 0.08h * rim) * (0.62 + 0.38 * grain)
                     * smoothstep(0, 0.35, age) * falloff;
         half3 washColor = lerp(half3(0.52h,0.51h,0.50h), half3(0.39h,0.38h,0.38h), rim);
+        washColor = lerp(washColor, lerp(half3(0.95h,0.95h,0.96h), half3(0.79h,0.80h,0.82h), rim), _WhiteBleed);
         #ifndef UNITY_COLORSPACE_GAMMA
         washColor = GammaToLinearSpace(washColor);
         #endif

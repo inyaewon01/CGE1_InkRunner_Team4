@@ -136,6 +136,8 @@ namespace InkRunner.BlackInkPrototype.Editor
                 controller.platformGap = 0f;
                 controller.drawingBounds = new Rect(-100000f, -3f, 200000f, 12f);
                 controller.inkMaterial = brushMaterial;
+                controller.blackStrokeEffect = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/InkLineStroke.prefab").GetComponent<InkLineStroke>();
+                controller.whiteStrokeEffect = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/White_InkLineStroke.prefab").GetComponent<InkLineStroke>();
                 controller.surfaceMaterial = physicsMaterial;
                 controller.gaugeSource = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Sprites/BlackInkPrototype/InkGaugeSource.png");
                 systems.AddComponent<BlackInkHud>().gaugeShader = Shader.Find("InkRunner/BlackInkPrototype/InkGaugeUI");

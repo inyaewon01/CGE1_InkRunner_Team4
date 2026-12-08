@@ -92,12 +92,13 @@ namespace InkRunner.Character
                 return;
             }
             #if ENABLE_INPUT_SYSTEM
-            if (Mouse.current != null && Mouse.current.rightButton.wasPressedThisFrame)
+            if (Mouse.current?.rightButton.wasPressedThisFrame == true ||
+                Keyboard.current?.rKey.wasPressedThisFrame == true)
                 ChangeForm();
             if (Keyboard.current != null && Keyboard.current.zKey.wasPressedThisFrame)
                 UseInk();
             #elif ENABLE_LEGACY_INPUT_MANAGER
-            if (Input.GetMouseButtonDown(1))
+            if (Input.GetMouseButtonDown(1) || Input.GetKeyDown(KeyCode.R))
                 ChangeForm();
             if (Input.GetKeyDown(KeyCode.Z))
                 UseInk();
