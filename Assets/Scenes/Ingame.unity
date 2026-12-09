@@ -982,10 +982,10 @@ MonoBehaviour:
   endlessMode: 1
   endlessWorld: {fileID: 1229050245}
   lockToScreenPixels: 1
-  pixelsPerWorldUnit: 100
+  pixelsPerWorldUnit: 140
   referencePixelHeight: 1080
-  characterHeightPixels: 40
-  inkThicknessPixels: 10
+  characterHeightPixels: 67.2
+  inkThicknessPixels: 16.8
   originalCharacterBodyHeight: 2.1
   runnerViewportX: 0.08
   groundViewportY: 0.27
@@ -997,7 +997,7 @@ MonoBehaviour:
   whiteInkRecoveryPerSecond: 75
   inkRegenerationDelay: 1
   legacyInkRegenerationRate: -1
-  characterBodyHeight: 0.4
+  characterBodyHeight: 0.48
   thicknessRatio: 0.25
   minimumPointSpacingRatio: 0.025
   minimumStrokeLength: 0.1
@@ -1279,6 +1279,7 @@ MonoBehaviour:
   spriteMaterial: {fileID: 2100000, guid: fb817120bf35aaa40901221a7165bb18, type: 2}
   minimumPlatformWidth: 2
   maximumPlatformWidth: 3.6
+  platformScale: 1.1
   minimumPlatformGap: 1.5
   maximumPlatformGap: 2.5
   generateAheadDistance: 6
