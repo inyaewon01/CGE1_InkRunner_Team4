@@ -14,9 +14,25 @@ namespace InkRunner.BlackInkPrototype
         public Sprite[] obstacleSprites = new Sprite[2];
         public Material spriteMaterial;
 
+        [System.Serializable]
+        private struct TerrainVariant
+        {
+            public Sprite deck;
+            public Sprite frontRail;
+            [Tooltip("Walk heights sampled from left to right, in fractions of deck width.")]
+            public float[] deckHeights;
+            public Sprite leftApproach;
+            public Sprite rightApproach;
+        }
+
+        [Tooltip("A deck uses a left-edge pivot on its walking plane. Bridge approaches share that plane.")]
+        [SerializeField] private TerrainVariant[] terrainVariants = new TerrainVariant[0];
+
         [Header("Platform dimensions (100 screen pixels = 1 world unit)")]
         [Min(0.5f)] public float minimumPlatformWidth = 2.0f;
         [Min(0.5f)] public float maximumPlatformWidth = 3.6f;
+        [Tooltip("Scales platform art and its walkable edge together.")]
+        [Min(0.01f)] public float platformScale = 1f;
         [Tooltip("Minimum clear distance between walking edges. 1.5 units = 150 pixels at the test scene's 100 PPU.")]
         [Min(0f)] public float minimumPlatformGap = 1.5f;
         [Tooltip("Maximum clear distance between walking edges. Each gap is sampled independently; 2.5 units = 250 pixels.")]
@@ -79,6 +95,7 @@ namespace InkRunner.BlackInkPrototype
             public GameObject root;
             public float left, right;
             public bool hasObstacle;
+            public bool isBridge;
             public GameObject obstacle;
             public int paintedCells;
             public int paintedCellCount;
@@ -87,6 +104,8 @@ namespace InkRunner.BlackInkPrototype
         private readonly List<Platform> platforms = new List<Platform>();
         private readonly List<GameObject> flyingObstacles = new List<GameObject>();
         private readonly List<int> variantBag = new List<int>();
+        private readonly List<int> bridgeVariants = new List<int>();
+        private int platformsBeforeBridge, nextBridge;
         [SerializeField, HideInInspector] private Transform generatedRoot;
         private Camera worldCamera;
         private Rigidbody2D runner;
@@ -112,6 +131,14 @@ namespace InkRunner.BlackInkPrototype
             spawnPoint = bodyFoot;
             random = new System.Random(randomSeed);
             variantBag.Clear();
+            bridgeVariants.Clear();
+            for (int i = 0; i < terrainVariants.Length; i++)
+                if (terrainVariants[i].deck && terrainVariants[i].frontRail) bridgeVariants.Add(i);
+            if (bridgeVariants.Count > 0)
+            {
+                platformsBeforeBridge = random.Next(8, 11);
+                nextBridge = random.Next(bridgeVariants.Count);
+            }
             previousPlatformVariant = -1;
             TotalPlatformsCreated = ActiveObstacleCount = 0;
             VisibleVariantsMask = ObstacleVariantsMask = 0;
@@ -189,7 +216,8 @@ namespace InkRunner.BlackInkPrototype
                 }
                 else
                 {
-                    instance.transform.position = new Vector3(cameraRight + 1.5f, RandomRange(0.2843376f, 3.5f), 0f);
+                    float x = ClearBridgeSpawnX(cameraRight + 1.5f, instance.GetComponentInChildren<SpriteRenderer>());
+                    instance.transform.position = new Vector3(x, RandomRange(0.2843376f, 3.5f), 0f);
                     instance.SetActive(true);
                 }
 
@@ -207,21 +235,35 @@ namespace InkRunner.BlackInkPrototype
         private void CreatePlatform()
         {
             int variant = TakePlatformVariant();
-            Sprite sprite = variant >= 0 ? platformSprites[variant] : null;
-            float width = RandomRange(Mathf.Max(0.5f, minimumPlatformWidth),
-                Mathf.Max(minimumPlatformWidth, maximumPlatformWidth));
-            // Give the spawn area a generous uninterrupted first platform.
-            if (TotalPlatformsCreated == 0) width = Mathf.Max(width, spawnPoint.x - nextLeft + 1.5f);
+            bool useTerrainVariants = terrainVariants.Length > 0 && variant >= 0;
+            TerrainVariant terrain = useTerrainVariants ? terrainVariants[variant] : default;
+            Sprite sprite = useTerrainVariants ? terrain.deck : (variant >= 0 ? platformSprites[variant] : null);
+            float deckWidth = useTerrainVariants
+                ? (terrain.frontRail ? 3.4f : WalkingWidth(sprite)) * platformScale
+                : RandomRange(Mathf.Max(0.5f, minimumPlatformWidth),
+                    Mathf.Max(minimumPlatformWidth, maximumPlatformWidth)) * platformScale;
+            int deckCount = 1;
+            if (TotalPlatformsCreated == 0)
+            {
+                float requiredWidth = (spawnPoint.x - nextLeft + 1.5f) * Mathf.Max(1f, platformScale);
+                if (useTerrainVariants && !terrain.frontRail)
+                    deckCount = Mathf.Max(1, Mathf.CeilToInt(requiredWidth / deckWidth));
+                else
+                    deckWidth = Mathf.Max(deckWidth, requiredWidth);
+            }
+            float approachWidth = terrain.leftApproach && terrain.rightApproach
+                ? WalkingWidth(terrain.leftApproach) * platformScale : 0f;
+            float width = deckWidth * deckCount + 2f * approachWidth;
             float gapAfter = RandomRange(Mathf.Max(0f, minimumPlatformGap),
                 Mathf.Max(Mathf.Max(0f, minimumPlatformGap), maximumPlatformGap));
             GameObject platformObject = new GameObject($"Platform {TotalPlatformsCreated + 1:0000} - platform_{variant + 1}");
             platformObject.transform.SetParent(generatedRoot, false);
             platformObject.transform.position = new Vector3(nextLeft, spawnPoint.y, transform.position.z);
 
-            // Horizontal edges have no upright seams to snag the small running capsule.
+            // A single edge follows both landings and the bridge crown without collider seams.
             // Adjacent edge hints keep contacts smooth across zero-gap tile boundaries.
             EdgeCollider2D surface = platformObject.AddComponent<EdgeCollider2D>();
-            surface.points = new[] { Vector2.zero, new Vector2(width, 0f) };
+            surface.points = BuildWalkingEdge(width, approachWidth, terrain.deckHeights);
             surface.sharedMaterial = groundMaterial;
             surface.edgeRadius = 0f;
             surface.useAdjacentStartPoint = TotalPlatformsCreated > 0 && previousGap <= 0.0001f;
@@ -229,7 +271,21 @@ namespace InkRunner.BlackInkPrototype
             surface.adjacentStartPoint = new Vector2(-1f, 0f);
             surface.adjacentEndPoint = new Vector2(width + 1f, 0f);
 
-            if (sprite)
+            if (useTerrainVariants)
+            {
+                Transform parent = platformObject.transform;
+                if (approachWidth > 0f)
+                {
+                    AddTerrainPiece(parent, terrain.leftApproach, 0f, approachWidth, extendGround: true);
+                    AddTerrainPiece(parent, terrain.rightApproach, approachWidth + deckWidth, approachWidth, extendGround: true);
+                }
+                for (int i = 0; i < deckCount; i++)
+                    AddTerrainPiece(parent, terrain.deck, approachWidth + i * deckWidth, deckWidth, extendGround: !terrain.frontRail);
+                if (terrain.frontRail)
+                    AddTerrainPiece(parent, terrain.frontRail, approachWidth, deckWidth, inFront: true);
+                VisibleVariantsMask |= 1 << variant;
+            }
+            else if (sprite)
             {
                 Vector3 landmark = variant < PlatformLandmarks.Length ? PlatformLandmarks[variant] : new Vector3(0f, 1f, 1f);
                 Bounds bounds = sprite.bounds;
@@ -244,9 +300,10 @@ namespace InkRunner.BlackInkPrototype
                 VisibleVariantsMask |= 1 << variant;
             }
 
-            var platform = new Platform { root = platformObject, left = nextLeft, right = nextLeft + width };
+            var platform = new Platform { root = platformObject, left = nextLeft, right = nextLeft + width,
+                isBridge = terrain.frontRail != null };
             // The first platform is clear, then decorations occur every 1-3 platforms.
-            if (TotalPlatformsCreated > 0 && --platformsUntilObstacle <= 0 && ObstacleVariantCount > 0)
+            if (!platform.isBridge && TotalPlatformsCreated > 0 && --platformsUntilObstacle <= 0 && ObstacleVariantCount > 0)
             {
                 platform.obstacle = CreateObstacle(platformObject.transform, width);
                 platform.hasObstacle = platform.obstacle;
@@ -258,6 +315,37 @@ namespace InkRunner.BlackInkPrototype
             TotalPlatformsCreated++;
             nextLeft = platform.right + gapAfter;
             previousGap = gapAfter;
+        }
+
+        private Vector2[] BuildWalkingEdge(float width, float approach, float[] heights)
+        {
+            if (heights == null || heights.Length < 2 || approach <= 0f)
+                return new[] { Vector2.zero, new Vector2(width, 0f) };
+
+            float span = width - 2f * approach;
+            float verticalScale = span;
+            var points = new Vector2[heights.Length + 2];
+            for (int i = 0; i < heights.Length; i++)
+            {
+                float t = (float)i / (heights.Length - 1);
+                points[i + 1] = new Vector2(approach + span * t, heights[i] * verticalScale);
+            }
+            points[points.Length - 1] = new Vector2(width, 0f);
+            return points;
+        }
+
+        internal float ClearBridgeSpawnX(float x, SpriteRenderer renderer)
+        {
+            float margin = 0.05f;
+            if (renderer && renderer.sprite)
+                margin += renderer.sprite.bounds.extents.magnitude * Mathf.Max(
+                    Mathf.Abs(renderer.transform.lossyScale.x), Mathf.Abs(renderer.transform.lossyScale.y));
+            foreach (var platform in platforms)
+            {
+                if (platform.isBridge && x + margin >= platform.left && x - margin <= platform.right)
+                    x = platform.right + margin + 0.01f;
+            }
+            return x;
         }
 
         private GameObject CreateObstacle(Transform platform, float platformWidth)
@@ -456,20 +544,70 @@ namespace InkRunner.BlackInkPrototype
                     flying.SetActive(false);
             }
         }
-        private void AddSpriteRenderer(GameObject target, Sprite sprite, int sortingOrder)
+        private SpriteRenderer AddSpriteRenderer(GameObject target, Sprite sprite, int sortingOrder)
         {
             SpriteRenderer renderer = target.AddComponent<SpriteRenderer>();
             renderer.sprite = sprite;
             renderer.sortingOrder = sortingOrder;
             if (spriteMaterial) renderer.sharedMaterial = spriteMaterial;
+            return renderer;
+        }
+
+        private static float WalkingWidth(Sprite sprite) =>
+            (sprite.rect.width - sprite.border.x - sprite.border.z) / sprite.pixelsPerUnit;
+
+        private void AddTerrainPiece(Transform parent, Sprite sprite, float offset, float width,
+            bool inFront = false, bool extendGround = false)
+        {
+            var piece = new GameObject(sprite.name);
+            piece.transform.SetParent(parent, false);
+            piece.transform.localPosition = new Vector3(offset, 0f, 0f);
+            float ppu = sprite.pixelsPerUnit;
+            float sourceWidth = WalkingWidth(sprite);
+            float scaleY = extendGround ? platformScale : width / sourceWidth;
+            piece.transform.localScale = new Vector3(width / sourceWidth, scaleY, 1f);
+            var renderer = AddSpriteRenderer(piece, sprite, 1);
+            if (extendGround)
+            {
+                // Only stretch the deep foundation. The upper masonry and walk edge retain their proportions.
+                float coverage = 12f;
+                if (worldCamera)
+                {
+                    float depth = Mathf.Abs(worldCamera.transform.position.z - parent.position.z);
+                    float bottom = worldCamera.ViewportToWorldPoint(new Vector3(0.5f, 0f, depth)).y;
+                    coverage = parent.position.y - bottom + Mathf.Max(2f, worldCamera.orthographicSize);
+                }
+                float originalHeight = sprite.rect.height / ppu;
+                float height = Mathf.Max(originalHeight, coverage / scaleY + (sprite.rect.height - sprite.pivot.y) / ppu);
+                renderer.drawMode = SpriteDrawMode.Sliced;
+                renderer.size = new Vector2(sprite.rect.width / ppu, height);
+                float fractionAbovePivot = 1f - sprite.pivot.y / sprite.rect.height;
+                piece.transform.localPosition += Vector3.up * ((originalHeight - height) * fractionAbovePivot * scaleY);
+            }
+            if (!inFront) return;
+
+            var group = runner ? runner.GetComponentInChildren<UnityEngine.Rendering.SortingGroup>() : null;
+            var playerSprite = runner ? runner.GetComponentInChildren<SpriteRenderer>() : null;
+            renderer.sortingLayerID = group ? group.sortingLayerID : (playerSprite ? playerSprite.sortingLayerID : 0);
+            renderer.sortingOrder = 1 + (group ? group.sortingOrder : (playerSprite ? playerSprite.sortingOrder : 10));
         }
 
         private int TakePlatformVariant()
         {
+            if (bridgeVariants.Count > 0 && platformsBeforeBridge-- == 0)
+            {
+                int bridge = bridgeVariants[nextBridge];
+                nextBridge = (nextBridge + 1) % bridgeVariants.Count;
+                platformsBeforeBridge = random.Next(8, 11);
+                return bridge;
+            }
             if (variantBag.Count == 0)
             {
-                for (int i = 0; i < platformSprites.Length; i++)
-                    if (platformSprites[i]) variantBag.Add(i);
+                bool useTerrainVariants = terrainVariants.Length > 0;
+                int count = useTerrainVariants ? terrainVariants.Length : platformSprites.Length;
+                for (int i = 0; i < count; i++)
+                    if (useTerrainVariants ? terrainVariants[i].deck && !terrainVariants[i].frontRail : platformSprites[i])
+                        variantBag.Add(i);
                 for (int i = variantBag.Count - 1; i > 0; i--)
                 {
                     int other = random.Next(i + 1);
@@ -484,6 +622,13 @@ namespace InkRunner.BlackInkPrototype
             }
             if (variantBag.Count == 0) return -1;
             int end = variantBag.Count - 1;
+            // Begin on a long authored piece so the opening runway needs the fewest joins.
+            if (TotalPlatformsCreated == 0 && terrainVariants.Length > 0)
+            {
+                for (int i = end - 1; i >= 0; i--)
+                    if (WalkingWidth(terrainVariants[variantBag[i]].deck) > WalkingWidth(terrainVariants[variantBag[end]].deck))
+                        end = i;
+            }
             int selected = variantBag[end];
             variantBag.RemoveAt(end);
             previousPlatformVariant = selected;

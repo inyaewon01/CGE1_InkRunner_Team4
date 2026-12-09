@@ -1,0 +1,954 @@
+fileFormatVersion: 2
+guid: cef6efd5d3c7ba04398af11c03a9a667
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -3018003190757015907
+    second: Terrain_Atlas_0
+  - first:
+      213: 8350695967541891743
+    second: Terrain_Atlas_1
+  - first:
+      213: -6006030160975966208
+    second: Terrain_Atlas_2
+  - first:
+      213: -8898924717218579322
+    second: Terrain_Atlas_3
+  - first:
+      213: -8560474089173553713
+    second: Terrain_Atlas_4
+  - first:
+      213: 7944008397111548103
+    second: Terrain_Atlas_5
+  - first:
+      213: -3619693580330694103
+    second: Terrain_Atlas_6
+  - first:
+      213: 2080941003269321396
+    second: Terrain_Atlas_7
+  - first:
+      213: 8033013243531580089
+    second: Terrain_Atlas_8
+  - first:
+      213: -3053631916948676057
+    second: Terrain_Atlas_9
+  - first:
+      213: -8905860035379351979
+    second: Terrain_Atlas_10
+  - first:
+      213: -5497122331052528285
+    second: Terrain_Atlas_11
+  - first:
+      213: -1202701899766620933
+    second: Terrain_Atlas_12
+  - first:
+      213: -6524790487434582261
+    second: Terrain_Atlas_13
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Terrain_Base_Bridge
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 372
+        width: 972
+        height: 94
+      alignment: 9
+      pivot: {x: 0, y: 0.43617022}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 88259ba8dae9e1f4ba3caaa4e99b2412
+      internalID: 2074135612
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Terrain_Base_Rail
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 185
+        width: 972
+        height: 133
+      alignment: 9
+      pivot: {x: 0, y: 0.015037594}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2d124a2ec8dcda544a6b3793c749df3b
+      internalID: -721713730
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Terrain_Dark_Bridge
+      rect:
+        serializedVersion: 2
+        x: 1050
+        y: 372
+        width: 972
+        height: 94
+      alignment: 9
+      pivot: {x: 0, y: 0.43617022}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5dd9cc38dc2061845af236f3da8bf869
+      internalID: 2014344856
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Terrain_Dark_Rail
+      rect:
+        serializedVersion: 2
+        x: 1050
+        y: 185
+        width: 972
+        height: 133
+      alignment: 9
+      pivot: {x: 0, y: 0.015037594}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 18e0dd3fdaf90be47b5452e5c89fdd0c
+      internalID: -306711641
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Terrain_Base_Ashlar_Short
+      rect:
+        serializedVersion: 2
+        x: 16
+        y: 1760
+        width: 152
+        height: 276
+      alignment: 9
+      pivot: {x: 0, y: 0.9927536}
+      border: {x: 0, y: 0, z: 0, w: 236}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: adb7dd7900bd63f4995eac143c3b0da0
+      internalID: 332183956
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Terrain_Dark_Ashlar_Short
+      rect:
+        serializedVersion: 2
+        x: 1040
+        y: 1760
+        width: 152
+        height: 276
+      alignment: 9
+      pivot: {x: 0, y: 0.9927536}
+      border: {x: 0, y: 0, z: 0, w: 236}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dd6780d0ae1678e42a2198ccd399d078
+      internalID: 486375084
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Terrain_Base_Ashlar_Medium
+      rect:
+        serializedVersion: 2
+        x: 201
+        y: 1760
+        width: 253
+        height: 276
+      alignment: 9
+      pivot: {x: 0, y: 0.9927536}
+      border: {x: 0, y: 0, z: 1, w: 236}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a27e488046a1118458b6d4b7129b4297
+      internalID: -2114881746
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Terrain_Dark_Ashlar_Medium
+      rect:
+        serializedVersion: 2
+        x: 1225
+        y: 1760
+        width: 253
+        height: 276
+      alignment: 9
+      pivot: {x: 0, y: 0.9927536}
+      border: {x: 0, y: 0, z: 1, w: 236}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f59a12b7116050147985865c0b81869b
+      internalID: -459781799
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Terrain_Base_Ashlar_Long
+      rect:
+        serializedVersion: 2
+        x: 485
+        y: 1760
+        width: 417
+        height: 276
+      alignment: 9
+      pivot: {x: 0, y: 0.9927536}
+      border: {x: 0, y: 0, z: 1, w: 236}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0b6024330610f294aa26bcbd7dc8fe72
+      internalID: -2106974363
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Terrain_Dark_Ashlar_Long
+      rect:
+        serializedVersion: 2
+        x: 1509
+        y: 1760
+        width: 417
+        height: 276
+      alignment: 9
+      pivot: {x: 0, y: 0.9927536}
+      border: {x: 0, y: 0, z: 1, w: 236}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 329ea85dd89022840859ce3b5d18583e
+      internalID: 1952529167
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Terrain_Base_MountainWall_Short
+      rect:
+        serializedVersion: 2
+        x: 16
+        y: 1451
+        width: 153
+        height: 276
+      alignment: 9
+      pivot: {x: 0, y: 0.9927536}
+      border: {x: 0, y: 0, z: 1, w: 236}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6561d4864c21d504abecf227adf16da4
+      internalID: 143695250
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Terrain_Dark_MountainWall_Short
+      rect:
+        serializedVersion: 2
+        x: 1040
+        y: 1451
+        width: 153
+        height: 276
+      alignment: 9
+      pivot: {x: 0, y: 0.9927536}
+      border: {x: 0, y: 0, z: 1, w: 236}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 86186571a58e41b4fbf46b47ecb7f6ab
+      internalID: -909489633
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Terrain_Base_MountainWall_Medium
+      rect:
+        serializedVersion: 2
+        x: 201
+        y: 1451
+        width: 252
+        height: 276
+      alignment: 9
+      pivot: {x: 0, y: 0.9927536}
+      border: {x: 0, y: 0, z: 0, w: 236}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7d921957a7b1b0c46b29700333ea52c9
+      internalID: -718464164
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Terrain_Dark_MountainWall_Medium
+      rect:
+        serializedVersion: 2
+        x: 1225
+        y: 1451
+        width: 252
+        height: 276
+      alignment: 9
+      pivot: {x: 0, y: 0.9927536}
+      border: {x: 0, y: 0, z: 0, w: 236}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7cceb1ad74fc5764f9bc7516bded92b9
+      internalID: -57122228
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Terrain_Base_MountainWall_Long
+      rect:
+        serializedVersion: 2
+        x: 485
+        y: 1451
+        width: 417
+        height: 276
+      alignment: 9
+      pivot: {x: 0, y: 0.9927536}
+      border: {x: 0, y: 0, z: 1, w: 236}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bd6e810859968c44bb8572aebdba8109
+      internalID: 1880567998
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Terrain_Dark_MountainWall_Long
+      rect:
+        serializedVersion: 2
+        x: 1509
+        y: 1451
+        width: 417
+        height: 276
+      alignment: 9
+      pivot: {x: 0, y: 0.9927536}
+      border: {x: 0, y: 0, z: 1, w: 236}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e8ffd8fbab086e14c9578a7775103b8a
+      internalID: -802825513
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Terrain_Base_Recess_Short
+      rect:
+        serializedVersion: 2
+        x: 16
+        y: 1142
+        width: 152
+        height: 276
+      alignment: 9
+      pivot: {x: 0, y: 0.9927536}
+      border: {x: 0, y: 0, z: 0, w: 236}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c74d04b4f0cc9b04f8a7dd457b32d4ee
+      internalID: 1040331263
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Terrain_Dark_Recess_Short
+      rect:
+        serializedVersion: 2
+        x: 1040
+        y: 1142
+        width: 152
+        height: 276
+      alignment: 9
+      pivot: {x: 0, y: 0.9927536}
+      border: {x: 0, y: 0, z: 0, w: 236}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ee60df552ee9b3642a27a8902c69dec3
+      internalID: -1697377588
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Terrain_Base_Recess_Medium
+      rect:
+        serializedVersion: 2
+        x: 201
+        y: 1142
+        width: 252
+        height: 276
+      alignment: 9
+      pivot: {x: 0, y: 0.9927536}
+      border: {x: 0, y: 0, z: 0, w: 236}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 073b81a8c45de334a9f0bfc47fcf1c5d
+      internalID: 364707241
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Terrain_Dark_Recess_Medium
+      rect:
+        serializedVersion: 2
+        x: 1225
+        y: 1142
+        width: 252
+        height: 276
+      alignment: 9
+      pivot: {x: 0, y: 0.9927536}
+      border: {x: 0, y: 0, z: 0, w: 236}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bc7d794686867764495e49052a4b7e07
+      internalID: -1290676607
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Terrain_Base_Recess_Long
+      rect:
+        serializedVersion: 2
+        x: 485
+        y: 1142
+        width: 417
+        height: 276
+      alignment: 9
+      pivot: {x: 0.0023980816, y: 0.9927536}
+      border: {x: 1, y: 0, z: 0, w: 236}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7499626177d472c41ab4714f3742bd86
+      internalID: -2015739702
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Terrain_Dark_Recess_Long
+      rect:
+        serializedVersion: 2
+        x: 1509
+        y: 1142
+        width: 417
+        height: 276
+      alignment: 9
+      pivot: {x: 0.0023980816, y: 0.9927536}
+      border: {x: 1, y: 0, z: 0, w: 236}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d2e558b4402b9b44998bc745a145fcf5
+      internalID: 790244266
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Terrain_Base_Corbel_Short
+      rect:
+        serializedVersion: 2
+        x: 16
+        y: 833
+        width: 152
+        height: 276
+      alignment: 9
+      pivot: {x: 0, y: 0.9927536}
+      border: {x: 0, y: 0, z: 0, w: 236}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bea57f03f83a67741b75b02555c1b537
+      internalID: -218384568
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Terrain_Dark_Corbel_Short
+      rect:
+        serializedVersion: 2
+        x: 1040
+        y: 833
+        width: 152
+        height: 276
+      alignment: 9
+      pivot: {x: 0, y: 0.9927536}
+      border: {x: 0, y: 0, z: 0, w: 236}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b4b2e54c09a48ed44bf85b652692e47f
+      internalID: -1652529703
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Terrain_Base_Corbel_Medium
+      rect:
+        serializedVersion: 2
+        x: 201
+        y: 833
+        width: 253
+        height: 276
+      alignment: 9
+      pivot: {x: 0.0039525693, y: 0.9927536}
+      border: {x: 1, y: 0, z: 0, w: 236}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2f7a3ea77f9777742ae70ca8211044d2
+      internalID: -2042764563
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Terrain_Dark_Corbel_Medium
+      rect:
+        serializedVersion: 2
+        x: 1225
+        y: 833
+        width: 253
+        height: 276
+      alignment: 9
+      pivot: {x: 0.0039525693, y: 0.9927536}
+      border: {x: 1, y: 0, z: 0, w: 236}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: faa30b914b0d2cb4e9b6bd2d7ae5e7df
+      internalID: 2131646038
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Terrain_Base_Corbel_Long
+      rect:
+        serializedVersion: 2
+        x: 485
+        y: 833
+        width: 416
+        height: 276
+      alignment: 9
+      pivot: {x: 0, y: 0.9927536}
+      border: {x: 0, y: 0, z: 0, w: 236}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 45feb0bdb371bd54483d02a984bb76b5
+      internalID: -869496125
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Terrain_Dark_Corbel_Long
+      rect:
+        serializedVersion: 2
+        x: 1509
+        y: 833
+        width: 416
+        height: 276
+      alignment: 9
+      pivot: {x: 0, y: 0.9927536}
+      border: {x: 0, y: 0, z: 0, w: 236}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9960c32e1182cdf4ebbcd8a37f2f0211
+      internalID: 98172741
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Terrain_Base_Buttress_Short
+      rect:
+        serializedVersion: 2
+        x: 16
+        y: 524
+        width: 168
+        height: 276
+      alignment: 9
+      pivot: {x: 0.04761905, y: 0.9927536}
+      border: {x: 8, y: 0, z: 8, w: 236}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3e2b119797401f049bd4a685174c6557
+      internalID: -517039710
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Terrain_Dark_Buttress_Short
+      rect:
+        serializedVersion: 2
+        x: 1040
+        y: 524
+        width: 168
+        height: 276
+      alignment: 9
+      pivot: {x: 0.04761905, y: 0.9927536}
+      border: {x: 8, y: 0, z: 8, w: 236}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b70b2258e3381db4a8df8f4bc539521b
+      internalID: -1213342201
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Terrain_Base_Buttress_Medium
+      rect:
+        serializedVersion: 2
+        x: 201
+        y: 524
+        width: 268
+        height: 276
+      alignment: 9
+      pivot: {x: 0.03358209, y: 0.9927536}
+      border: {x: 9, y: 0, z: 7, w: 236}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2f8a27738336a6949ac2a94ff2401b6b
+      internalID: -973632088
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Terrain_Dark_Buttress_Medium
+      rect:
+        serializedVersion: 2
+        x: 1225
+        y: 524
+        width: 268
+        height: 276
+      alignment: 9
+      pivot: {x: 0.03358209, y: 0.9927536}
+      border: {x: 9, y: 0, z: 7, w: 236}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2008f06343d5f5d4697c27a3e6178973
+      internalID: 889166510
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Terrain_Base_Buttress_Long
+      rect:
+        serializedVersion: 2
+        x: 485
+        y: 524
+        width: 430
+        height: 276
+      alignment: 9
+      pivot: {x: 0.013953488, y: 0.9927536}
+      border: {x: 6, y: 0, z: 8, w: 236}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4022377c84dd9854198285c0b934fac7
+      internalID: -1755680734
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Terrain_Dark_Buttress_Long
+      rect:
+        serializedVersion: 2
+        x: 1509
+        y: 524
+        width: 430
+        height: 276
+      alignment: 9
+      pivot: {x: 0.013953488, y: 0.9927536}
+      border: {x: 6, y: 0, z: 8, w: 236}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 32966fee82b911543be2ff7565391b8e
+      internalID: 763828742
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 2fa2bdd594001d0449625aab10de29c4
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Terrain_Base_Ashlar_Long: -2106974363
+      Terrain_Base_Ashlar_Medium: -2114881746
+      Terrain_Base_Ashlar_Short: 332183956
+      Terrain_Base_Bridge: 2074135612
+      Terrain_Base_Buttress_Long: -1755680734
+      Terrain_Base_Buttress_Medium: -973632088
+      Terrain_Base_Buttress_Short: -517039710
+      Terrain_Base_Corbel_Long: -869496125
+      Terrain_Base_Corbel_Medium: -2042764563
+      Terrain_Base_Corbel_Short: -218384568
+      Terrain_Base_MountainWall_Long: 1880567998
+      Terrain_Base_MountainWall_Medium: -718464164
+      Terrain_Base_MountainWall_Short: 143695250
+      Terrain_Base_Rail: -721713730
+      Terrain_Base_Recess_Long: -2015739702
+      Terrain_Base_Recess_Medium: 364707241
+      Terrain_Base_Recess_Short: 1040331263
+      Terrain_Dark_Ashlar_Long: 1952529167
+      Terrain_Dark_Ashlar_Medium: -459781799
+      Terrain_Dark_Ashlar_Short: 486375084
+      Terrain_Dark_Bridge: 2014344856
+      Terrain_Dark_Buttress_Long: 763828742
+      Terrain_Dark_Buttress_Medium: 889166510
+      Terrain_Dark_Buttress_Short: -1213342201
+      Terrain_Dark_Corbel_Long: 98172741
+      Terrain_Dark_Corbel_Medium: 2131646038
+      Terrain_Dark_Corbel_Short: -1652529703
+      Terrain_Dark_MountainWall_Long: -802825513
+      Terrain_Dark_MountainWall_Medium: -57122228
+      Terrain_Dark_MountainWall_Short: -909489633
+      Terrain_Dark_Rail: -306711641
+      Terrain_Dark_Recess_Long: 790244266
+      Terrain_Dark_Recess_Medium: -1290676607
+      Terrain_Dark_Recess_Short: -1697377588
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
