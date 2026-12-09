@@ -17,8 +17,6 @@ namespace InkRunner.BlackInkPrototype
         [Header("Platform dimensions (100 screen pixels = 1 world unit)")]
         [Min(0.5f)] public float minimumPlatformWidth = 2.0f;
         [Min(0.5f)] public float maximumPlatformWidth = 3.6f;
-        [Tooltip("Scales platform art and its walkable edge together.")]
-        [Min(0.01f)] public float platformScale = 1f;
         [Tooltip("Minimum clear distance between walking edges. 1.5 units = 150 pixels at the test scene's 100 PPU.")]
         [Min(0f)] public float minimumPlatformGap = 1.5f;
         [Tooltip("Maximum clear distance between walking edges. Each gap is sampled independently; 2.5 units = 250 pixels.")]
@@ -212,13 +210,8 @@ namespace InkRunner.BlackInkPrototype
             Sprite sprite = variant >= 0 ? platformSprites[variant] : null;
             float width = RandomRange(Mathf.Max(0.5f, minimumPlatformWidth),
                 Mathf.Max(minimumPlatformWidth, maximumPlatformWidth));
-            width *= platformScale;
-            // Keep the starting runway long enough to cover the spawn point at every zoom.
-            if (TotalPlatformsCreated == 0)
-            {
-                float startWidth = spawnPoint.x - nextLeft + 1.5f;
-                width = Mathf.Max(width, startWidth * Mathf.Max(1f, platformScale));
-            }
+            // Give the spawn area a generous uninterrupted first platform.
+            if (TotalPlatformsCreated == 0) width = Mathf.Max(width, spawnPoint.x - nextLeft + 1.5f);
             float gapAfter = RandomRange(Mathf.Max(0f, minimumPlatformGap),
                 Mathf.Max(Mathf.Max(0f, minimumPlatformGap), maximumPlatformGap));
             GameObject platformObject = new GameObject($"Platform {TotalPlatformsCreated + 1:0000} - platform_{variant + 1}");
