@@ -31,6 +31,8 @@ namespace InkRunner.BlackInkPrototype
         private TextMeshProUGUI feedbackLabel;
         private Texture2D fillTexture;
         private Texture2D whiteFillTexture;
+        private RawImage deathVignette;
+        private Texture2D deathMask;
         private Material brushMaterial;
         private Material frameMaterial;
         private GameObject ownedEventSystem;
@@ -95,7 +97,58 @@ namespace InkRunner.BlackInkPrototype
                 22f, Red, FontStyles.Bold);
             feedbackLabel = Label("", status, new Vector2(19f, 43f), new Vector2(722f, 23f),
                 16f, Ink);
+            BuildDeathVignette(canvasObject.transform);
             Canvas.ForceUpdateCanvases();
+        }
+
+        private void BuildDeathVignette(Transform parent)
+        {
+            const int size = 128;
+            deathMask = new Texture2D(size, size, TextureFormat.RGBA32, false)
+            {
+                name = "Death vignette mask",
+                wrapMode = TextureWrapMode.Clamp,
+                filterMode = FilterMode.Bilinear
+            };
+            var pixels = new Color32[size * size];
+            for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                float dx = (2f * x / (size - 1)) - 1f;
+                float dy = (2f * y / (size - 1)) - 1f;
+                float edge = dx * dx + dy * dy - dx * dx * dy * dy;
+                float alpha = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.48f, 1f, edge));
+                pixels[y * size + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(255f * alpha));
+            }
+            deathMask.SetPixels32(pixels);
+            deathMask.Apply(false, true);
+
+            var overlay = new GameObject("Death vignette", typeof(RectTransform), typeof(RawImage));
+            var rect = (RectTransform)overlay.transform;
+            rect.SetParent(parent, false);
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = rect.offsetMax = Vector2.zero;
+            deathVignette = overlay.GetComponent<RawImage>();
+            deathVignette.texture = deathMask;
+            deathVignette.color = new Color(0.62f, 0.04f, 0.09f, 0.78f);
+            deathVignette.raycastTarget = false;
+            HideDeathVignette();
+        }
+
+        public void FlashDeathVignette()
+        {
+            if (!deathVignette) return;
+            deathVignette.enabled = true;
+            deathVignette.CrossFadeAlpha(1f, 0f, true);
+            deathVignette.CrossFadeAlpha(0f, 0.6f, true);
+        }
+
+        public void HideDeathVignette()
+        {
+            if (!deathVignette) return;
+            deathVignette.CrossFadeAlpha(0f, 0f, true);
+            deathVignette.enabled = false;
         }
 
         public void Present(float current, float maximum, float bodyHeight, float thickness, float costPerUnit,
@@ -364,6 +417,9 @@ namespace InkRunner.BlackInkPrototype
             hudCanvas = null;
             raycaster = null;
             blockingRects.Clear();
+            deathVignette = null;
+            Release(deathMask);
+            deathMask = null;
             Release(fillTexture);
             Release(whiteFillTexture);
             Release(brushMaterial);

@@ -83,54 +83,22 @@ public class ObstacleKinematic : MonoBehaviour
     // ─────────────────────────────────────────────
     private void HandleCollision(GameObject targetObject)
     {
-        if (!isActiveAndEnabled) return;
+        if (!IsInstantKill) return;
 
         // 1. InkWarriorCollision 컴포넌트 탐색
         if (targetObject.TryGetComponent<InkWarriorCollision>(out var warrior) ||
             (warrior = targetObject.GetComponentInParent<InkWarriorCollision>()) != null ||
             (warrior = targetObject.GetComponentInChildren<InkWarriorCollision>()) != null)
         {
-            // Obstacle 대신 ObstacleKinematic을 넘기기 위해 임시 Obstacle 래퍼 없이
-            // HitByObstacle이 Obstacle 타입을 요구하면 아래 주석 해제 후 사용:
-            // warrior.HitByObstacle(GetComponent<Obstacle>());
-
-            // InkWarriorCollision.HitByObstacle 시그니처가 MonoBehaviour / 인터페이스를
-            // 받도록 리팩터링되기 전까지는 직접 처리
-            ApplyPlayerStop(targetObject);
-            TriggerGameFail();
+            warrior.Die($"장애물({obstacleName}) 충돌");
             return;
         }
 
         // 2. InkWarriorCollision 없을 때 태그/이름으로 폴백
         if (targetObject.CompareTag("Player") || targetObject.name.Contains("Inkwarrior"))
         {
-            ApplyPlayerStop(targetObject);
-            TriggerGameFail();
-        }
-    }
-
-    private void ApplyPlayerStop(GameObject targetObject)
-    {
-        if (targetObject.TryGetComponent<Rigidbody2D>(out var playerRb))
-        {
-            playerRb.linearVelocity  = Vector2.zero;
-            playerRb.angularVelocity = 0f;
-            playerRb.constraints     = RigidbodyConstraints2D.FreezeAll;
-            playerRb.simulated       = false;
-        }
-
-        if (targetObject.TryGetComponent<Animator>(out var anim))
-        {
-            anim.speed = 0f;
-        }
-    }
-
-    private void TriggerGameFail()
-    {
-        var controller = FindAnyObjectByType<InkRunner.BlackInkPrototype.BlackInkTestController>();
-        if (controller != null)
-        {
-            controller.Fail($"장애물({obstacleName}) 충돌");
+            var body = targetObject.GetComponentInParent<Rigidbody2D>();
+            InkWarriorCollision.ResolveCollision(body ? body.gameObject : targetObject, $"장애물({obstacleName}) 충돌");
         }
     }
 

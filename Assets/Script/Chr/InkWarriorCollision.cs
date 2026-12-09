@@ -54,6 +54,13 @@ public class InkWarriorCollision : MonoBehaviour
             return;
         }
 
+        var movingObstacle = target.GetComponentInParent<ObstacleKinematic>();
+        if (movingObstacle)
+        {
+            if (movingObstacle.IsInstantKill) Die($"장애물({movingObstacle.ObstacleName}) 충돌");
+            return;
+        }
+
         // 2. 태그로 장애물 판별 (태그 미정의 시 발생하는 예외 방지)
         try
         {
@@ -95,35 +102,34 @@ public class InkWarriorCollision : MonoBehaviour
         if (isDead) return;
 
         isDead = true;
+        ResolveCollision(gameObject, reason);
+        onGameOver?.Invoke();
+    }
 
-        // 1. 물리 이동 즉각 완전 정지 (더 이상 앞으로 가지 못하도록 위치/회전 고정 및 시뮬레이션 중단)
-        if (rb == null) rb = GetComponent<Rigidbody2D>();
-        if (rb != null)
-        {
-            rb.linearVelocity = Vector2.zero;
-            rb.angularVelocity = 0f;
-            rb.constraints = RigidbodyConstraints2D.FreezeAll;
-            rb.simulated = false;
-        }
-
-        // 2. 캐릭터 달리기 애니메이션 즉시 정지
-        if (anim == null) anim = GetComponent<Animator>();
-        if (anim != null)
-        {
-            anim.speed = 0f;
-        }
-
-        // 3. 씬의 BlackInkTestController가 있으면 게임 실패(GameOver) 상태로 전환하여 달리기/드로잉 중단
+    internal static void ResolveCollision(GameObject player, string reason)
+    {
         var controller = FindAnyObjectByType<InkRunner.BlackInkPrototype.BlackInkTestController>();
-        if (controller != null)
+        if (controller && controller.character && controller.character.gameObject == player)
         {
             controller.Fail(reason);
+            return;
         }
 
-        // 4. 게임 오버 이벤트 호출
-        onGameOver?.Invoke();
-
-        Debug.Log("게임 오버 처리 완료: 잉크 전사가 정지하고 게임이 종료되었습니다.");
+        // Standalone character prefabs can also receive hits outside the runner scene.
+        if (player.TryGetComponent<Rigidbody2D>(out var body))
+        {
+            body.linearVelocity = Vector2.zero;
+            body.angularVelocity = 0f;
+            body.constraints = RigidbodyConstraints2D.FreezeAll;
+            body.simulated = false;
+        }
+        if (player.TryGetComponent<InkRunner.Character.InkRunnerAnimation>(out var driver))
+        {
+            player.GetComponent<Animator>().speed = 1f;
+            driver.TriggerCollision();
+        }
+        else if (player.TryGetComponent<Animator>(out var animator))
+            animator.speed = 0f;
     }
 
     /// <summary>

@@ -46,7 +46,7 @@ public class Obstacle : MonoBehaviour
     /// </summary>
     private void HandleCollision(GameObject targetObject)
     {
-        if (!isActiveAndEnabled) return;
+        if (!IsInstantKill) return;
         // 1. InkWarriorCollision 컴포넌트 직접 탐색
         if (targetObject.TryGetComponent<InkWarriorCollision>(out var warrior) ||
             (warrior = targetObject.GetComponentInParent<InkWarriorCollision>()) != null ||
@@ -59,24 +59,8 @@ public class Obstacle : MonoBehaviour
         // 2. 만약 InkWarriorCollision 컴포넌트가 없더라도 플레이어 오브젝트인 경우 안전하게 물리 정지 및 게임 종료
         if (targetObject.CompareTag("Player") || targetObject.name.Contains("Inkwarrior"))
         {
-            if (targetObject.TryGetComponent<Rigidbody2D>(out var rb))
-            {
-                rb.linearVelocity = Vector2.zero;
-                rb.angularVelocity = 0f;
-                rb.constraints = RigidbodyConstraints2D.FreezeAll;
-                rb.simulated = false;
-            }
-
-            if (targetObject.TryGetComponent<Animator>(out var anim))
-            {
-                anim.speed = 0f;
-            }
-
-            var controller = FindAnyObjectByType<InkRunner.BlackInkPrototype.BlackInkTestController>();
-            if (controller != null)
-            {
-                controller.Fail($"장애물({obstacleName}) 충돌");
-            }
+            var body = targetObject.GetComponentInParent<Rigidbody2D>();
+            InkWarriorCollision.ResolveCollision(body ? body.gameObject : targetObject, $"장애물({obstacleName}) 충돌");
         }
     }
 
