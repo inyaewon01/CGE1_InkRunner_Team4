@@ -27,6 +27,7 @@ namespace InkRunner.BlackInkPrototype
 
         [Tooltip("A deck uses a left-edge pivot on its walking plane. Bridge approaches share that plane.")]
         [SerializeField] private TerrainVariant[] terrainVariants = new TerrainVariant[0];
+        [SerializeField] private Sprite startPlatformSprite;
 
         [Header("Platform dimensions (100 screen pixels = 1 world unit)")]
         [Min(0.5f)] public float minimumPlatformWidth = 2.0f;
@@ -231,9 +232,14 @@ namespace InkRunner.BlackInkPrototype
 
         private void CreatePlatform()
         {
-            int variant = TakePlatformVariant();
-            bool useTerrainVariants = terrainVariants.Length > 0 && variant >= 0;
-            TerrainVariant terrain = useTerrainVariants ? terrainVariants[variant] : default;
+            bool useStartSprite = TotalPlatformsCreated == 0 && startPlatformSprite;
+            int variant = useStartSprite ? -1 : TakePlatformVariant();
+            TerrainVariant terrain = default;
+            if (useStartSprite)
+                terrain.deck = startPlatformSprite;
+            else if (terrainVariants.Length > 0 && variant >= 0)
+                terrain = terrainVariants[variant];
+            bool useTerrainVariants = terrain.deck != null;
             Sprite sprite = useTerrainVariants ? terrain.deck : (variant >= 0 ? platformSprites[variant] : null);
             float deckWidth = useTerrainVariants
                 ? (terrain.frontRail ? 3.4f : WalkingWidth(sprite)) * platformScale
@@ -243,7 +249,7 @@ namespace InkRunner.BlackInkPrototype
             if (TotalPlatformsCreated == 0)
             {
                 float requiredWidth = (spawnPoint.x - nextLeft + 1.5f) * Mathf.Max(1f, platformScale);
-                if (useTerrainVariants && !terrain.frontRail)
+                if (!useStartSprite && useTerrainVariants && !terrain.frontRail)
                     deckCount = Mathf.Max(1, Mathf.CeilToInt(requiredWidth / deckWidth));
                 else
                     deckWidth = Mathf.Max(deckWidth, requiredWidth);
@@ -253,7 +259,8 @@ namespace InkRunner.BlackInkPrototype
             float width = deckWidth * deckCount + 2f * approachWidth;
             float gapAfter = RandomRange(Mathf.Max(0f, minimumPlatformGap),
                 Mathf.Max(Mathf.Max(0f, minimumPlatformGap), maximumPlatformGap));
-            GameObject platformObject = new GameObject($"Platform {TotalPlatformsCreated + 1:0000} - platform_{variant + 1}");
+            string platformName = useStartSprite ? "Start" : $"platform_{variant + 1}";
+            GameObject platformObject = new GameObject($"Platform {TotalPlatformsCreated + 1:0000} - {platformName}");
             platformObject.transform.SetParent(generatedRoot, false);
             platformObject.transform.position = new Vector3(nextLeft, spawnPoint.y, transform.position.z);
 
@@ -280,7 +287,7 @@ namespace InkRunner.BlackInkPrototype
                     AddTerrainPiece(parent, terrain.deck, approachWidth + i * deckWidth, deckWidth, extendGround: !terrain.frontRail);
                 if (terrain.frontRail)
                     AddTerrainPiece(parent, terrain.frontRail, approachWidth, deckWidth, inFront: true);
-                VisibleVariantsMask |= 1 << variant;
+                if (!useStartSprite) VisibleVariantsMask |= 1 << variant;
             }
             else if (sprite)
             {

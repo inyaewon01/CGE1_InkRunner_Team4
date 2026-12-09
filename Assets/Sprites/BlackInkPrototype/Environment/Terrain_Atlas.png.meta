@@ -899,6 +899,28 @@ TextureImporter:
       indices: 
       edges: []
       weights: []
+    - serializedVersion: 2
+      name: Terrain_Start
+      rect:
+        serializedVersion: 2
+        x: 16
+        y: 18
+        width: 832
+        height: 140
+      alignment: 9
+      pivot: {x: 0, y: 0.98571426}
+      border: {x: 0, y: 0, z: 0, w: 92}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 46bb42f7889b38a4487f0a04bf9ffde2
+      internalID: 695623091
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     outline: []
     customData: 
     physicsShape: []
@@ -947,6 +969,7 @@ TextureImporter:
       Terrain_Dark_Recess_Long: 790244266
       Terrain_Dark_Recess_Medium: -1290676607
       Terrain_Dark_Recess_Short: -1697377588
+      Terrain_Start: 695623091
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

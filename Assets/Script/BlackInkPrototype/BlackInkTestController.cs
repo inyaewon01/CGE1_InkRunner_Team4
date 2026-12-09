@@ -950,6 +950,7 @@ namespace InkRunner.BlackInkPrototype
 
         public void ResetTrial()
         {
+            if (hud) hud.HideDeathVignette();
             if (scoreTransition != null)
             {
                 StopCoroutine(scoreTransition);
@@ -1063,6 +1064,7 @@ namespace InkRunner.BlackInkPrototype
         {
             if (State == TrialState.Failed || State == TrialState.Complete) return;
             bool enteredFailed = result == TrialState.Failed;
+            if (enteredFailed) ResumeAfterCountdown();
             LastRunScore = Score;
             State = result;
             validDrawHeld = false;
@@ -1093,7 +1095,11 @@ namespace InkRunner.BlackInkPrototype
             }
             else if (!sceneCharacter && characterAnimator)
                 characterAnimator.speed = 0f;
-            if (enteredFailed) GameOver?.Invoke();
+            if (enteredFailed)
+            {
+                if (hud) hud.FlashDeathVignette();
+                GameOver?.Invoke();
+            }
             if (enteredFailed || result == TrialState.Complete)
                 scoreTransition = StartCoroutine(ShowScoreAfterRun(enteredFailed));
         }
