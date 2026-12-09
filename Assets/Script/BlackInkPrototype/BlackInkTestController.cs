@@ -89,6 +89,15 @@ namespace InkRunner.BlackInkPrototype
 
         public enum TrialState { Preparing, Running, Failed, Complete }
         public TrialState State { get; private set; }
+        private const int PointsPerSecond = 30;
+        private const double WhiteStrokeLifetime = 2.0;
+        private double earnedPoints;
+        public int Score => (int)earnedPoints;
+        public static int LastRunScore { get; private set; }
+        private Coroutine scoreTransition;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ClearLastRunScore() => LastRunScore = 0;
         public float BlackInk { get; private set; }
         public float WhiteInk { get; private set; }
         public float CurrentInk
@@ -128,6 +137,8 @@ namespace InkRunner.BlackInkPrototype
         private readonly List<InkStrokeGeometry> strokes = new List<InkStrokeGeometry>();
         private readonly List<Vector2> activePoints = new List<Vector2>();
         private InkStrokeGeometry activeStroke;
+        // Direction changes can split a single drag into multiple geometry objects.
+        private readonly List<InkStrokeGeometry> openWhiteParts = new List<InkStrokeGeometry>();
         private bool whiteInk;
         private BlackInkHud hud;
         private Vector2 startPosition;
@@ -207,6 +218,9 @@ namespace InkRunner.BlackInkPrototype
 
         private void Update()
         {
+            if (State == TrialState.Running && (!sceneCharacter || !sceneCharacter.IsDead))
+                earnedPoints += (double)Time.deltaTime * PointsPerSecond;
+
             // Losing pointer focus ends painting, but must not pause the countdown or run.
             if (State == TrialState.Preparing)
             {
@@ -220,7 +234,8 @@ namespace InkRunner.BlackInkPrototype
                     if (sceneCharacter) sceneCharacter.BeginRun();
                 }
             }
-            if (State == TrialState.Running && character.position.y < failureY) Finish(TrialState.Failed);
+            if (State == TrialState.Running && (character.position.y < failureY || (sceneCharacter && sceneCharacter.IsDead)))
+                Finish(TrialState.Failed);
             if (!endlessMode && State == TrialState.Running && arrivalPlatform &&
                 characterBody.bounds.center.x > arrivalPlatform.bounds.min.x + 0.65f &&
                 characterBody.IsTouching(arrivalPlatform)) Finish(TrialState.Complete);
@@ -234,7 +249,7 @@ namespace InkRunner.BlackInkPrototype
                     mouse?.leftButton.isPressed == true, mouse?.leftButton.wasReleasedThisFrame == true, switchInk);
             }
             RegenerateInk();
-            CleanupBehindCamera();
+            CleanupStrokes();
             UpdateHud();
         }
 
@@ -655,7 +670,7 @@ namespace InkRunner.BlackInkPrototype
                 State == TrialState.Failed ? (!string.IsNullOrEmpty(failureReason) ? $"GAME OVER  / {failureReason} - press Reset" : "GAME OVER  / press Reset to retry") : "CROSSED  / test complete";
             if (hud) hud.Present(BlackInk, maximumInk, characterBodyHeight, Thickness, costPerUnit,
                 clearPreviousOnNewStroke, PointCount, StrokeCount, state, feedback, whiteInk ? "WHITE" : "BLACK",
-                WhiteInk, maximumWhiteInk, whiteCostPerUnit);
+                WhiteInk, maximumWhiteInk, whiteCostPerUnit, Score);
             if (hud && endlessMode)
                 hud.PresentRunner(DistanceTravelled, ProjectedBodyHeightPixels, ProjectedInkThicknessPixels,
                     endlessWorld.ActivePlatformCount, endlessWorld.ActiveObstacleCount);
@@ -816,7 +831,7 @@ namespace InkRunner.BlackInkPrototype
             {
                 Vector2 previousEnd = anchor;
                 Vector2 previousViewOrigin = anchorViewOrigin;
-                EndStroke();
+                EndStrokePart();
                 anchor = previousEnd;
                 anchorViewOrigin = previousViewOrigin;
                 hasAnchor = true;
@@ -830,9 +845,10 @@ namespace InkRunner.BlackInkPrototype
 
             bool first = !activeStroke;
             if (first && (inputLength < minimumStrokeLength || length < minimumStrokeLength)) return false;
-            int retainedPoints = first && clearPreviousOnNewStroke ? 0 : PointCount;
-            int retainedSegments = first && clearPreviousOnNewStroke ? 0 : SegmentCount;
-            int retainedStrokes = first && clearPreviousOnNewStroke ? 0 : strokes.Count;
+            bool replaceStrokes = first && clearPreviousOnNewStroke && openWhiteParts.Count == 0;
+            int retainedPoints = replaceStrokes ? 0 : PointCount;
+            int retainedSegments = replaceStrokes ? 0 : SegmentCount;
+            int retainedStrokes = replaceStrokes ? 0 : strokes.Count;
             if (retainedPoints + (first ? 2 : 1) > maximumPoints || retainedSegments + 1 > maximumSegments ||
                 (first && retainedStrokes + 1 > maximumStrokes))
             {
@@ -843,7 +859,7 @@ namespace InkRunner.BlackInkPrototype
             }
             if (first)
             {
-                if (clearPreviousOnNewStroke) ClearStrokes();
+                if (replaceStrokes) ClearStrokes();
                 GameObject strokeObject = new GameObject($"{(whiteInk ? "White" : "Black")} ink stroke {strokes.Count + 1:00}");
                 strokeObject.transform.SetParent(inkRoot, false);
                 activeStroke = strokeObject.AddComponent<InkStrokeGeometry>();
@@ -857,6 +873,7 @@ namespace InkRunner.BlackInkPrototype
                 }
                 if (sceneCharacter) sceneCharacter.UseInk();
                 strokes.Add(activeStroke);
+                if (whiteInk) openWhiteParts.Add(activeStroke);
                 activePoints.Clear();
                 activePoints.Add(anchor);
                 PointCount++;
@@ -911,6 +928,14 @@ namespace InkRunner.BlackInkPrototype
 
         public void EndStroke()
         {
+            foreach (InkStrokeGeometry part in openWhiteParts)
+                if (part) part.ExpiresAt = Time.timeAsDouble + WhiteStrokeLifetime;
+            openWhiteParts.Clear();
+            EndStrokePart();
+        }
+
+        private void EndStrokePart()
+        {
             if (activeEffect) activeEffect.End();
             activeEffect = null;
             activeStroke = null;
@@ -923,6 +948,13 @@ namespace InkRunner.BlackInkPrototype
 
         public void ResetTrial()
         {
+            if (scoreTransition != null)
+            {
+                StopCoroutine(scoreTransition);
+                scoreTransition = null;
+            }
+            earnedPoints = 0;
+            LastRunScore = 0;
             EndStroke();
             ClearStrokes();
             // Reset both transform and physics pose. SyncTransforms can otherwise publish an
@@ -1007,15 +1039,16 @@ namespace InkRunner.BlackInkPrototype
             PointCount = SegmentCount = 0;
         }
 
-        private void CleanupBehindCamera()
+        private void CleanupStrokes()
         {
             float left = drawingCamera.ViewportToWorldPoint(new Vector3(0f, 0.5f, -drawingCamera.transform.position.z)).x;
             for (int i = strokes.Count - 1; i >= 0; i--)
             {
                 InkStrokeGeometry stroke = strokes[i];
                 float right = inkRoot.TransformPoint(new Vector3(stroke.RightmostX, 0f)).x;
-                if (stroke == activeStroke || right >= left - offscreenCleanupDistance ||
-                    right >= characterBody.bounds.min.x - offscreenCleanupDistance) continue;
+                bool offscreen = right < left - offscreenCleanupDistance &&
+                                 right < characterBody.bounds.min.x - offscreenCleanupDistance;
+                if (stroke == activeStroke || (!offscreen && Time.timeAsDouble < stroke.ExpiresAt)) continue;
                 PointCount -= stroke.PointCount;
                 SegmentCount -= Mathf.Max(0, stroke.PointCount - 1);
                 stroke.gameObject.SetActive(false);
@@ -1026,7 +1059,9 @@ namespace InkRunner.BlackInkPrototype
 
         public void Finish(TrialState result)
         {
-            bool enteredFailed = result == TrialState.Failed && State != TrialState.Failed;
+            if (State == TrialState.Failed || State == TrialState.Complete) return;
+            bool enteredFailed = result == TrialState.Failed;
+            LastRunScore = Score;
             State = result;
             validDrawHeld = false;
             EndStroke();
@@ -1057,6 +1092,15 @@ namespace InkRunner.BlackInkPrototype
             else if (!sceneCharacter && characterAnimator)
                 characterAnimator.speed = 0f;
             if (enteredFailed) GameOver?.Invoke();
+            if (enteredFailed || result == TrialState.Complete)
+                scoreTransition = StartCoroutine(ShowScoreAfterRun(enteredFailed));
+        }
+
+        private System.Collections.IEnumerator ShowScoreAfterRun(bool failed)
+        {
+            // Let the collision animation and game-over sound finish before unloading Ingame.
+            if (failed) yield return new WaitForSecondsRealtime(2f);
+            UnityEngine.SceneManagement.SceneManager.LoadSceneAsync("ScoreScene");
         }
 
         public void Fail(string customFeedback = null)

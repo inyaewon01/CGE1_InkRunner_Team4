@@ -52,6 +52,7 @@ namespace InkRunner.BlackInkPrototype
         public IReadOnlyList<Vector2> Points => readOnlyPoints ?? (readOnlyPoints = points.AsReadOnly());
         public float RightmostX => points.Count == 0 ? float.NegativeInfinity : points[points.Count - 1].x + Mathf.Max(0f, brushDirection.x * thickness);
         public int PointCount => points.Count;
+        internal double ExpiresAt { get; set; } = double.PositiveInfinity;
         public float WorldLength { get; private set; }
 
         private void Awake()

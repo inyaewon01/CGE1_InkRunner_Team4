@@ -27,6 +27,7 @@ namespace InkRunner.BlackInkPrototype
         private TextMeshProUGUI inkColorLabel;
         private TextMeshProUGUI measurements;
         private TextMeshProUGUI stateLabel;
+        private TextMeshProUGUI scoreLabel;
         private TextMeshProUGUI feedbackLabel;
         private Texture2D fillTexture;
         private Texture2D whiteFillTexture;
@@ -80,8 +81,11 @@ namespace InkRunner.BlackInkPrototype
 
             var instructions = Panel("Drawing instructions", canvasObject.transform, new Vector2(-22f, 22f),
                 new Vector2(462f, 111f), new Vector2(1f, 1f));
-            Label("RUN AND DRAW INK", instructions, new Vector2(18f, 12f), new Vector2(426f, 25f),
+            Label("RUN AND DRAW INK", instructions, new Vector2(18f, 12f), new Vector2(210f, 28f),
                 18f, Red, FontStyles.Bold);
+            scoreLabel = Label("SCORE  0", instructions, new Vector2(229f, 9f), new Vector2(215f, 31f),
+                24f, Ink, FontStyles.Bold);
+            scoreLabel.alignment = TextAlignmentOptions.TopRight;
             Label("Wait for countdown. Left drag draws ink.\nRight-click or press R to switch ink. Refill restores ink.\nReset starts a fresh run.",
                 instructions, new Vector2(18f, 43f), new Vector2(426f, 58f), 16f, Ink);
 
@@ -96,7 +100,7 @@ namespace InkRunner.BlackInkPrototype
 
         public void Present(float current, float maximum, float bodyHeight, float thickness, float costPerUnit,
             bool replace, int points, int strokes, string state, string feedback, string inkColor,
-            float whiteCurrent = 0f, float whiteMaximum = 250f, float whiteCostPerUnit = 10f)
+            float whiteCurrent = 0f, float whiteMaximum = 250f, float whiteCostPerUnit = 10f, int score = 0)
         {
             if (hudCanvas == null)
                 return;
@@ -119,6 +123,7 @@ namespace InkRunner.BlackInkPrototype
             measurements.text = $"BODY  {bodyHeight:0.000} u     |     THICKNESS  {thickness:0.000} u\n" +
                                 $"COST  {costPerUnit:0.0} / u     |     PREVIOUS  {(replace ? "REPLACE" : "KEEP")}\n" +
                                 $"POINTS  {points}     |     STROKES  {strokes}";
+            scoreLabel.text = $"SCORE  {score:N0}";
             stateLabel.text = state ?? string.Empty;
             feedbackLabel.text = feedback ?? string.Empty;
         }
