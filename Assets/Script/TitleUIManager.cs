@@ -184,7 +184,18 @@ public class TitleUIManager : MonoBehaviour
     {
         if (isTransitioning) return;
 
-        OpenHowToPlayPopup();
+        if (SceneManager.Instance == null)
+        {
+            Debug.LogError(
+                "[TitleUIManager] SceneManager 인스턴스를 찾을 수 없습니다."
+            );
+            return;
+        }
+
+        if (SceneManager.Instance.IsLoading)
+            return;
+
+        SceneManager.Instance.LoadGuide();
     }
 
     /// <summary>

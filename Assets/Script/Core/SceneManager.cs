@@ -11,6 +11,7 @@ public class SceneManager : MonoBehaviour
     private const string TITLE_SCENE = "TitleScene";
     private const string PLAY_SCENE = "Ingame";
     private const string SCORE_SCENE = "ScoreScene";
+    private const string GUIDE_SCENE = "GuideScene";
 
     // 현재 씬을 로딩하고 있는지 확인
     public bool IsLoading { get; private set; }
@@ -74,6 +75,29 @@ public class SceneManager : MonoBehaviour
     public void LoadScore()
     {
         LoadScene(SCORE_SCENE);
+    }
+
+    // 조작 안내 씬 추가 로드 (TitleScene 전용)
+    public void LoadGuide()
+    {
+        if (IsLoading)
+            return;
+
+        // 이미 로드되어 있다면 중복 실행 방지
+        if (UnityEngine.SceneManagement.SceneManager
+            .GetSceneByName(GUIDE_SCENE).isLoaded)
+            return;
+
+        StartCoroutine(LoadAdditiveSceneRoutine(GUIDE_SCENE));
+    }
+
+    // 조작 안내 씬 언로드 (TitleScene 전용)
+    public void UnloadGuide()
+    {
+        if (IsLoading)
+            return;
+
+        StartCoroutine(UnloadGuideRoutine());
     }
 
 
@@ -160,6 +184,67 @@ public class SceneManager : MonoBehaviour
         }
 
         // 로딩 완료
+        IsLoading = false;
+    }
+
+    // Additive 씬 로딩
+    private IEnumerator LoadAdditiveSceneRoutine(string sceneName)
+    {
+        IsLoading = true;
+
+        AsyncOperation operation =
+            UnityEngine.SceneManagement.SceneManager.LoadSceneAsync(
+                sceneName,
+                UnityEngine.SceneManagement.LoadSceneMode.Additive
+            );
+
+        if (operation == null)
+        {
+            Debug.LogError(
+                $"[SceneManager] '{sceneName}' 씬 추가 로드 실패"
+            );
+
+            IsLoading = false;
+            yield break;
+        }
+
+        while (!operation.isDone)
+        {
+            yield return null;
+        }
+
+        IsLoading = false;
+    }
+
+    // Additive 씬 언로드
+    private IEnumerator UnloadGuideRoutine()
+    {
+        UnityEngine.SceneManagement.Scene guideScene =
+            UnityEngine.SceneManagement.SceneManager
+                .GetSceneByName(GUIDE_SCENE);
+
+        if (!guideScene.isLoaded)
+            yield break;
+
+        IsLoading = true;
+
+        AsyncOperation operation =
+            UnityEngine.SceneManagement.SceneManager
+                .UnloadSceneAsync(guideScene);
+
+        if (operation == null)
+        {
+            Debug.LogError("[SceneManager] GuideScene 언로드 실패");
+
+            IsLoading = false;
+            yield break;
+        }
+
+        while (!operation.isDone)
+        {
+            yield return null;
+        }
+
         IsLoading = false;
     }
 }
