@@ -245,6 +245,11 @@ namespace InkRunner.BlackInkPrototype
             return false;
         }
 
+        internal void CheckPolearmInk()
+        {
+            if (activePolearm != null) activePolearm.sweep.CheckInk();
+        }
+
         internal void CancelPolearm()
         {
             if (activePolearm == null) return;

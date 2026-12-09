@@ -769,7 +769,7 @@ namespace InkRunner.BlackInkPrototype
                 }
             }
 
-            if (released || !down)
+            if (!pressed && (released || !down))
             {
                 if (released && held && !suppressUntilRelease && focused && InWindow(screen))
                     PaintSweep(screen, true);
@@ -797,6 +797,15 @@ namespace InkRunner.BlackInkPrototype
                     pressEffect = Instantiate(brush, inkRoot, false);
                     pressEffect.BeginPress(inkRoot.TransformPoint(anchor), Thickness);
                 }
+                if (whiteInk && validDrawHeld && hasAnchor && endlessWorld)
+                    endlessWorld.CheckPolearmInk();
+                if (released || !down)
+                {
+                    EndInkInput();
+                    EndStroke();
+                    held = false;
+                    suppressUntilRelease = false;
+                }
                 return;
             }
             if (!held || suppressUntilRelease) return;
@@ -812,7 +821,7 @@ namespace InkRunner.BlackInkPrototype
         private void PaintSweep(Vector2 screen, bool flushEndpoint)
         {
             Vector2 screenDelta = screen - previousScreen;
-            if (screenDelta.x < 0f)
+            if (!whiteInk && screenDelta.x < 0f)
             {
                 EndStroke();
                 held = false;
@@ -883,8 +892,8 @@ namespace InkRunner.BlackInkPrototype
         public bool AppendTo(Vector2 requestedEnd, bool forceShortSegment = false, Vector2 scrollDelta = default)
         {
             if (State != TrialState.Running || !hasAnchor || CurrentInk <= 0f) return false;
-            if (requestedEnd.x < anchor.x - 0.00001f ||
-                requestedEnd.x - anchor.x - scrollDelta.x < -0.00001f)
+            if (!whiteInk && (requestedEnd.x < anchor.x - 0.00001f ||
+                requestedEnd.x - anchor.x - scrollDelta.x < -0.00001f))
             {
                 EndStroke();
                 held = false;
@@ -1149,11 +1158,21 @@ namespace InkRunner.BlackInkPrototype
             }
         }
 
-        internal bool WhiteInkTouches(Vector2 center, float radius)
+        internal bool TryUseWhiteInkAt(Vector2 center, float radius)
         {
             foreach (var stroke in strokes)
                 if (stroke && stroke.isActiveAndEnabled && stroke.WhiteInkTouches(center, radius)) return true;
-            return false;
+
+            // The press already shows a wet mark before the first drag segment exists.
+            if (!whiteInk || !held || !validDrawHeld || !hasAnchor || activeStroke || WhiteInk <= 0f)
+                return false;
+            float contactRadius = radius + Thickness * 0.325f;
+            Vector2 stamp = inkRoot.TransformPoint(anchor);
+            if ((center - stamp).sqrMagnitude > contactRadius * contactRadius) return false;
+            WhiteInk = Mathf.Max(0f, WhiteInk - minimumStrokeLength * whiteCostPerUnit);
+            lastInkUseTime = Time.time;
+            if (sceneCharacter) sceneCharacter.UseInk();
+            return true;
         }
 
         public void Finish(TrialState result)

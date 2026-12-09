@@ -152,7 +152,8 @@ namespace InkRunner.BlackInkPrototype
             }
             if (phase == Phase.Warning)
             {
-                if (elapsed < WarningSeconds) return false;
+                CheckInk();
+                if (phase == Phase.Parried || elapsed < WarningSeconds) return false;
                 phase = Phase.Swing;
                 phaseStarted = Time.timeAsDouble;
                 art.enabled = true;
@@ -228,13 +229,13 @@ namespace InkRunner.BlackInkPrototype
                 float t = (float)i / steps;
                 Vector2 a = Vector2.Lerp(oldBase, bladeBase, t);
                 Vector2 b = Vector2.Lerp(oldEnd, bladeEnd, t);
+                if (CheckWeaponInk(a, b)) return;
                 bool hit = false;
                 Vector2 contact = default, direction = default;
                 for (int j = 0; j <= across; j++)
                 {
                     float along = (float)j / across;
                     Vector2 p = Vector2.Lerp(a, b, along);
-                    if (game.WhiteInkTouches(p, bladeRadius)) { Block(p); return; }
                     if (!canHit || hit) continue;
                     Vector2 relative = p + Vector2.Lerp(runnerOffsetA, runnerOffsetB, t);
                     contact = body.ClosestPoint(relative);
@@ -256,22 +257,57 @@ namespace InkRunner.BlackInkPrototype
             }
         }
 
+        private float MarkRadius => Mathf.Max(radius, game.drawingCamera.orthographicSize * 0.145f);
+
+        internal void CheckInk()
+        {
+            if (phase == Phase.Warning)
+            {
+                Vector2 mark = WarningWorld();
+                if (game.TryUseWhiteInkAt(mark, MarkRadius)) Block(mark);
+            }
+            else if (phase == Phase.Swing) CheckWeaponInk(bladeBase, bladeEnd);
+        }
+
+        // White ink can catch the shaft as well as the cutting edge. Only the edge hurts the runner.
+        private bool CheckWeaponInk(Vector2 edgeStart, Vector2 edgeEnd)
+        {
+            Vector2 grip = Vector2.LerpUnclamped(edgeStart, edgeEnd, -0.68f / (0.98f - 0.68f));
+            return CheckInkAlong(grip, edgeStart, bladeRadius * 0.55f) ||
+                   CheckInkAlong(edgeStart, edgeEnd, bladeRadius);
+        }
+
+        private bool CheckInkAlong(Vector2 a, Vector2 b, float contactRadius)
+        {
+            int steps = Mathf.Max(1, Mathf.CeilToInt(Vector2.Distance(a, b) / contactRadius));
+            for (int i = 0; i <= steps; i++)
+            {
+                Vector2 point = Vector2.Lerp(a, b, (float)i / steps);
+                if (!game.TryUseWhiteInkAt(point, contactRadius)) continue;
+                Block(point);
+                return true;
+            }
+            return false;
+        }
+
         internal void Paint(Vector2 a, Vector2 b, float thickness, Vector2 direction)
         {
             Vector2 depth = (direction == Vector2.zero ? Vector2.down : direction) * thickness;
             if (phase == Phase.Warning)
             {
                 Vector2 mark = WarningWorld();
-                float markRadius = Mathf.Max(radius, game.drawingCamera.orthographicSize * 0.145f);
-                if (InkPathMath.BrushTouchesCircle(a, b, depth, mark, markRadius)) Block(mark);
+                if (InkPathMath.BrushTouchesCircle(a, b, depth, mark, MarkRadius)) Block(mark);
             }
             else if (phase == Phase.Swing)
             {
-                int steps = Mathf.Max(1, Mathf.CeilToInt(Vector2.Distance(bladeBase, bladeEnd) / bladeRadius));
+                Vector2 grip = transform.position;
+                int steps = Mathf.Max(1, Mathf.CeilToInt(Vector2.Distance(grip, bladeEnd) / (bladeRadius * 0.55f)));
                 for (int i = 0; i <= steps; i++)
                 {
-                    Vector2 p = Vector2.Lerp(bladeBase, bladeEnd, (float)i / steps);
-                    if (InkPathMath.BrushTouchesCircle(a, b, depth, p, bladeRadius)) { Block(p); return; }
+                    float fraction = (float)i / steps;
+                    Vector2 p = Vector2.Lerp(grip, bladeEnd, fraction);
+                    float contactRadius = fraction < 0.68f / 0.98f ? bladeRadius * 0.55f : bladeRadius;
+                    if (InkPathMath.BrushTouchesCircle(a, b, depth, p, contactRadius)) { Block(p); return; }
                 }
             }
         }
