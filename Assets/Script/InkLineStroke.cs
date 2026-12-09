@@ -27,11 +27,15 @@ public sealed class InkLineStroke : MonoBehaviour
     private static readonly int Layout = Shader.PropertyToID("_BrushLayout");
     private static readonly int Variants = Shader.PropertyToID("_BrushVariants");
     private LineRenderer line;
+    private InkRunner.BlackInkPrototype.InkStrokeGeometry surfaceStroke;
+    private Renderer surfaceRenderer;
+    private MaterialPropertyBlock surfaceProperties;
+    private static readonly int SurfaceWidth = Shader.PropertyToID("_BrushSurfaceWidth");
     private MaterialPropertyBlock properties;
     private Vector2 origin, anchor, cursor, firstDirection;
     private int anchorCount;
     private float anchoredLength;
-    private bool drawing;
+    private bool drawing, pressOnly;
     private uint seed;
     private int tail = -1, body = -1, head = -1;
 
@@ -49,6 +53,9 @@ public sealed class InkLineStroke : MonoBehaviour
     {
         line = GetComponent<LineRenderer>();
         properties ??= new MaterialPropertyBlock();
+        surfaceStroke = null;
+        surfaceRenderer = null;
+        properties.SetFloat(SurfaceWidth, 0f);
         line.sharedMaterial = inkMaterial;
         line.useWorldSpace = false;
         line.alignment = LineAlignment.TransformZ;
@@ -71,9 +78,24 @@ public sealed class InkLineStroke : MonoBehaviour
         anchorCount = 1;
         line.positionCount = 2;
         line.SetPosition(1, cursor);
-        seed = unchecked((seed + (uint)GetInstanceID() + 17u) * 1664525u + 1013904223u);
+        if (!pressOnly) seed = unchecked((seed + (uint)GetInstanceID() + 17u) * 1664525u + 1013904223u);
+        pressOnly = false;
         ApplyVariants();
         UpdateLayout(0);
+    }
+
+    public void BeginPress(Vector2 position, float width)
+    {
+        inkWidth = Mathf.Max(0.001f, width);
+        Begin(position);
+        pressOnly = true;
+        // A wet brush heel under the pointer, until a segment is accepted or the button is released.
+        float size = inkWidth * 0.65f;
+        line.SetPosition(0, origin - Vector2.right * (size * 0.5f));
+        line.SetPosition(1, origin + Vector2.right * (size * 0.5f));
+        line.widthMultiplier = inkWidth * 1.42f;
+        properties.SetVector(Layout, new Vector4(size, size * 0.65f, size * 0.65f, inkWidth));
+        line.SetPropertyBlock(properties);
     }
 
     public void BeginOnSurface(Vector2 start, float width, Renderer surface)
@@ -82,6 +104,14 @@ public sealed class InkLineStroke : MonoBehaviour
         Begin(start);
         line.sortingLayerID = surface.sortingLayerID;
         line.sortingOrder = surface.sortingOrder + 1;
+        if (inkMaterial && surface.TryGetComponent(out surfaceStroke))
+        {
+            surfaceRenderer = surface;
+            surfaceProperties ??= new MaterialPropertyBlock();
+            surfaceRenderer.sharedMaterial = inkMaterial;
+            line.enabled = false;
+            UpdateLayout(surfaceStroke.WorldLength);
+        }
     }
 
     private void ApplyVariants()
@@ -90,7 +120,14 @@ public sealed class InkLineStroke : MonoBehaviour
         int bodyIndex = body < 0 ? (int)((seed >> 8) % 6u) : body;
         int bodyStep = body < 0 ? (((seed >> 16) & 1u) == 0 ? 1 : 5) : 0;
         int headIndex = head < 0 ? (int)((seed >> 17) % 3u) : head;
-        properties.SetVector(Variants, new Vector4(tailIndex, bodyIndex, bodyStep, headIndex));
+        Vector4 selection = new Vector4(tailIndex, bodyIndex, bodyStep, headIndex);
+        properties.SetVector(Variants, selection);
+        if (surfaceRenderer)
+        {
+            surfaceRenderer.GetPropertyBlock(surfaceProperties);
+            surfaceProperties.SetVector(Variants, selection);
+            surfaceRenderer.SetPropertyBlock(surfaceProperties);
+        }
         line.SetPropertyBlock(properties);
     }
 
@@ -98,6 +135,11 @@ public sealed class InkLineStroke : MonoBehaviour
     public void Append(Vector2 position)
     {
         if (!drawing) return;
+        if (surfaceStroke)
+        {
+            UpdateLayout(surfaceStroke.WorldLength);
+            return;
+        }
         Vector2 next = ToLocal(position);
         Vector2 motion = next - cursor;
         if (motion.sqrMagnitude < 0.000001f) return;
@@ -133,14 +175,14 @@ public sealed class InkLineStroke : MonoBehaviour
 
     private void UpdateLayout(float traveled)
     {
-        float extension = Mathf.Max(0, inkWidth * 1.15f - traveled);
+        float extension = surfaceStroke ? inkWidth * 0.36f : Mathf.Max(0, inkWidth * 1.15f - traveled);
         // A single click leaves a small stamp; even during this phase the head reaches the pointer.
-        line.SetPosition(0, origin - firstDirection * extension);
+        if (!surfaceStroke) line.SetPosition(0, origin - firstDirection * extension);
         float length = traveled + extension;
-        float tailSpan = inkWidth * 2f;
-        float headSpan = inkWidth * 1.85f;
+        float tailSpan = inkWidth * 1.10f;
+        float headSpan = inkWidth * 1.35f;
         float scale = Mathf.Min(1f, length / (tailSpan + headSpan));
-        line.widthMultiplier = inkWidth * (96f / 42f) * scale;
+        if (!surfaceStroke) line.widthMultiplier = inkWidth * (96f / 42f) * Mathf.Lerp(0.70f, 1f, scale);
         float headStart = Mathf.Max(tailSpan * scale, length - headSpan * scale);
         properties.SetVector(Layout, new Vector4(length, tailSpan * scale, headStart,
                                                    inkWidth * (256f / 42f)));
@@ -184,7 +226,19 @@ public sealed class InkLineStroke : MonoBehaviour
         properties.SetVector(RecentTips, recent);
         properties.SetVector(OlderTips, older);
         properties.SetVector(Bleed, new Vector4(bleedSpread, bleedOpacity, Mathf.Clamp01(now / duration), 0));
-        line.SetPropertyBlock(properties);
+        if (surfaceRenderer)
+        {
+            // Rebuild owns the UV scale and direction. Preserve them and only add brush appearance.
+            surfaceRenderer.GetPropertyBlock(surfaceProperties);
+            surfaceProperties.SetFloat(SurfaceWidth, inkWidth);
+            surfaceProperties.SetVector(Variants, properties.GetVector(Variants));
+            surfaceProperties.SetVector(Layout, properties.GetVector(Layout));
+            surfaceProperties.SetVector(RecentTips, recent);
+            surfaceProperties.SetVector(OlderTips, older);
+            surfaceProperties.SetVector(Bleed, properties.GetVector(Bleed));
+            surfaceRenderer.SetPropertyBlock(surfaceProperties);
+        }
+        else line.SetPropertyBlock(properties);
         settling = now - lastMotionAt < duration;
     }
 

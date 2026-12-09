@@ -15,6 +15,7 @@ namespace InkRunner.BlackInkPrototype
         public InkLineStroke blackStrokeEffect;
         public InkLineStroke whiteStrokeEffect;
         private InkLineStroke activeEffect;
+        private InkLineStroke pressEffect;
         private InkRunner.Character.InkRunnerAnimation sceneCharacter;
         public Camera drawingCamera;
         public Transform inkRoot;
@@ -93,6 +94,15 @@ namespace InkRunner.BlackInkPrototype
         private const double WhiteStrokeLifetime = 2.0;
         private double earnedPoints;
         public int Score => (int)earnedPoints;
+        internal double ScoreProgress => earnedPoints;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        public bool DebugRunning { get; private set; }
+        private RigidbodyType2D normalBodyType;
+        private readonly List<Collider2D> debugDisabledColliders = new List<Collider2D>();
+        private float debugCameraOffsetX;
+#else
+        public bool DebugRunning => false;
+#endif
         public static int LastRunScore { get; private set; }
         private Coroutine scoreTransition;
 
@@ -100,6 +110,7 @@ namespace InkRunner.BlackInkPrototype
         private static void ClearLastRunScore() => LastRunScore = 0;
         public float BlackInk { get; private set; }
         public float WhiteInk { get; private set; }
+        internal bool CurrentFormIsWhite => sceneCharacter ? sceneCharacter.IsWhite : whiteInk;
         public float CurrentInk
         {
             get => whiteInk ? WhiteInk : BlackInk;
@@ -199,7 +210,7 @@ namespace InkRunner.BlackInkPrototype
                 character.transform.localScale = Vector3.one * (characterBodyHeight / originalCharacterBodyHeight);
                 Physics2D.SyncTransforms();
                 UpdateRunnerCamera();
-                endlessWorld.Initialize(drawingCamera, character, surfaceMaterial);
+                endlessWorld.Initialize(drawingCamera, character, surfaceMaterial, this);
             }
             sceneCharacter = character.GetComponent<InkRunner.Character.InkRunnerAnimation>();
             startPosition = character.position;
@@ -301,9 +312,58 @@ namespace InkRunner.BlackInkPrototype
             legacyInkRegenerationRate = -1f;
         }
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        public void SetDebugRunning(bool active)
+        {
+            if (DebugRunning == active || !character) return;
+            if (active && (State == TrialState.Failed || State == TrialState.Complete)) return;
+
+            DebugRunning = active;
+            if (active)
+            {
+                normalBodyType = character.bodyType;
+                debugCameraOffsetX = characterBody.bounds.center.x - character.position.x;
+                foreach (var col in character.GetComponentsInChildren<Collider2D>(true))
+                {
+                    if (!col.enabled || col.attachedRigidbody != character) continue;
+                    debugDisabledColliders.Add(col);
+                    col.enabled = false;
+                }
+                character.bodyType = RigidbodyType2D.Kinematic;
+                character.position = new Vector2(character.position.x, Mathf.Max(startPosition.y, character.position.y));
+                if (sceneCharacter && sceneCharacter.IsFallActive) sceneCharacter.SetFalling(false);
+                EndInkInput();
+                EndStroke();
+                held = false;
+            }
+            else
+            {
+                character.bodyType = normalBodyType;
+                foreach (var col in debugDisabledColliders)
+                    if (col) col.enabled = true;
+                debugDisabledColliders.Clear();
+            }
+            character.linearVelocity = Vector2.zero;
+            character.angularVelocity = 0f;
+            stepLiftPending = false;
+            wasSupported = false;
+            suppressUntilRelease = Mouse.current != null && Mouse.current.leftButton.isPressed;
+            ResetStuckTimer();
+            Physics2D.SyncTransforms();
+            if (hud) hud.ShowDebugRunning(active);
+        }
+#endif
+
         private void FixedUpdate()
         {
             if (!character) return;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if (DebugRunning)
+            {
+                character.linearVelocity = State == TrialState.Running ? Vector2.right * runSpeed : Vector2.zero;
+                return;
+            }
+#endif
             Vector2 velocity = character.linearVelocity;
             if (stepLiftPending)
             {
@@ -658,7 +718,11 @@ namespace InkRunner.BlackInkPrototype
             drawingCamera.orthographicSize = targetPixelHeight / (2f * pixelsPerWorldUnit);
             float viewWidth = 2f * drawingCamera.orthographicSize * drawingCamera.aspect;
             Vector3 position = drawingCamera.transform.position;
-            position.x = characterBody.bounds.center.x + (0.5f - runnerViewportX) * viewWidth;
+            float runnerX = characterBody.bounds.center.x;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if (DebugRunning) runnerX = character.position.x + debugCameraOffsetX;
+#endif
+            position.x = runnerX + (0.5f - runnerViewportX) * viewWidth;
             position.y = (0.5f - groundViewportY) * 2f * drawingCamera.orthographicSize;
             drawingCamera.transform.position = position;
         }
@@ -668,8 +732,12 @@ namespace InkRunner.BlackInkPrototype
             string state = State == TrialState.Preparing ? $"READY  {preparationRemaining:0.0}s  / wait for start" :
                 State == TrialState.Running ? (endlessMode ? "RUNNING  / endless route" : "RUNNING  / bridge the gap") :
                 State == TrialState.Failed ? (!string.IsNullOrEmpty(failureReason) ? $"GAME OVER  / {failureReason} - press Reset" : "GAME OVER  / press Reset to retry") : "CROSSED  / test complete";
+            float warningTime = endlessWorld ? endlessWorld.PolearmWarningTime : -1f;
+            if (hud) hud.ShowPolearmWarning(warningTime);
+            string hint = warningTime >= 0f
+                ? "POLEARM  /  Draw WHITE ink across the ! or the blade." : feedback;
             if (hud) hud.Present(BlackInk, maximumInk, characterBodyHeight, Thickness, costPerUnit,
-                clearPreviousOnNewStroke, PointCount, StrokeCount, state, feedback, whiteInk ? "WHITE" : "BLACK",
+                clearPreviousOnNewStroke, PointCount, StrokeCount, state, hint, whiteInk ? "WHITE" : "BLACK",
                 WhiteInk, maximumWhiteInk, whiteCostPerUnit, Score);
             if (hud && endlessMode)
                 hud.PresentRunner(DistanceTravelled, ProjectedBodyHeightPixels, ProjectedInkThicknessPixels,
@@ -679,7 +747,7 @@ namespace InkRunner.BlackInkPrototype
         // Public input seam also used by deterministic editor validation; no legacy Input API.
         public void ProcessPointer(Vector2 screen, bool pressed, bool down, bool released, bool switchInk = false)
         {
-            if (State != TrialState.Running)
+            if (DebugRunning || State != TrialState.Running)
             {
                 EndInkInput();
                 EndStroke();
@@ -723,6 +791,12 @@ namespace InkRunner.BlackInkPrototype
                     PointAllowed(ScreenToInk(screen));
                 suppressUntilRelease = suppressUntilRelease || IsOverUI(screen) || !InWindow(screen) || CurrentInk <= 0f;
                 if (!suppressUntilRelease) SetAnchorFromScreen(screen);
+                var brush = whiteInk ? whiteStrokeEffect : blackStrokeEffect;
+                if (validDrawHeld && hasAnchor && brush)
+                {
+                    pressEffect = Instantiate(brush, inkRoot, false);
+                    pressEffect.BeginPress(inkRoot.TransformPoint(anchor), Thickness);
+                }
                 return;
             }
             if (!held || suppressUntilRelease) return;
@@ -867,7 +941,12 @@ namespace InkRunner.BlackInkPrototype
                 InkLineStroke strokeEffect = whiteInk ? whiteStrokeEffect : blackStrokeEffect;
                 if (strokeEffect)
                 {
-                    activeEffect = Instantiate(strokeEffect, strokeObject.transform, false);
+                    activeEffect = pressEffect ? pressEffect : Instantiate(strokeEffect, strokeObject.transform, false);
+                    if (pressEffect)
+                    {
+                        activeEffect.transform.SetParent(strokeObject.transform, false);
+                        pressEffect = null;
+                    }
                     Vector2 center = anchor + InkPathMath.BrushDirection(anchor, end) * (Thickness * 0.5f);
                     activeEffect.BeginOnSurface(inkRoot.TransformPoint(center), Thickness, activeStroke.GetComponent<MeshRenderer>());
                 }
@@ -938,6 +1017,12 @@ namespace InkRunner.BlackInkPrototype
 
         private void EndStrokePart()
         {
+            if (pressEffect)
+            {
+                pressEffect.gameObject.SetActive(false);
+                Destroy(pressEffect.gameObject);
+                pressEffect = null;
+            }
             if (activeEffect) activeEffect.End();
             activeEffect = null;
             activeStroke = null;
@@ -950,11 +1035,15 @@ namespace InkRunner.BlackInkPrototype
 
         public void ResetTrial()
         {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            SetDebugRunning(false);
+#endif
             if (hud) hud.HideDeathVignette();
             if (scoreTransition != null)
             {
                 StopCoroutine(scoreTransition);
                 scoreTransition = null;
+                InkSceneTransition.CancelCover();
             }
             earnedPoints = 0;
             LastRunScore = 0;
@@ -1060,13 +1149,21 @@ namespace InkRunner.BlackInkPrototype
             }
         }
 
+        internal bool WhiteInkTouches(Vector2 center, float radius)
+        {
+            foreach (var stroke in strokes)
+                if (stroke && stroke.isActiveAndEnabled && stroke.WhiteInkTouches(center, radius)) return true;
+            return false;
+        }
+
         public void Finish(TrialState result)
         {
-            if (State == TrialState.Failed || State == TrialState.Complete) return;
+            if (DebugRunning || State == TrialState.Failed || State == TrialState.Complete) return;
             bool enteredFailed = result == TrialState.Failed;
             if (enteredFailed) ResumeAfterCountdown();
             LastRunScore = Score;
             State = result;
+            if (endlessWorld) endlessWorld.CancelPolearm();
             validDrawHeld = false;
             EndStroke();
             if (character)
@@ -1107,13 +1204,13 @@ namespace InkRunner.BlackInkPrototype
         private System.Collections.IEnumerator ShowScoreAfterRun(bool failed)
         {
             // Let the collision animation and game-over sound finish before unloading Ingame.
-            if (failed) yield return new WaitForSecondsRealtime(2f);
+            if (failed) yield return InkSceneTransition.CoverGameOver();
             UnityEngine.SceneManagement.SceneManager.LoadSceneAsync("ScoreScene");
         }
 
         public void Fail(string customFeedback = null)
         {
-            if (State == TrialState.Failed) return;
+            if (DebugRunning || State == TrialState.Failed) return;
             failureReason = customFeedback;
             Finish(TrialState.Failed);
             if (!string.IsNullOrEmpty(customFeedback))
@@ -1134,6 +1231,9 @@ namespace InkRunner.BlackInkPrototype
 
         private void OnDisable()
         {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            SetDebugRunning(false);
+#endif
             ResetStuckTimer();
             ResumeAfterCountdown();
             EndInkInput();

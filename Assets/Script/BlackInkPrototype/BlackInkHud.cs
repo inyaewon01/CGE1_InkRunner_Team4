@@ -28,11 +28,20 @@ namespace InkRunner.BlackInkPrototype
         private TextMeshProUGUI measurements;
         private TextMeshProUGUI stateLabel;
         private TextMeshProUGUI scoreLabel;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        private TextMeshProUGUI debugRunCaption;
+        public void ShowDebugRunning(bool active)
+        {
+            if (debugRunCaption) debugRunCaption.text = active ? "Debug Run: ON" : "Debug Run: OFF";
+        }
+#endif
         private TextMeshProUGUI feedbackLabel;
         private Texture2D fillTexture;
         private Texture2D whiteFillTexture;
         private RawImage deathVignette;
         private Texture2D deathMask;
+        private RawImage polearmGlow;
+        private TextMeshProUGUI polearmMark;
         private Material brushMaterial;
         private Material frameMaterial;
         private GameObject ownedEventSystem;
@@ -78,8 +87,15 @@ namespace InkRunner.BlackInkPrototype
             measurements = Label("", panel, new Vector2(22f, 222f), new Vector2(504f, 64f), 16f, Ink);
             Button("Reset", panel, new Vector2(22f, 293f), () => resetAction?.Invoke());
             Button("Refill", panel, new Vector2(164f, 293f), () => refillAction?.Invoke());
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            var controller = GetComponent<BlackInkTestController>();
+            if (controller)
+                debugRunCaption = Button("Debug Run: OFF", panel, new Vector2(306f, 293f),
+                    () => controller.SetDebugRunning(!controller.DebugRunning), 215f);
+#else
             Label("Reset restarts the 3 s preparation.", panel, new Vector2(310f, 300f),
                 new Vector2(215f, 20f), 13f, new Color(0.37f, 0.32f, 0.27f));
+#endif
 
             var instructions = Panel("Drawing instructions", canvasObject.transform, new Vector2(-22f, 22f),
                 new Vector2(462f, 111f), new Vector2(1f, 1f));
@@ -98,6 +114,7 @@ namespace InkRunner.BlackInkPrototype
             feedbackLabel = Label("", status, new Vector2(19f, 43f), new Vector2(722f, 23f),
                 16f, Ink);
             BuildDeathVignette(canvasObject.transform);
+            BuildPolearmWarning(canvasObject.transform);
             Canvas.ForceUpdateCanvases();
         }
 
@@ -142,6 +159,50 @@ namespace InkRunner.BlackInkPrototype
             deathVignette.enabled = true;
             deathVignette.CrossFadeAlpha(1f, 0f, true);
             deathVignette.CrossFadeAlpha(0f, 0.6f, true);
+        }
+
+        private void BuildPolearmWarning(Transform canvas)
+        {
+            var go = new GameObject("Polearm approach", typeof(RectTransform), typeof(RawImage));
+            var rect = (RectTransform)go.transform;
+            rect.SetParent(canvas, false);
+            rect.SetAsFirstSibling();
+            rect.anchorMin = new Vector2(0.80f, 0f);
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = rect.offsetMax = Vector2.zero;
+            polearmGlow = go.GetComponent<RawImage>();
+            polearmGlow.texture = deathMask;
+            // Sample the right-hand falloff of the death effect, across the incoming edge only.
+            polearmGlow.uvRect = new Rect(0.74f, 0.47f, 0.26f, 0.06f);
+            polearmGlow.raycastTarget = false;
+
+            polearmMark = Label("!", canvas, Vector2.zero, Vector2.zero, 120f, Paper, FontStyles.Bold);
+            polearmMark.name = "Incoming polearm";
+            var mark = polearmMark.rectTransform;
+            mark.pivot = new Vector2(0.5f, 0.5f);
+            mark.anchorMin = PolearmSweep.WarningViewport - new Vector2(0.04f, 0.085f);
+            mark.anchorMax = PolearmSweep.WarningViewport + new Vector2(0.04f, 0.085f);
+            mark.offsetMin = mark.offsetMax = Vector2.zero;
+            polearmMark.alignment = TextAlignmentOptions.Center;
+            polearmMark.enableAutoSizing = true;
+            polearmMark.fontSizeMin = 12f;
+            polearmMark.fontSizeMax = 145f;
+            polearmMark.outlineColor = new Color32(95, 17, 27, 255);
+            polearmMark.outlineWidth = 0.19f;
+            ShowPolearmWarning(-1f);
+        }
+
+        internal void ShowPolearmWarning(float elapsed)
+        {
+            if (!polearmGlow) return;
+            bool show = elapsed >= 0f;
+            polearmGlow.enabled = polearmMark.enabled = show;
+            if (!show) return;
+            float pulse = 0.5f + 0.5f * Mathf.Cos(2f * Mathf.PI * 1.5f * elapsed);
+            var red = deathVignette.color;
+            red.a = Mathf.Lerp(0.43f, 0.81f, pulse);
+            polearmGlow.color = red;
+            polearmMark.alpha = Mathf.SmoothStep(0.04f, 1f, Mathf.InverseLerp(0.16f, 0.67f, pulse));
         }
 
         public void HideDeathVignette()
@@ -351,9 +412,9 @@ namespace InkRunner.BlackInkPrototype
             return text;
         }
 
-        private void Button(string caption, Transform parent, Vector2 position, Action callback)
+        private TextMeshProUGUI Button(string caption, Transform parent, Vector2 position, Action callback, float width = 128f)
         {
-            var rect = Rect(caption + " button", parent, position, new Vector2(128f, 30f));
+            var rect = Rect(caption + " button", parent, position, new Vector2(width, 30f));
             var image = rect.gameObject.AddComponent<Image>();
             image.color = Red;
             var button = rect.gameObject.AddComponent<UnityEngine.UI.Button>();
@@ -364,10 +425,11 @@ namespace InkRunner.BlackInkPrototype
             colors.pressedColor = new Color(0.75f, 0.75f, 0.75f, 1f);
             button.colors = colors;
             button.onClick.AddListener(() => callback());
-            var text = Label(caption, rect, new Vector2(0f, 1f), new Vector2(128f, 28f), 17f, Paper,
+            var text = Label(caption, rect, new Vector2(0f, 1f), new Vector2(width, 28f), 17f, Paper,
                 FontStyles.Bold);
             text.alignment = TextAlignmentOptions.Center;
             blockingRects.Add(rect);
+            return text;
         }
 
         private static RectTransform Rect(string name, Transform parent, Vector2 position, Vector2 size,
@@ -418,6 +480,8 @@ namespace InkRunner.BlackInkPrototype
             raycaster = null;
             blockingRects.Clear();
             deathVignette = null;
+            polearmGlow = null;
+            polearmMark = null;
             Release(deathMask);
             deathMask = null;
             Release(fillTexture);

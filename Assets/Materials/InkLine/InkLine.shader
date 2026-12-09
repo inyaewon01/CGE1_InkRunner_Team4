@@ -3,6 +3,7 @@ Shader "InkRunner/Native Line Brush"
     Properties
     {
         _MainTex ("Brush atlas", 2D) = "white" {}
+        [HideInInspector] _BrushSurfaceWidth ("Surface width in world units", Float) = 0
         [Toggle] _WhiteBleed ("White ink bleed", Float) = 0
         [HideInInspector] _BrushLayout ("Length, tail, head start and body span", Vector) = (1,.3,.7,1)
         [HideInInspector] _BrushVariants ("Tail, body offset, body step and head", Vector) = (0,0,1,0)
@@ -15,6 +16,7 @@ Shader "InkRunner/Native Line Brush"
     sampler2D _MainTex;
     float4 _MainTex_ST;
     half _WhiteBleed;
+    float _BrushSurfaceWidth, _TextureScale, _ArcOffset;
     float4 _BrushLayout, _BrushVariants;
     float4 _InkBleed, _InkTipHistory0, _InkTipHistory1;
     struct InputVertex { float4 position : POSITION; float2 uv : TEXCOORD0; };
@@ -83,10 +85,31 @@ Shader "InkRunner/Native Line Brush"
     }
     half4 frag(Varyings input) : SV_Target
     {
-        float s = clamp(input.uv.x, 0.0, _BrushLayout.x);
-        float v = input.uv.y;
+        float s = input.uv.x;
+        float across = input.uv.y - 0.5;
+        if (_BrushSurfaceWidth > 0)
+        {
+            // Surface UVs use distance from the sorted path start and depth from the collision edge.
+            float pad = _BrushSurfaceWidth * 0.18;
+            s = s * _TextureScale + pad;
+            if (_ArcOffset < 0) s = _BrushLayout.x - s;
+            across = (0.5 - input.uv.y) * (42.0 / 96.0);
+        }
+        s = clamp(s, 0.0, _BrushLayout.x);
+        float progress = smoothstep(0, 1, s / max(_BrushLayout.x, 0.00001));
+        float pressure = lerp(1.055, 0.94, progress);
+        float tipSpan = max(0.00001, _BrushLayout.x - _BrushLayout.z);
+        float lift = smoothstep(_BrushLayout.x - tipSpan * 0.46, _BrushLayout.x, s);
+        float v = 0.5 + across / (pressure * lerp(1.0, 0.80, lift));
         float3 source = brushCoord(s);
         half4 ink = brushPixel(source, v);
+        // The loaded heel is dense; the lift retains a readable core in either palette.
+        half3 dryPigment = lerp(half3(0.31h, 0.27h, 0.29h), half3(0.96h, 0.94h, 0.91h), _WhiteBleed);
+        #ifndef UNITY_COLORSPACE_GAMMA
+        dryPigment = GammaToLinearSpace(dryPigment);
+        #endif
+        ink.rgb = lerp(ink.rgb, dryPigment, progress * lerp(0.34h, 0.22h, _WhiteBleed));
+        ink.a *= lerp(1.0h, 0.90h, progress);
         if (ink.a > 0.997 || _InkBleed.x <= 0 || _InkBleed.y <= 0) return ink;
 
         float age = wetAge(s);
@@ -95,7 +118,7 @@ Shader "InkRunner/Native Line Brush"
         float along = s / max(_BrushLayout.w, 0.00001);
         float grain = paper(float2(along * 21.0 + 7.2, v * 7.0));
         float fibers = paper(float2(along * 56.0, v * 13.0 + 3.1));
-        float reach = min(_InkBleed.x, 0.16) * (1.0 - (1.0-age)*(1.0-age)) *
+        float reach = min(_InkBleed.x, 0.026) * (1.0 - (1.0-age)*(1.0-age)) *
                       (0.48 + 0.37 * grain + 0.15 * fibers);
         float towardCenter = (v < 0.5 ? 1.0 : -1.0) * reach;
         // Four taps integrate ink from the actual silhouette. Keeping the same U
@@ -107,7 +130,7 @@ Shader "InkRunner/Native Line Brush"
         half density = nearInk * 0.33h + middleInk * 0.31h + farInk * 0.24h + lastInk * 0.12h;
         half rim = saturate(lastInk - middleInk) * smoothstep(0.55, 1.0, age);
         float falloff = smoothstep(0, 0.025, min(v, 1.0 - v));
-        half wash = saturate(_InkBleed.y) * (density + 0.08h * rim) * (0.62 + 0.38 * grain)
+        half wash = min(saturate(_InkBleed.y), 0.14h) * (density + 0.08h * rim) * (0.62 + 0.38 * grain)
                     * smoothstep(0, 0.35, age) * falloff;
         half3 washColor = lerp(half3(0.52h,0.51h,0.50h), half3(0.39h,0.38h,0.38h), rim);
         washColor = lerp(washColor, lerp(half3(0.95h,0.95h,0.96h), half3(0.79h,0.80h,0.82h), rim), _WhiteBleed);

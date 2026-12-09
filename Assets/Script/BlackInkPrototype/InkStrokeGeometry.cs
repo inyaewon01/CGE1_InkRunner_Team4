@@ -55,6 +55,24 @@ namespace InkRunner.BlackInkPrototype
         internal double ExpiresAt { get; set; } = double.PositiveInfinity;
         public float WorldLength { get; private set; }
 
+        internal bool WhiteInkTouches(Vector2 center, float radius)
+        {
+            if (hasCollision || points.Count < 2 || Time.timeAsDouble >= ExpiresAt || !meshRenderer.enabled)
+                return false;
+            Bounds b = meshRenderer.bounds;
+            if (b.SqrDistance(new Vector3(center.x, center.y, b.center.z)) > radius * radius)
+                return false;
+            Vector2 depth = transform.TransformVector(brushDirection * thickness);
+            Vector2 a = transform.TransformPoint(points[0]);
+            for (int i = 1; i < points.Count; i++)
+            {
+                Vector2 end = transform.TransformPoint(points[i]);
+                if (InkPathMath.BrushTouchesCircle(a, end, depth, center, radius)) return true;
+                a = end;
+            }
+            return false;
+        }
+
         private void Awake()
         {
             TryGetComponent(out polygonCollider);

@@ -1,0 +1,774 @@
+fileFormatVersion: 2
+guid: 66241c85307e5df4898001e9764457c4
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 2028372653369808706
+    second: Torn_Flag
+  - first:
+      213: 479231878939565304
+    second: Rock
+  - first:
+      213: 6273937553912910457
+    second: Ritual_Bells
+  - first:
+      213: 7801777476593144498
+    second: Polearm
+  - first:
+      213: 549222439
+    second: Crag_Pine_Ledge
+  - first:
+      213: -470238907
+    second: Crag_Slope
+  - first:
+      213: 196315363
+    second: Crag_Twin
+  - first:
+      213: 1631830244
+    second: Crag_Pine_Overhang
+  - first:
+      213: 1109543958
+    second: Foreground_Cloud_05
+  - first:
+      213: -1175659260
+    second: Foreground_Cloud_01
+  - first:
+      213: 991024576
+    second: Crag_Spire
+  - first:
+      213: 1981795940
+    second: Foreground_Cloud_02
+  - first:
+      213: -1979306637
+    second: Foreground_Cloud_04
+  - first:
+      213: -1602253160
+    second: Foreground_Cloud_03
+  - first:
+      213: 5686567290740199767
+    second: Rock_Split
+  - first:
+      213: 381764391481356028
+    second: Rock_Talisman
+  - first:
+      213: 8631321249787327388
+    second: Rock_Cairn
+  - first:
+      213: 6862221042262064429
+    second: Flag_Command_Pennant
+  - first:
+      213: 2387814669380922696
+    second: Flag_Flame_Standard
+  - first:
+      213: 5615616571737877964
+    second: Flag_Nobori
+  - first:
+      213: 1424865265625932270
+    second: Bells_Twin
+  - first:
+      213: 8178691882190959272
+    second: Bells_Tiered
+  - first:
+      213: 8998324103005092524
+    second: Polearm_Ivory
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Torn_Flag
+      rect:
+        serializedVersion: 2
+        x: 808
+        y: 264
+        width: 461
+        height: 970
+      alignment: 9
+      pivot: {x: 0.1670282, y: 0.009278351}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1c263a2e7439574292895959f6c99acf
+      internalID: 2028372653369808706
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rock
+      rect:
+        serializedVersion: 2
+        x: 286
+        y: 257
+        width: 416
+        height: 430
+      alignment: 9
+      pivot: {x: 0.5, y: 0.020930232}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 06a692dad53c5cf8a6d799c547d43207
+      internalID: 479231878939565304
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ritual_Bells
+      rect:
+        serializedVersion: 2
+        x: 808
+        y: 1238
+        width: 361
+        height: 803
+      alignment: 9
+      pivot: {x: 0.5290859, y: 0.9912827}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 571180f6ebf65279b2b7dd5a1c1dddf3
+      internalID: 6273937553912910457
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Polearm
+      rect:
+        serializedVersion: 2
+        x: 4
+        y: 4
+        width: 278
+        height: 899
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ec457b4784fa52b2a1fc1c2abe4d0469
+      internalID: 7801777476593144498
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Crag_Pine_Ledge
+      rect:
+        serializedVersion: 2
+        x: 1273
+        y: 1231
+        width: 495
+        height: 346
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 216fb7ea10ee5df4fb4e6f8a7b1ca0bb
+      internalID: 549222439
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Crag_Slope
+      rect:
+        serializedVersion: 2
+        x: 286
+        y: 4
+        width: 498
+        height: 249
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 33ae8673bca391d46836c2ab7eb5b378
+      internalID: -470238907
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Crag_Twin
+      rect:
+        serializedVersion: 2
+        x: 1273
+        y: 870
+        width: 499
+        height: 357
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4221f54713e1ec2458efad317be49191
+      internalID: 196315363
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Crag_Pine_Overhang
+      rect:
+        serializedVersion: 2
+        x: 1173
+        y: 1581
+        width: 434
+        height: 393
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b8ace13b169856e44a930574eec6d142
+      internalID: 1631830244
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Foreground_Cloud_05
+      rect:
+        serializedVersion: 2
+        x: 4
+        y: 1167
+        width: 800
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0693469c600fd4e479bf030237ed5ba1
+      internalID: 1109543958
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Foreground_Cloud_01
+      rect:
+        serializedVersion: 2
+        x: 4
+        y: 907
+        width: 800
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3ec192e2dba9b964498f325daafecb3c
+      internalID: -1175659260
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Crag_Spire
+      rect:
+        serializedVersion: 2
+        x: 1273
+        y: 479
+        width: 389
+        height: 387
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ce064523dffda2b42b6ae21437f9b504
+      internalID: 991024576
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Foreground_Cloud_02
+      rect:
+        serializedVersion: 2
+        x: 4
+        y: 1687
+        width: 800
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d8febc1c21520654891d8cfdfd980ebb
+      internalID: 1981795940
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Foreground_Cloud_04
+      rect:
+        serializedVersion: 2
+        x: 4
+        y: 1427
+        width: 800
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7819f9e2b28b26443a1bcefa4026f79e
+      internalID: -1979306637
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Foreground_Cloud_03
+      rect:
+        serializedVersion: 2
+        x: 808
+        y: 4
+        width: 800
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8993cbcae6fc6654885b50a56cafafeb
+      internalID: -1602253160
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rock_Split
+      rect:
+        serializedVersion: 2
+        x: 286
+        y: 691
+        width: 210
+        height: 124
+      alignment: 9
+      pivot: {x: 0.5, y: 0.016129032}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4a632e989119581dcc69c3b22d64df33
+      internalID: 5686567290740199767
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rock_Talisman
+      rect:
+        serializedVersion: 2
+        x: 1273
+        y: 264
+        width: 190
+        height: 211
+      alignment: 9
+      pivot: {x: 0.5, y: 0.009478673}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6b9812b39b97ec8de08ccb6efd0f3fe1
+      internalID: 381764391481356028
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rock_Cairn
+      rect:
+        serializedVersion: 2
+        x: 1849
+        y: 1749
+        width: 195
+        height: 209
+      alignment: 9
+      pivot: {x: 0.5, y: 0.009569378}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cb0d666149dd14b5cb880772a31f216c
+      internalID: 8631321249787327388
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Flag_Command_Pennant
+      rect:
+        serializedVersion: 2
+        x: 1611
+        y: 1581
+        width: 234
+        height: 449
+      alignment: 9
+      pivot: {x: 0.059330486, y: 0.004454343}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f0087a0b1e944d5c97e10d2354b230b8
+      internalID: 6862221042262064429
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Flag_Flame_Standard
+      rect:
+        serializedVersion: 2
+        x: 1612
+        y: 4
+        width: 222
+        height: 471
+      alignment: 9
+      pivot: {x: 0.05664246, y: 0.004246285}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1406f3a29f810035aca00d09afed6993
+      internalID: 2387814669380922696
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Flag_Nobori
+      rect:
+        serializedVersion: 2
+        x: 1849
+        y: 863
+        width: 192
+        height: 481
+      alignment: 9
+      pivot: {x: 0.09393382, y: 0.004158004}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8337afadc13e63be3a01b6489fb8e09e
+      internalID: 5615616571737877964
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bells_Twin
+      rect:
+        serializedVersion: 2
+        x: 1849
+        y: 1348
+        width: 190
+        height: 397
+      alignment: 9
+      pivot: {x: 0.5068618, y: 0.9949622}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 06b7dde7d58c3978b2140531a86545f6
+      internalID: 1424865265625932270
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bells_Tiered
+      rect:
+        serializedVersion: 2
+        x: 1838
+        y: 4
+        width: 100
+        height: 397
+      alignment: 9
+      pivot: {x: 0.4448276, y: 0.9949622}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f851611ddd34e4012be9ff7d553e6e38
+      internalID: 8178691882190959272
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Polearm_Ivory
+      rect:
+        serializedVersion: 2
+        x: 1838
+        y: 405
+        width: 143
+        height: 454
+      alignment: 9
+      pivot: {x: 0.5, y: 0.49944934}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2e80b56adb51bc99c3cb60450557335d
+      internalID: 8998324103005092524
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Polearm_InkDrop_Black
+      rect:
+        serializedVersion: 2
+        x: 8
+        y: 1960
+        width: 96
+        height: 56
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 634349b38a69d8f4ca488ada91744f21
+      internalID: -1042455533
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Polearm_InkDrop_White
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 1960
+        width: 96
+        height: 56
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7923dffefe8cc4942a9526c50c226823
+      internalID: -996287074
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: ddb33e3d16035d99aa3fd1dda3575774
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Bells_Tiered: 8178691882190959272
+      Bells_Twin: 1424865265625932270
+      Crag_Pine_Ledge: 549222439
+      Crag_Pine_Overhang: 1631830244
+      Crag_Slope: -470238907
+      Crag_Spire: 991024576
+      Crag_Twin: 196315363
+      Flag_Command_Pennant: 6862221042262064429
+      Flag_Flame_Standard: 2387814669380922696
+      Flag_Nobori: 5615616571737877964
+      Foreground_Cloud_01: -1175659260
+      Foreground_Cloud_02: 1981795940
+      Foreground_Cloud_03: -1602253160
+      Foreground_Cloud_04: -1979306637
+      Foreground_Cloud_05: 1109543958
+      Polearm: 7801777476593144498
+      Polearm_InkDrop_Black: -1042455533
+      Polearm_InkDrop_White: -996287074
+      Polearm_Ivory: 8998324103005092524
+      Ritual_Bells: 6273937553912910457
+      Rock: 479231878939565304
+      Rock_Cairn: 8631321249787327388
+      Rock_Split: 5686567290740199767
+      Rock_Talisman: 381764391481356028
+      Torn_Flag: 2028372653369808706
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

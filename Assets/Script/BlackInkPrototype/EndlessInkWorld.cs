@@ -47,6 +47,8 @@ namespace InkRunner.BlackInkPrototype
         [Range(1, 6)] public int maximumPlatformsBetweenObstacles = 3;
         [Min(0.1f)] public float minimumObstacleHeight = 0.55f;
         [Min(0.1f)] public float maximumObstacleHeight = 0.95f;
+        [Tooltip("Height of the rotating polearm pivot above its supporting platform.")]
+        [Min(0.1f)] public float polearmPivotHeight = 1.8f;
 
         [Tooltip("씬의 obstacle_1, obstacle_2 … 를 프리팹으로 만든 뒤 여기에 연결하세요.\n" +
                  "SpriteRenderer · BoxCollider2D · Obstacle 컴포넌트가 포함된 오브젝트를 사용합니다.\n" +
@@ -58,6 +60,7 @@ namespace InkRunner.BlackInkPrototype
         private int ObstacleVariantCount => Mathf.Max(obstacleSprites.Length, obstaclePrefabs != null ? obstaclePrefabs.Length : 0);
 
         public int ActivePlatformCount => platforms.Count;
+        internal float PolearmWarningTime => activePolearm != null ? activePolearm.sweep.WarningTime : -1f;
         public int ActiveObstacleCount { get; private set; }
         public int TotalPlatformsCreated { get; private set; }
         /// <summary>Bit N records whether platform_N+1 has appeared since the last Reset.</summary>
@@ -96,6 +99,7 @@ namespace InkRunner.BlackInkPrototype
             public bool hasObstacle;
             public bool isBridge;
             public GameObject obstacle;
+            public PolearmSweep sweep;
             public int paintedCells;
             public int paintedCellCount;
         }
@@ -104,10 +108,17 @@ namespace InkRunner.BlackInkPrototype
         private readonly List<GameObject> flyingObstacles = new List<GameObject>();
         private readonly List<int> variantBag = new List<int>();
         private readonly List<int> bridgeVariants = new List<int>();
+        // Fixed world dimensions for both colourways; only the masonry uses platformScale.
+        private const float BridgeLength = 3.74f;
+        private const float BridgeSeatDepth = 0.039f;
         private int platformsBeforeBridge;
         [SerializeField, HideInInspector] private Transform generatedRoot;
+        internal bool IsPlatformSurface(Collider2D surface) =>
+            generatedRoot && surface is EdgeCollider2D && surface.transform.parent == generatedRoot;
         private Camera worldCamera;
         private Rigidbody2D runner;
+        private BlackInkTestController controller;
+        private Platform activePolearm;
         private PhysicsMaterial2D groundMaterial;
         private System.Random random;
         private Vector2 spawnPoint;
@@ -116,11 +127,13 @@ namespace InkRunner.BlackInkPrototype
         private bool hasRunnerStartedMoving;
         private bool flyingObstacleSpawned;
 
-        public void Initialize(Camera camera, Rigidbody2D character, PhysicsMaterial2D material)
+        public void Initialize(Camera camera, Rigidbody2D character, PhysicsMaterial2D material,
+            BlackInkTestController game = null)
         {
             worldCamera = camera;
             runner = character;
             groundMaterial = material;
+            controller = game;
         }
 
         /// <param name="bodyFoot">World position of the runner's feet at the start.</param>
@@ -132,7 +145,10 @@ namespace InkRunner.BlackInkPrototype
             variantBag.Clear();
             bridgeVariants.Clear();
             for (int i = 0; i < terrainVariants.Length; i++)
-                if (terrainVariants[i].deck && terrainVariants[i].frontRail) bridgeVariants.Add(i);
+                if (terrainVariants[i].deck && terrainVariants[i].frontRail &&
+                    terrainVariants[i].leftApproach && terrainVariants[i].rightApproach &&
+                    terrainVariants[i].deckHeights != null && terrainVariants[i].deckHeights.Length >= 2)
+                    bridgeVariants.Add(i);
             if (bridgeVariants.Count > 0)
             {
                 platformsBeforeBridge = random.Next(8, 11);
@@ -190,6 +206,59 @@ namespace InkRunner.BlackInkPrototype
                 flyingObstacleSpawned = true;
                 SpawnFlyingObstaclesFromPrefabs(cameraRight);
             }
+
+            if (hasRunnerStartedMoving && controller) TickPolearm();
+        }
+
+        private void TickPolearm()
+        {
+            if (activePolearm != null)
+            {
+                if (activePolearm.sweep.Advance()) CancelPolearm();
+                return;
+            }
+
+            float runnerX = runner.position.x;
+            float speed = controller.runSpeed;
+            foreach (var platform in platforms)
+            {
+                if (!platform.hasObstacle || !platform.sweep) continue;
+                float ahead = platform.sweep.AnchorX - runnerX;
+                if (ahead > speed * PolearmSweep.TimeToPlayer) return;
+                // Skip encounters passed by a teleport or whose predicted slash crosses a bridge.
+                platform.sweep.GetSweepBounds(speed, out float left, out float right);
+                if (ahead < 0f || BridgeOverlaps(left - 0.25f, right + 0.25f))
+                {
+                    RemovePolearm(platform);
+                    continue;
+                }
+                activePolearm = platform;
+                platform.sweep.Begin();
+                return;
+            }
+        }
+
+        internal bool BridgeOverlaps(float left, float right)
+        {
+            foreach (var p in platforms)
+                if (p.isBridge && left <= p.right && right >= p.left) return true;
+            return false;
+        }
+
+        internal void CancelPolearm()
+        {
+            if (activePolearm == null) return;
+            var platform = activePolearm;
+            activePolearm = null;
+            RemovePolearm(platform);
+        }
+
+        private void RemovePolearm(Platform platform)
+        {
+            if (!platform.hasObstacle) return;
+            platform.hasObstacle = false;
+            ActiveObstacleCount--;
+            if (platform.obstacle) platform.obstacle.SetActive(false);
         }
 
         private static bool IsFlyingObstaclePrefab(GameObject prefab) =>
@@ -242,11 +311,11 @@ namespace InkRunner.BlackInkPrototype
             bool useTerrainVariants = terrain.deck != null;
             Sprite sprite = useTerrainVariants ? terrain.deck : (variant >= 0 ? platformSprites[variant] : null);
             float deckWidth = useTerrainVariants
-                ? (terrain.frontRail ? 3.4f : WalkingWidth(sprite)) * platformScale
+                ? (terrain.frontRail ? BridgeLength : WalkingWidth(sprite) * platformScale)
                 : RandomRange(Mathf.Max(0.5f, minimumPlatformWidth),
                     Mathf.Max(minimumPlatformWidth, maximumPlatformWidth)) * platformScale;
             int deckCount = 1;
-            if (TotalPlatformsCreated == 0)
+            if (TotalPlatformsCreated == 0 && !terrain.frontRail)
             {
                 float requiredWidth = (spawnPoint.x - nextLeft + 1.5f) * Mathf.Max(1f, platformScale);
                 if (!useStartSprite && useTerrainVariants && !terrain.frontRail)
@@ -254,9 +323,23 @@ namespace InkRunner.BlackInkPrototype
                 else
                     deckWidth = Mathf.Max(deckWidth, requiredWidth);
             }
-            float approachWidth = terrain.leftApproach && terrain.rightApproach
-                ? WalkingWidth(terrain.leftApproach) * platformScale : 0f;
-            float width = deckWidth * deckCount + 2f * approachWidth;
+            float width = deckWidth * deckCount;
+            float leftWidth = 0f, rightWidth = 0f, deckStart = 0f, rightStart = 0f;
+            Vector2[] walkingEdge;
+            if (terrain.frontRail)
+            {
+                leftWidth = WalkingWidth(terrain.leftApproach) * platformScale;
+                rightWidth = WalkingWidth(terrain.rightApproach) * platformScale;
+                var exposed = ExposedBridgeProfile(terrain.deckHeights);
+                deckStart = leftWidth - exposed[0].x;
+                rightStart = deckStart + exposed[exposed.Count - 1].x;
+                width = rightStart + rightWidth;
+                walkingEdge = new Vector2[exposed.Count + 2];
+                for (int i = 0; i < exposed.Count; i++)
+                    walkingEdge[i + 1] = exposed[i] + Vector2.right * deckStart;
+                walkingEdge[walkingEdge.Length - 1] = Vector2.right * width;
+            }
+            else walkingEdge = new[] { Vector2.zero, Vector2.right * width };
             float gapAfter = RandomRange(Mathf.Max(0f, minimumPlatformGap),
                 Mathf.Max(Mathf.Max(0f, minimumPlatformGap), maximumPlatformGap));
             string platformName = useStartSprite ? "Start" : $"platform_{variant + 1}";
@@ -267,7 +350,7 @@ namespace InkRunner.BlackInkPrototype
             // A single edge follows both landings and the bridge crown without collider seams.
             // Adjacent edge hints keep contacts smooth across zero-gap tile boundaries.
             EdgeCollider2D surface = platformObject.AddComponent<EdgeCollider2D>();
-            surface.points = BuildWalkingEdge(width, approachWidth, terrain.deckHeights);
+            surface.points = walkingEdge;
             surface.sharedMaterial = groundMaterial;
             surface.edgeRadius = 0f;
             surface.useAdjacentStartPoint = TotalPlatformsCreated > 0 && previousGap <= 0.0001f;
@@ -278,15 +361,19 @@ namespace InkRunner.BlackInkPrototype
             if (useTerrainVariants)
             {
                 Transform parent = platformObject.transform;
-                if (approachWidth > 0f)
-                {
-                    AddTerrainPiece(parent, terrain.leftApproach, 0f, approachWidth, extendGround: true);
-                    AddTerrainPiece(parent, terrain.rightApproach, approachWidth + deckWidth, approachWidth, extendGround: true);
-                }
-                for (int i = 0; i < deckCount; i++)
-                    AddTerrainPiece(parent, terrain.deck, approachWidth + i * deckWidth, deckWidth, extendGround: !terrain.frontRail);
                 if (terrain.frontRail)
-                    AddTerrainPiece(parent, terrain.frontRail, approachWidth, deckWidth, inFront: true);
+                {
+                    AddTerrainPiece(parent, terrain.leftApproach, 0f, leftWidth);
+                    AddTerrainPiece(parent, terrain.rightApproach, rightStart, rightWidth);
+                    float artScale = BridgeLength / WalkingWidth(terrain.deck);
+                    AddBridgePiece(parent, terrain.deck, deckStart, artScale, false);
+                    AddBridgePiece(parent, terrain.frontRail, deckStart, artScale, true);
+                }
+                else
+                {
+                    for (int i = 0; i < deckCount; i++)
+                        AddTerrainPiece(parent, terrain.deck, i * deckWidth, deckWidth);
+                }
                 if (!useStartSprite) VisibleVariantsMask |= 1 << variant;
             }
             else if (sprite)
@@ -311,6 +398,7 @@ namespace InkRunner.BlackInkPrototype
             {
                 platform.obstacle = CreateObstacle(platformObject.transform, width);
                 platform.hasObstacle = platform.obstacle;
+                if (platform.hasObstacle) platform.sweep = platform.obstacle.GetComponent<PolearmSweep>();
                 if (platform.hasObstacle) ActiveObstacleCount++;
                 platformsUntilObstacle = random.Next(Mathf.Max(1, minimumPlatformsBetweenObstacles),
                     Mathf.Max(minimumPlatformsBetweenObstacles, maximumPlatformsBetweenObstacles) + 1);
@@ -321,20 +409,27 @@ namespace InkRunner.BlackInkPrototype
             previousGap = gapAfter;
         }
 
-        private Vector2[] BuildWalkingEdge(float width, float approach, float[] heights)
+        // Clip the fixed arch at the height of the two stone caps. Both the renderer
+        // placement and the single continuous collider use these same intersections.
+        private static List<Vector2> ExposedBridgeProfile(float[] heights)
         {
-            if (heights == null || heights.Length < 2 || approach <= 0f)
-                return new[] { Vector2.zero, new Vector2(width, 0f) };
-
-            float span = width - 2f * approach;
-            float verticalScale = span;
-            var points = new Vector2[heights.Length + 2];
-            for (int i = 0; i < heights.Length; i++)
+            var points = new List<Vector2>(heights.Length);
+            Vector2 prev = new Vector2(0f, heights[0] * BridgeLength - BridgeSeatDepth);
+            for (int i = 1; i < heights.Length; i++)
             {
-                float t = (float)i / (heights.Length - 1);
-                points[i + 1] = new Vector2(approach + span * t, heights[i] * verticalScale);
+                var next = new Vector2(BridgeLength * i / (heights.Length - 1),
+                    heights[i] * BridgeLength - BridgeSeatDepth);
+                if ((prev.y > 0f) != (next.y > 0f))
+                    points.Add(new Vector2(Mathf.Lerp(prev.x, next.x, -prev.y / (next.y - prev.y)), 0f));
+                if (next.y > 0f) points.Add(next);
+                prev = next;
             }
-            points[points.Length - 1] = new Vector2(width, 0f);
+            // A flat replacement deck still sits inside both abutments.
+            if (points.Count == 0)
+            {
+                points.Add(new Vector2(0.07f * BridgeLength, 0f));
+                points.Add(new Vector2(0.93f * BridgeLength, 0f));
+            }
             return points;
         }
 
@@ -399,7 +494,7 @@ namespace InkRunner.BlackInkPrototype
         private GameObject CreateObstacleFromPrefab(GameObject prefab, Transform platform, float platformWidth, int index)
         {
             // 스프라이트 크기 정보는 프리팹의 SpriteRenderer에서 가져옵니다.
-            var sr = prefab.GetComponent<SpriteRenderer>();
+            var sr = prefab.GetComponentInChildren<SpriteRenderer>(true);
             if (!sr || !sr.sprite)
             {
                 Debug.LogWarning($"[EndlessInkWorld] obstaclePrefabs[{index}] 에 SpriteRenderer 또는 Sprite가 없습니다. " +
@@ -424,22 +519,29 @@ namespace InkRunner.BlackInkPrototype
             Sprite sprite = sr.sprite;
             Bounds bounds = sprite.bounds;
             Vector2 landmark = index < ObstacleLandmarks.Length ? ObstacleLandmarks[index] : new Vector2(0f, 1f);
+            float visibleHeight = bounds.size.y * (landmark.y - landmark.x);
+            float footY = bounds.min.y + bounds.size.y * landmark.x;
+            if (sr.transform != prefab.transform)
+            {
+                // Ground prop art uses a foot pivot on its child. Keep the physics root and its colliders in place.
+                Matrix4x4 toRoot = prefab.transform.worldToLocalMatrix * sr.transform.localToWorldMatrix;
+                visibleHeight = Mathf.Abs(toRoot.MultiplyVector(Vector3.up * bounds.size.y).y);
+                footY = toRoot.MultiplyPoint3x4(Vector3.zero).y;
+            }
 
             // 프리팹을 인스턴스화하고 플랫폼 자식으로 배치합니다.
             GameObject instance = Object.Instantiate(prefab, platform);
             instance.name = $"obstacle_{index + 1}";
 
             Vector3 prefabScale = prefab.transform.localScale;
-            Vector3 localPos = prefab.transform.localPosition;
 
             // 1. 공중/천장형 대형 기믹 (obstacle_3: 대검 등)
             if (prefab.name.Contains("3") || index == 2)
             {
                 instance.transform.localScale = (prefabScale != Vector3.one) ? prefabScale : Vector3.one;
-                float targetY = localPos.y != 0f ? localPos.y : 5.58f;
                 instance.transform.localPosition = new Vector3(
                     RandomRange(platformWidth * 0.3f, platformWidth * 0.7f),
-                    targetY,
+                    polearmPivotHeight,
                     0f);
             }
             // 2. 일반 지면 장애물 (obstacle_1, obstacle_2 및 향후 추가될 지면 장애물들)
@@ -455,14 +557,14 @@ namespace InkRunner.BlackInkPrototype
                 else
                 {
                     float height = RandomRange(minimumObstacleHeight, Mathf.Max(minimumObstacleHeight, maximumObstacleHeight));
-                    float scale = height / Mathf.Max(0.001f, bounds.size.y * (landmark.y - landmark.x));
+                    float scale = height / Mathf.Max(0.001f, visibleHeight);
                     instance.transform.localScale = new Vector3(scale, scale, 1f);
                     scaleY = scale;
                 }
 
                 // 위치 결정: 프리팹 Transform의 오염된 localPosition.y를 무시하고,
                 // 스프라이트의 최하단(landmark.x)이 발판 윗면(Y = 0)에 정확히 밀착되도록 계산
-                float groundY = -(bounds.min.y + bounds.size.y * landmark.x) * scaleY;
+                float groundY = -footY * scaleY;
 
                 instance.transform.localPosition = new Vector3(
                     RandomRange(platformWidth * 0.3f, platformWidth * 0.7f),
@@ -471,7 +573,7 @@ namespace InkRunner.BlackInkPrototype
             }
 
             // SpriteRenderer 정렬 순서를 플랫폼 레이어와 맞춥니다.
-            var instSr = instance.GetComponent<SpriteRenderer>();
+            var instSr = instance.GetComponentInChildren<SpriteRenderer>(true);
             if (instSr) instSr.sortingOrder = 4;
 
             // Rigidbody2D가 없으면 Static으로 추가합니다 (Obstacle.cs 콜백 수신에 필요).
@@ -482,6 +584,8 @@ namespace InkRunner.BlackInkPrototype
             }
 
             instance.SetActive(true);
+            if (index == 2 && controller && instance.TryGetComponent<ObstacleKinematic>(out var rotating))
+                instance.AddComponent<PolearmSweep>().Configure(controller, rotating);
             ObstacleVariantsMask |= 1 << index;
             return instance;
         }
@@ -499,8 +603,13 @@ namespace InkRunner.BlackInkPrototype
             foreach (Platform platform in platforms)
             {
                 if (!platform.hasObstacle || !platform.obstacle || !platform.obstacle.activeInHierarchy) continue;
+                if (platform.sweep)
+                {
+                    platform.sweep.Paint(start, end, thickness, brushDirection);
+                    continue;
+                }
                 Collider2D collider = platform.obstacle.GetComponent<Collider2D>();
-                SpriteRenderer renderer = platform.obstacle.GetComponent<SpriteRenderer>();
+                SpriteRenderer renderer = platform.obstacle.GetComponentInChildren<SpriteRenderer>(true);
                 if (!collider && !renderer) continue;
                 Bounds bounds = collider ? collider.bounds : renderer.bounds;
                 if (!InkPathMath.BodyIntersectsBounds(start, end, thickness, bounds, brushDirection)) continue;
@@ -537,7 +646,7 @@ namespace InkRunner.BlackInkPrototype
             {
                 if (!flying || !flying.activeInHierarchy) continue;
                 Collider2D collider = flying.GetComponent<Collider2D>();
-                SpriteRenderer renderer = flying.GetComponent<SpriteRenderer>();
+                SpriteRenderer renderer = flying.GetComponentInChildren<SpriteRenderer>(true);
                 if (!collider && !renderer) continue;
                 Bounds bounds = collider ? collider.bounds : renderer.bounds;
                 if (!InkPathMath.BodyIntersectsBounds(start, end, thickness, bounds, brushDirection)) continue;
@@ -560,34 +669,40 @@ namespace InkRunner.BlackInkPrototype
         private static float WalkingWidth(Sprite sprite) =>
             (sprite.rect.width - sprite.border.x - sprite.border.z) / sprite.pixelsPerUnit;
 
-        private void AddTerrainPiece(Transform parent, Sprite sprite, float offset, float width,
-            bool inFront = false, bool extendGround = false)
+        private void AddTerrainPiece(Transform parent, Sprite sprite, float offset, float width)
         {
             var piece = new GameObject(sprite.name);
             piece.transform.SetParent(parent, false);
             piece.transform.localPosition = new Vector3(offset, 0f, 0f);
             float ppu = sprite.pixelsPerUnit;
             float sourceWidth = WalkingWidth(sprite);
-            float scaleY = extendGround ? platformScale : width / sourceWidth;
+            float scaleY = platformScale;
             piece.transform.localScale = new Vector3(width / sourceWidth, scaleY, 1f);
             var renderer = AddSpriteRenderer(piece, sprite, 1);
-            if (extendGround)
+            // Only stretch the deep foundation. The upper masonry and walk edge retain their proportions.
+            float coverage = 12f;
+            if (worldCamera)
             {
-                // Only stretch the deep foundation. The upper masonry and walk edge retain their proportions.
-                float coverage = 12f;
-                if (worldCamera)
-                {
-                    float depth = Mathf.Abs(worldCamera.transform.position.z - parent.position.z);
-                    float bottom = worldCamera.ViewportToWorldPoint(new Vector3(0.5f, 0f, depth)).y;
-                    coverage = parent.position.y - bottom + Mathf.Max(2f, worldCamera.orthographicSize);
-                }
-                float originalHeight = sprite.rect.height / ppu;
-                float height = Mathf.Max(originalHeight, coverage / scaleY + (sprite.rect.height - sprite.pivot.y) / ppu);
-                renderer.drawMode = SpriteDrawMode.Sliced;
-                renderer.size = new Vector2(sprite.rect.width / ppu, height);
-                float fractionAbovePivot = 1f - sprite.pivot.y / sprite.rect.height;
-                piece.transform.localPosition += Vector3.up * ((originalHeight - height) * fractionAbovePivot * scaleY);
+                float depth = Mathf.Abs(worldCamera.transform.position.z - parent.position.z);
+                float bottom = worldCamera.ViewportToWorldPoint(new Vector3(0.5f, 0f, depth)).y;
+                coverage = parent.position.y - bottom + Mathf.Max(2f, worldCamera.orthographicSize);
             }
+            float originalHeight = sprite.rect.height / ppu;
+            float height = Mathf.Max(originalHeight, coverage / scaleY + (sprite.rect.height - sprite.pivot.y) / ppu);
+            renderer.drawMode = SpriteDrawMode.Sliced;
+            renderer.size = new Vector2(sprite.rect.width / ppu, height);
+            float fractionAbovePivot = 1f - sprite.pivot.y / sprite.rect.height;
+            piece.transform.localPosition += Vector3.up * ((originalHeight - height) * fractionAbovePivot * scaleY);
+        }
+
+        private void AddBridgePiece(Transform parent, Sprite sprite, float x, float scale, bool inFront)
+        {
+            var piece = new GameObject(sprite.name);
+            piece.transform.SetParent(parent, false);
+            piece.transform.localPosition = new Vector3(x, -BridgeSeatDepth, 0f);
+            piece.transform.localScale = new Vector3(scale, scale, 1f);
+            // The stone caps cover the buried ends of the deck; the rail stays in front of the runner.
+            var renderer = AddSpriteRenderer(piece, sprite, 0);
             if (!inFront) return;
 
             var group = runner ? runner.GetComponentInChildren<UnityEngine.Rendering.SortingGroup>() : null;
@@ -637,6 +752,7 @@ namespace InkRunner.BlackInkPrototype
         private void ReleaseFirst()
         {
             Platform platform = platforms[0];
+            if (platform == activePolearm) CancelPolearm();
             if (platform.hasObstacle) ActiveObstacleCount--;
             RemoveOwnedObject(platform.root);
             platforms.RemoveAt(0);
@@ -644,6 +760,7 @@ namespace InkRunner.BlackInkPrototype
 
         private void ClearGeneratedPlatforms()
         {
+            activePolearm = null;
             if (!generatedRoot) generatedRoot = transform.Find("Generated platforms (bounded stream)");
             if (generatedRoot) RemoveOwnedObject(generatedRoot.gameObject);
             generatedRoot = null;
