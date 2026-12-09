@@ -425,7 +425,7 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 2831947880881904868, guid: 8870da0f3edae8048bf3a498f7c139d7, type: 3}
+      - m_Target: {fileID: 1043642245}
         m_TargetAssemblyTypeName: UnityEngine.AudioSource, UnityEngine
         m_MethodName: Play
         m_Mode: 1
@@ -695,7 +695,7 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 2831947880881904868, guid: 8870da0f3edae8048bf3a498f7c139d7, type: 3}
+      - m_Target: {fileID: 1043642245}
         m_TargetAssemblyTypeName: UnityEngine.AudioSource, UnityEngine
         m_MethodName: Play
         m_Mode: 1
@@ -1174,6 +1174,68 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!1001 &1043642244
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 4177652337449515442, guid: 8870da0f3edae8048bf3a498f7c139d7, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 553.40875
+      objectReference: {fileID: 0}
+    - target: {fileID: 4177652337449515442, guid: 8870da0f3edae8048bf3a498f7c139d7, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 134.32948
+      objectReference: {fileID: 0}
+    - target: {fileID: 4177652337449515442, guid: 8870da0f3edae8048bf3a498f7c139d7, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4177652337449515442, guid: 8870da0f3edae8048bf3a498f7c139d7, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4177652337449515442, guid: 8870da0f3edae8048bf3a498f7c139d7, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4177652337449515442, guid: 8870da0f3edae8048bf3a498f7c139d7, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4177652337449515442, guid: 8870da0f3edae8048bf3a498f7c139d7, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4177652337449515442, guid: 8870da0f3edae8048bf3a498f7c139d7, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4177652337449515442, guid: 8870da0f3edae8048bf3a498f7c139d7, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4177652337449515442, guid: 8870da0f3edae8048bf3a498f7c139d7, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5956210701492258741, guid: 8870da0f3edae8048bf3a498f7c139d7, type: 3}
+      propertyPath: m_Name
+      value: ButtonSFX
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 8870da0f3edae8048bf3a498f7c139d7, type: 3}
+--- !u!82 &1043642245 stripped
+AudioSource:
+  m_CorrespondingSourceObject: {fileID: 2831947880881904868, guid: 8870da0f3edae8048bf3a498f7c139d7, type: 3}
+  m_PrefabInstance: {fileID: 1043642244}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1201851256
 GameObject:
   m_ObjectHideFlags: 0
@@ -1257,7 +1319,7 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 2831947880881904868, guid: 8870da0f3edae8048bf3a498f7c139d7, type: 3}
+      - m_Target: {fileID: 1043642245}
         m_TargetAssemblyTypeName: UnityEngine.AudioSource, UnityEngine
         m_MethodName: Play
         m_Mode: 1
@@ -1691,3 +1753,4 @@ SceneRoots:
   - {fileID: 1467978089}
   - {fileID: 1025538864}
   - {fileID: 100879677}
+  - {fileID: 1043642244}
