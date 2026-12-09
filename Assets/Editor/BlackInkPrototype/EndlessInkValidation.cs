@@ -159,9 +159,9 @@ namespace InkRunner.BlackInkPrototype.Editor
             test.ResetTrial();
             Release(test);
             Vector2[] repeatedEdges = PlatformSpans(world);
-            Check(initialEdges.Length == repeatedEdges.Length && initialEdges.Zip(repeatedEdges,
-                (a, b) => Near(a.x, b.x) && Near(a.y, b.y)).All(equal => equal),
-                "Reset reproduces the same random platform positions and gap widths for the saved seed");
+            Check(initialEdges.Length != repeatedEdges.Length || initialEdges.Zip(repeatedEdges,
+                (a, b) => !Near(a.x, b.x) || !Near(a.y, b.y)).Any(different => different),
+                "Starting a new run generates a fresh route");
             world.generateAheadDistance = normalAheadDistance;
             test.ResetTrial();
             Release(test);

@@ -40,8 +40,6 @@ namespace InkRunner.BlackInkPrototype
         [Min(1f)] public float generateAheadDistance = 6f;
         [Min(1f)] public float cleanupBehindDistance = 4f;
         [Min(8)] public int maximumActivePlatforms = 32;
-        [Tooltip("A fixed seed makes Reset replay the same randomly shuffled route.")]
-        public int randomSeed = 27102026;
 
         [Header("Obstacle spawning settings")]
         [Range(1, 6)] public int minimumPlatformsBetweenObstacles = 1;
@@ -105,7 +103,7 @@ namespace InkRunner.BlackInkPrototype
         private readonly List<GameObject> flyingObstacles = new List<GameObject>();
         private readonly List<int> variantBag = new List<int>();
         private readonly List<int> bridgeVariants = new List<int>();
-        private int platformsBeforeBridge, nextBridge;
+        private int platformsBeforeBridge;
         [SerializeField, HideInInspector] private Transform generatedRoot;
         private Camera worldCamera;
         private Rigidbody2D runner;
@@ -129,7 +127,7 @@ namespace InkRunner.BlackInkPrototype
         {
             ClearGeneratedPlatforms();
             spawnPoint = bodyFoot;
-            random = new System.Random(randomSeed);
+            random = new System.Random(System.Guid.NewGuid().GetHashCode());
             variantBag.Clear();
             bridgeVariants.Clear();
             for (int i = 0; i < terrainVariants.Length; i++)
@@ -137,7 +135,6 @@ namespace InkRunner.BlackInkPrototype
             if (bridgeVariants.Count > 0)
             {
                 platformsBeforeBridge = random.Next(8, 11);
-                nextBridge = random.Next(bridgeVariants.Count);
             }
             previousPlatformVariant = -1;
             TotalPlatformsCreated = ActiveObstacleCount = 0;
@@ -596,8 +593,7 @@ namespace InkRunner.BlackInkPrototype
         {
             if (bridgeVariants.Count > 0 && platformsBeforeBridge-- == 0)
             {
-                int bridge = bridgeVariants[nextBridge];
-                nextBridge = (nextBridge + 1) % bridgeVariants.Count;
+                int bridge = bridgeVariants[random.Next(bridgeVariants.Count)];
                 platformsBeforeBridge = random.Next(8, 11);
                 return bridge;
             }
@@ -622,13 +618,6 @@ namespace InkRunner.BlackInkPrototype
             }
             if (variantBag.Count == 0) return -1;
             int end = variantBag.Count - 1;
-            // Begin on a long authored piece so the opening runway needs the fewest joins.
-            if (TotalPlatformsCreated == 0 && terrainVariants.Length > 0)
-            {
-                for (int i = end - 1; i >= 0; i--)
-                    if (WalkingWidth(terrainVariants[variantBag[i]].deck) > WalkingWidth(terrainVariants[variantBag[end]].deck))
-                        end = i;
-            }
             int selected = variantBag[end];
             variantBag.RemoveAt(end);
             previousPlatformVariant = selected;
