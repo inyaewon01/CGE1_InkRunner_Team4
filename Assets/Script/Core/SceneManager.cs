@@ -46,10 +46,22 @@ public class SceneManager : MonoBehaviour
         LoadScene(TITLE_SCENE);
     }
 
+    // 타이틀 씬으로 이동 (실패 콜백 포함)
+    public void LoadTitle(Action onLoadFailed)
+    {
+        LoadScene(TITLE_SCENE, null, 0f, onLoadFailed);
+    }
+
     // 플레이 씬으로 이동
     public void LoadPlay()
     {
         LoadScene(PLAY_SCENE);
+    }
+
+    // 플레이 씬으로 이동 (실패 콜백 포함)
+    public void LoadPlay(Action onLoadFailed)
+    {
+        LoadScene(PLAY_SCENE, null, 0f, onLoadFailed);
     }
 
     // 플레이 씬으로 이동 (BGM 페이드 아웃 포함)
