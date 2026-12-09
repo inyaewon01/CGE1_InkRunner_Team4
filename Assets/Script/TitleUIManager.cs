@@ -50,6 +50,13 @@ public class TitleUIManager : MonoBehaviour
 
     [Tooltip("조작 안내 마우스 가이드 이미지")]
     [SerializeField] private Image mouseGuideImage;
+
+    [Header("=== Audio ===")]
+    [Tooltip("타이틀 씬 BGM AudioSource (MainSceneMusic)")]
+    [SerializeField] private AudioSource mainSceneMusic;
+
+    [Tooltip("씬 전환 시 BGM 페이드 아웃 시간(초)")]
+    [SerializeField] private float musicFadeOutDuration = 0.5f;
     #endregion
 
     #region Private Fields
@@ -159,7 +166,14 @@ public class TitleUIManager : MonoBehaviour
         // 1. 중복 클릭 방지 처리 (CanvasGroup 블록 및 버튼 인터랙션 잠금)
         LockAllInteractions();
 
-        // 2. PlayScene 비동기 로드 코루틴 실행
+        // 2. SceneManager 싱글톤을 통해 Ingame 씬 전환 (MainSceneMusic 페이드 아웃 포함)
+        if (SceneManager.Instance != null)
+        {
+            SceneManager.Instance.LoadPlay(mainSceneMusic, musicFadeOutDuration, UnlockInteractionsOnLoadFailure);
+            return;
+        }
+
+        // 폴백: 씬에 SceneManager가 없을 경우 직접 비동기 로드 실행
         StartCoroutine(LoadPlaySceneAsync());
     }
 
@@ -261,7 +275,25 @@ public class TitleUIManager : MonoBehaviour
     }
 
     /// <summary>
-    /// PlayScene을 비동기로 로드하는 코루틴입니다.
+    /// 씬 로드 실패 시 잠긴 UI 인터랙션을 복구합니다.
+    /// </summary>
+    private void UnlockInteractionsOnLoadFailure()
+    {
+        isTransitioning = false;
+        if (mainCanvasGroup != null)
+        {
+            mainCanvasGroup.interactable = true;
+            mainCanvasGroup.blocksRaycasts = true;
+        }
+        SetMainButtonsInteractable(true);
+        if (popupCloseButton != null)
+        {
+            popupCloseButton.interactable = true;
+        }
+    }
+
+    /// <summary>
+    /// PlayScene을 비동기로 로드하는 코루틴입니다. (SceneManager 미존재 시 폴백)
     /// </summary>
     private IEnumerator LoadPlaySceneAsync()
     {
@@ -272,16 +304,32 @@ public class TitleUIManager : MonoBehaviour
         if (asyncOperation == null)
         {
             Debug.LogError($"[TitleUIManager] '{PLAY_SCENE_NAME}' 씬을 로드할 수 없습니다. Build Settings에 해당 씬이 추가되어 있는지 확인하세요.");
-
-            // 에러 발생 시 UI 잠금 해제하여 유저가 갇히지 않도록 복구
-            isTransitioning = false;
-            if (mainCanvasGroup != null)
-            {
-                mainCanvasGroup.interactable = true;
-                mainCanvasGroup.blocksRaycasts = true;
-            }
-            SetMainButtonsInteractable(true);
+            UnlockInteractionsOnLoadFailure();
             yield break;
+        }
+
+        if (mainSceneMusic != null && musicFadeOutDuration > 0f && mainSceneMusic.isPlaying)
+        {
+            asyncOperation.allowSceneActivation = false;
+
+            float startVolume = mainSceneMusic.volume;
+            float elapsed = 0f;
+            while (elapsed < musicFadeOutDuration)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                mainSceneMusic.volume = Mathf.Lerp(startVolume, 0f, Mathf.Clamp01(elapsed / musicFadeOutDuration));
+                yield return null;
+            }
+
+            mainSceneMusic.volume = 0f;
+            mainSceneMusic.Stop();
+
+            while (asyncOperation.progress < 0.9f)
+            {
+                yield return null;
+            }
+
+            asyncOperation.allowSceneActivation = true;
         }
 
         // 씬 로딩 완료까지 대기 (필요 시 로딩 프로그레스 바나 페이드 연출 추가 가능)

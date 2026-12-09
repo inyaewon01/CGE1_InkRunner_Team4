@@ -1,60 +1,76 @@
-
+using System;
 using System.Collections;
 using UnityEngine;
 
-
-
 public class SceneManager : MonoBehaviour
 {
-    // ½Ì±ÛÅæ ÀÎ½ºÅÏ½º
+    // ì‹±ê¸€í†¤ ì¸ìŠ¤í„´ìŠ¤
     public static SceneManager Instance { get; private set; }
 
-    // ÀÌ¸§ Á¤ÀÇ
+    // ì´ë¦„ ì •ì˜
     private const string TITLE_SCENE = "TitleScene";
     private const string PLAY_SCENE = "Ingame";
     private const string SCORE_SCENE = "ScoreScene";
 
-    // ÇöÀç ¾ÀÀ» ·ÎµùÇÏ°í ÀÖ´ÂÁö È®ÀÎ
+    // í˜„ì¬ ì”¬ì„ ë¡œë”©í•˜ê³  ìˆëŠ”ì§€ í™•ì¸
     public bool IsLoading { get; private set; }
 
 
-    // ½Ì±ÛÅæ ÃÊ±âÈ­
+    // ì‹±ê¸€í†¤ ì´ˆê¸°í™”
     private void Awake()
     {
-        // ÀÌ¹Ì SceneManager°¡ Á¸ÀçÇÏ°í
-        // ÇöÀç ¿ÀºêÁ§Æ®°¡ ±âÁ¸ ÀÎ½ºÅÏ½º°¡ ¾Æ´Ï¶ó¸é
+        // ì´ë¯¸ SceneManagerê°€ ì¡´ì¬í•˜ê³ 
+        // í˜„ì¬ ì˜¤ë¸Œì íŠ¸ê°€ ê¸°ì¡´ ì¸ìŠ¤í„´ìŠ¤ê°€ ì•„ë‹ˆë¼ë©´
         if (Instance != null && Instance != this)
         {
-            // Áßº¹ »ı¼ºµÈ ¿ÀºêÁ§Æ® Á¦°Å
+            // ì¤‘ë³µ ìƒì„±ëœ ì˜¤ë¸Œì íŠ¸ ì œê±°
             Destroy(gameObject);
             return;
         }
 
-        // ÇöÀç ÀÎ½ºÅÏ½º µî·Ï
+        // í˜„ì¬ ì¸ìŠ¤í„´ìŠ¤ ë“±ë¡
         Instance = this;
 
-        // ¾À ÀüÈ¯ ½Ã¿¡µµ ¿ÀºêÁ§Æ® À¯Áö
+        // ì”¬ ì „í™˜ ì‹œì—ë„ ì˜¤ë¸Œì íŠ¸ ìœ ì§€
         DontDestroyOnLoad(gameObject);
     }
 
 
     // ==========================================
-    // ¾À ÀüÈ¯ ÇÔ¼ö
+    // ì”¬ ì „í™˜ í•¨ìˆ˜
     // ==========================================
 
-    // Å¸ÀÌÆ² ¾ÀÀ¸·Î ÀÌµ¿
+    // íƒ€ì´í‹€ ì”¬ìœ¼ë¡œ ì´ë™
     public void LoadTitle()
     {
         LoadScene(TITLE_SCENE);
     }
 
-    // ÇÃ·¹ÀÌ ¾ÀÀ¸·Î ÀÌµ¿
+    // íƒ€ì´í‹€ ì”¬ìœ¼ë¡œ ì´ë™ (ì‹¤íŒ¨ ì½œë°± í¬í•¨)
+    public void LoadTitle(Action onLoadFailed)
+    {
+        LoadScene(TITLE_SCENE, null, 0f, onLoadFailed);
+    }
+
+    // í”Œë ˆì´ ì”¬ìœ¼ë¡œ ì´ë™
     public void LoadPlay()
     {
         LoadScene(PLAY_SCENE);
     }
 
-    // ½ºÄÚ¾î ¾ÀÀ¸·Î ÀÌµ¿
+    // í”Œë ˆì´ ì”¬ìœ¼ë¡œ ì´ë™ (ì‹¤íŒ¨ ì½œë°± í¬í•¨)
+    public void LoadPlay(Action onLoadFailed)
+    {
+        LoadScene(PLAY_SCENE, null, 0f, onLoadFailed);
+    }
+
+    // í”Œë ˆì´ ì”¬ìœ¼ë¡œ ì´ë™ (BGM í˜ì´ë“œ ì•„ì›ƒ í¬í•¨)
+    public void LoadPlay(AudioSource fadeOutAudio, float fadeOutDuration, Action onLoadFailed = null)
+    {
+        LoadScene(PLAY_SCENE, fadeOutAudio, fadeOutDuration, onLoadFailed);
+    }
+
+    // ìŠ¤ì½”ì–´ ì”¬ìœ¼ë¡œ ì´ë™
     public void LoadScore()
     {
         LoadScene(SCORE_SCENE);
@@ -62,51 +78,88 @@ public class SceneManager : MonoBehaviour
 
 
     // ==========================================
-    // ¾À ·Îµù ¿äÃ»
+    // ì”¬ ë¡œë”© ìš”ì²­
     // ==========================================
 
-    private void LoadScene(string sceneName)
+    private void LoadScene(string sceneName, AudioSource fadeOutAudio = null, float fadeOutDuration = 0f, Action onLoadFailed = null)
     {
-        // Áßº¹ ·Îµù ¹æÁö
+        // ì¤‘ë³µ ë¡œë”© ë°©ì§€
         if (IsLoading)
             return;
 
-        // ºñµ¿±â ¾À ·Îµù ÄÚ·çÆ¾ ½ÇÇà
-        StartCoroutine(LoadSceneRoutine(sceneName));
+        // ë¹„ë™ê¸° ì”¬ ë¡œë”© ì½”ë£¨í‹´ ì‹¤í–‰
+        StartCoroutine(LoadSceneRoutine(sceneName, fadeOutAudio, fadeOutDuration, onLoadFailed));
     }
 
 
     // ==========================================
-    // ºñµ¿±â ¾À ·Îµù
+    // ë¹„ë™ê¸° ì”¬ ë¡œë”©
     // ==========================================
 
-    private IEnumerator LoadSceneRoutine(string sceneName)
+    private IEnumerator LoadSceneRoutine(string sceneName, AudioSource fadeOutAudio, float fadeOutDuration, Action onLoadFailed)
     {
-        // ·Îµù »óÅÂ È°¼ºÈ­
+        // ë¡œë”© ìƒíƒœ í™œì„±í™”
         IsLoading = true;
 
-        // Unity ±âº» SceneManager È£Ãâ
-        // »ç¿ëÀÚ Á¤ÀÇ SceneManager¿Í ÀÌ¸§ÀÌ °°À¸¹Ç·Î
-        // ÀüÃ¼ ³×ÀÓ½ºÆäÀÌ½º¸¦ ¸í½ÃÇÑ´Ù.
+        // Unity ê¸°ë³¸ SceneManager í˜¸ì¶œ
+        // ì‚¬ìš©ì ì •ì˜ SceneManagerì™€ ì´ë¦„ì´ ê°™ìœ¼ë¯€ë¡œ
+        // ì „ì²´ ë„¤ì„ìŠ¤í˜ì´ìŠ¤ë¥¼ ëª…ì‹œí•œë‹¤.
         AsyncOperation operation =
             UnityEngine.SceneManagement.SceneManager
                 .LoadSceneAsync(sceneName);
 
-        // ·Îµù ÀÛ¾÷ »ı¼º ½ÇÆĞ ½Ã Á¾·á
+        // ë¡œë”© ì‘ì—… ìƒì„± ì‹¤íŒ¨ ì‹œ ì¢…ë£Œ
         if (operation == null)
         {
+            Debug.LogError($"[SceneManager] '{sceneName}' ì”¬ì„ ë¡œë“œí•  ìˆ˜ ì—†ìŠµë‹ˆë‹¤. Build Settingsì— í•´ë‹¹ ì”¬ì´ ì¶”ê°€ë˜ì–´ ìˆëŠ”ì§€ í™•ì¸í•˜ì„¸ìš”.");
             IsLoading = false;
+            onLoadFailed?.Invoke();
             yield break;
         }
 
-        // ¾À ·ÎµùÀÌ ¿Ï·áµÉ ¶§±îÁö ´ë±â
+        bool shouldFadeOutAudio = fadeOutAudio != null && fadeOutDuration > 0f && fadeOutAudio.isPlaying;
+        if (shouldFadeOutAudio)
+        {
+            // BGM í˜ì´ë“œ ì•„ì›ƒê³¼ ë¹„ë™ê¸° ë¡œë”©ì„ ë™ì‹œì— ì§„í–‰í•˜ê¸° ìœ„í•´ í™œì„±í™” ëŒ€ê¸°
+            operation.allowSceneActivation = false;
+
+            float startVolume = fadeOutAudio.volume;
+            float elapsed = 0f;
+
+            while (elapsed < fadeOutDuration)
+            {
+                if (fadeOutAudio == null)
+                    break;
+
+                elapsed += Time.unscaledDeltaTime;
+                float t = Mathf.Clamp01(elapsed / fadeOutDuration);
+                fadeOutAudio.volume = Mathf.Lerp(startVolume, 0f, t);
+                yield return null;
+            }
+
+            if (fadeOutAudio != null)
+            {
+                fadeOutAudio.volume = 0f;
+                fadeOutAudio.Stop();
+            }
+
+            // ì”¬ ë¡œë”©ì´ 90%ì— ë„ë‹¬í•  ë•Œê¹Œì§€ ëŒ€ê¸° í›„ í™œì„±í™”
+            while (operation.progress < 0.9f)
+            {
+                yield return null;
+            }
+
+            operation.allowSceneActivation = true;
+        }
+
+        // ì”¬ ë¡œë”©ì´ ì™„ë£Œë  ë•Œê¹Œì§€ ëŒ€ê¸°
         while (!operation.isDone)
         {
-            // ´ÙÀ½ ÇÁ·¹ÀÓ±îÁö ´ë±â
+            // ë‹¤ìŒ í”„ë ˆì„ê¹Œì§€ ëŒ€ê¸°
             yield return null;
         }
 
-        // ·Îµù ¿Ï·á
+        // ë¡œë”© ì™„ë£Œ
         IsLoading = false;
     }
 }
