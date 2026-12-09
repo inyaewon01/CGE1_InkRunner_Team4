@@ -719,7 +719,7 @@ namespace InkRunner.BlackInkPrototype
                 previousScreen = screen;
                 drawingWhiteInk = whiteInk;
                 // An empty tank still counts as a draw attempt until the left button is released.
-                validDrawHeld = !suppressUntilRelease && !IsOverUI(screen) && InWindow(screen) &&
+                validDrawHeld = CurrentInk > 0f && !suppressUntilRelease && !IsOverUI(screen) && InWindow(screen) &&
                     PointAllowed(ScreenToInk(screen));
                 suppressUntilRelease = suppressUntilRelease || IsOverUI(screen) || !InWindow(screen) || CurrentInk <= 0f;
                 if (!suppressUntilRelease) SetAnchorFromScreen(screen);
@@ -906,9 +906,11 @@ namespace InkRunner.BlackInkPrototype
             if (CurrentInk < 0.0001f)
             {
                 CurrentInk = 0f;
+                EndInkInput();
                 EndStroke();
+                held = false;
                 suppressUntilRelease = true;
-                feedback = "Ink empty. Release the left button to let ink recover.";
+                feedback = "Ink empty. Release and click again after recovery.";
             }
             return true;
         }

@@ -659,7 +659,7 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 2831947880881904868, guid: 8870da0f3edae8048bf3a498f7c139d7, type: 3}
+      - m_Target: {fileID: 8629567469214293817}
         m_TargetAssemblyTypeName: UnityEngine.AudioSource, UnityEngine
         m_MethodName: Play
         m_Mode: 1
