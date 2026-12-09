@@ -723,6 +723,7 @@ GameObject:
   m_Component:
   - component: {fileID: 679094684}
   - component: {fileID: 679094683}
+  - component: {fileID: 679094685}
   m_Layer: 0
   m_Name: PlaySceneMusic
   m_TagString: Untagged
@@ -842,6 +843,20 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1225550067}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &679094685
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 679094682}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fb02c0db8f2e4426b16fc4985cf6c9f4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SceneMusicFader
+  fadeInOnStart: 1
+  fadeInDuration: 0.5
 --- !u!4 &726109597 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 8212011690184230487, guid: 26fd24f342d54064abad4a39986b7e8f, type: 3}
