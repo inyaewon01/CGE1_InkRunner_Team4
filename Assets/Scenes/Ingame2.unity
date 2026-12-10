@@ -1486,6 +1486,9 @@ MonoBehaviour:
   clearPreviousOnNewStroke: 0
   preparationSeconds: 0
   runSpeed: 1.8
+  maximumRunMultiplier: 1.5
+  thirdStageMaximumRunMultiplier: 2
+  secondsToMaximumSpeed: 120
   platformGap: 0
   maximumSlope: 55
   maximumStepRatio: 0.6
@@ -1550,17 +1553,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::InkRunner.ForegroundClouds
   worldCamera: {fileID: 2014034246}
   variants:
-  - {fileID: -1175659260, guid: 66241c85307e5df4898001e9764457c4, type: 3}
-  - {fileID: 1981795940, guid: 66241c85307e5df4898001e9764457c4, type: 3}
-  - {fileID: -1602253160, guid: 66241c85307e5df4898001e9764457c4, type: 3}
-  - {fileID: -1979306637, guid: 66241c85307e5df4898001e9764457c4, type: 3}
-  - {fileID: 1109543958, guid: 66241c85307e5df4898001e9764457c4, type: 3}
-  opacity: 0.46
-  rearOpacity: 0.62
+  - {fileID: -9161985942609662700, guid: 85ee3ca11c935a94fabe5659c0f0a40c, type: 3}
+  - {fileID: 9177954719999935774, guid: 85ee3ca11c935a94fabe5659c0f0a40c, type: 3}
+  - {fileID: -4824726855510128217, guid: 85ee3ca11c935a94fabe5659c0f0a40c, type: 3}
+  - {fileID: 917600128650359749, guid: 85ee3ca11c935a94fabe5659c0f0a40c, type: 3}
+  - {fileID: 4139705501855208000, guid: 85ee3ca11c935a94fabe5659c0f0a40c, type: 3}
+  opacity: 0.3
+  rearOpacity: 0.42
   driftSpeed: 0.18
   parallax: 1.12
   sortingOrder: 20
   rearSortingOrder: -5
+  viewportHeightRange: {x: 0.12, y: 0.82}
+  viewportWidthRange: {x: 0.18, y: 0.32}
 --- !u!4 &873142893
 Transform:
   m_ObjectHideFlags: 0
@@ -1809,12 +1814,11 @@ MonoBehaviour:
   - {fileID: 4920677723811991809, guid: 601db22ec03f4454aaabb7bd84022da5, type: 3}
   - {fileID: 4129562594180483348, guid: 36e36c40e79bc464299ff59192f596aa, type: 3}
   - {fileID: 5158821858061767022, guid: bf5f518eba252334496e9a8e0184589f, type: 3}
-  spawnAheadDistance: 25
   minSpacing: 1
   maxSpacing: 4
-  minY: -5
-  maxY: 4
-  cleanupDistance: 15
+  maximumHeight: 2.3
+  maximumViewHeight: 0.4
+  maximumDeckWidth: 0.82
 --- !u!4 &1092384228
 Transform:
   m_ObjectHideFlags: 0
@@ -1904,77 +1908,77 @@ MonoBehaviour:
   obstacleSprites: []
   spriteMaterial: {fileID: 2100000, guid: fb817120bf35aaa40901221a7165bb18, type: 2}
   terrainVariants:
-  - deck: {fileID: 332183956, guid: cef6efd5d3c7ba04398af11c03a9a667, type: 3}
+  - deck: {fileID: 21300001, guid: 9429ec8dbfa455228a79a9f98fa34462, type: 3}
     frontRail: {fileID: 0}
     deckHeights: []
     leftApproach: {fileID: 0}
     rightApproach: {fileID: 0}
-  - deck: {fileID: -2114881746, guid: cef6efd5d3c7ba04398af11c03a9a667, type: 3}
+  - deck: {fileID: 21300002, guid: 9429ec8dbfa455228a79a9f98fa34462, type: 3}
     frontRail: {fileID: 0}
     deckHeights: []
     leftApproach: {fileID: 0}
     rightApproach: {fileID: 0}
-  - deck: {fileID: -2106974363, guid: cef6efd5d3c7ba04398af11c03a9a667, type: 3}
+  - deck: {fileID: 21300003, guid: 9429ec8dbfa455228a79a9f98fa34462, type: 3}
     frontRail: {fileID: 0}
     deckHeights: []
     leftApproach: {fileID: 0}
     rightApproach: {fileID: 0}
-  - deck: {fileID: 143695250, guid: cef6efd5d3c7ba04398af11c03a9a667, type: 3}
+  - deck: {fileID: 21300004, guid: 9429ec8dbfa455228a79a9f98fa34462, type: 3}
     frontRail: {fileID: 0}
     deckHeights: []
     leftApproach: {fileID: 0}
     rightApproach: {fileID: 0}
-  - deck: {fileID: -718464164, guid: cef6efd5d3c7ba04398af11c03a9a667, type: 3}
+  - deck: {fileID: 21300005, guid: 9429ec8dbfa455228a79a9f98fa34462, type: 3}
     frontRail: {fileID: 0}
     deckHeights: []
     leftApproach: {fileID: 0}
     rightApproach: {fileID: 0}
-  - deck: {fileID: 1880567998, guid: cef6efd5d3c7ba04398af11c03a9a667, type: 3}
+  - deck: {fileID: 21300006, guid: 9429ec8dbfa455228a79a9f98fa34462, type: 3}
     frontRail: {fileID: 0}
     deckHeights: []
     leftApproach: {fileID: 0}
     rightApproach: {fileID: 0}
-  - deck: {fileID: 1040331263, guid: cef6efd5d3c7ba04398af11c03a9a667, type: 3}
+  - deck: {fileID: 21300007, guid: 9429ec8dbfa455228a79a9f98fa34462, type: 3}
     frontRail: {fileID: 0}
     deckHeights: []
     leftApproach: {fileID: 0}
     rightApproach: {fileID: 0}
-  - deck: {fileID: 364707241, guid: cef6efd5d3c7ba04398af11c03a9a667, type: 3}
+  - deck: {fileID: 21300008, guid: 9429ec8dbfa455228a79a9f98fa34462, type: 3}
     frontRail: {fileID: 0}
     deckHeights: []
     leftApproach: {fileID: 0}
     rightApproach: {fileID: 0}
-  - deck: {fileID: -2015739702, guid: cef6efd5d3c7ba04398af11c03a9a667, type: 3}
+  - deck: {fileID: 21300009, guid: 9429ec8dbfa455228a79a9f98fa34462, type: 3}
     frontRail: {fileID: 0}
     deckHeights: []
     leftApproach: {fileID: 0}
     rightApproach: {fileID: 0}
-  - deck: {fileID: -218384568, guid: cef6efd5d3c7ba04398af11c03a9a667, type: 3}
+  - deck: {fileID: 21300010, guid: 9429ec8dbfa455228a79a9f98fa34462, type: 3}
     frontRail: {fileID: 0}
     deckHeights: []
     leftApproach: {fileID: 0}
     rightApproach: {fileID: 0}
-  - deck: {fileID: -2042764563, guid: cef6efd5d3c7ba04398af11c03a9a667, type: 3}
+  - deck: {fileID: 21300011, guid: 9429ec8dbfa455228a79a9f98fa34462, type: 3}
     frontRail: {fileID: 0}
     deckHeights: []
     leftApproach: {fileID: 0}
     rightApproach: {fileID: 0}
-  - deck: {fileID: -869496125, guid: cef6efd5d3c7ba04398af11c03a9a667, type: 3}
+  - deck: {fileID: 21300012, guid: 9429ec8dbfa455228a79a9f98fa34462, type: 3}
     frontRail: {fileID: 0}
     deckHeights: []
     leftApproach: {fileID: 0}
     rightApproach: {fileID: 0}
-  - deck: {fileID: -517039710, guid: cef6efd5d3c7ba04398af11c03a9a667, type: 3}
+  - deck: {fileID: 21300013, guid: 9429ec8dbfa455228a79a9f98fa34462, type: 3}
     frontRail: {fileID: 0}
     deckHeights: []
     leftApproach: {fileID: 0}
     rightApproach: {fileID: 0}
-  - deck: {fileID: -973632088, guid: cef6efd5d3c7ba04398af11c03a9a667, type: 3}
+  - deck: {fileID: 21300014, guid: 9429ec8dbfa455228a79a9f98fa34462, type: 3}
     frontRail: {fileID: 0}
     deckHeights: []
     leftApproach: {fileID: 0}
     rightApproach: {fileID: 0}
-  - deck: {fileID: -1755680734, guid: cef6efd5d3c7ba04398af11c03a9a667, type: 3}
+  - deck: {fileID: 21300015, guid: 9429ec8dbfa455228a79a9f98fa34462, type: 3}
     frontRail: {fileID: 0}
     deckHeights: []
     leftApproach: {fileID: 0}
@@ -2015,83 +2019,8 @@ MonoBehaviour:
     - 0.011324
     - 0.005908
     - 0
-    leftApproach: {fileID: 332183956, guid: cef6efd5d3c7ba04398af11c03a9a667, type: 3}
-    rightApproach: {fileID: 143695250, guid: cef6efd5d3c7ba04398af11c03a9a667, type: 3}
-  - deck: {fileID: 486375084, guid: cef6efd5d3c7ba04398af11c03a9a667, type: 3}
-    frontRail: {fileID: 0}
-    deckHeights: []
-    leftApproach: {fileID: 0}
-    rightApproach: {fileID: 0}
-  - deck: {fileID: -459781799, guid: cef6efd5d3c7ba04398af11c03a9a667, type: 3}
-    frontRail: {fileID: 0}
-    deckHeights: []
-    leftApproach: {fileID: 0}
-    rightApproach: {fileID: 0}
-  - deck: {fileID: 1952529167, guid: cef6efd5d3c7ba04398af11c03a9a667, type: 3}
-    frontRail: {fileID: 0}
-    deckHeights: []
-    leftApproach: {fileID: 0}
-    rightApproach: {fileID: 0}
-  - deck: {fileID: -909489633, guid: cef6efd5d3c7ba04398af11c03a9a667, type: 3}
-    frontRail: {fileID: 0}
-    deckHeights: []
-    leftApproach: {fileID: 0}
-    rightApproach: {fileID: 0}
-  - deck: {fileID: -57122228, guid: cef6efd5d3c7ba04398af11c03a9a667, type: 3}
-    frontRail: {fileID: 0}
-    deckHeights: []
-    leftApproach: {fileID: 0}
-    rightApproach: {fileID: 0}
-  - deck: {fileID: -802825513, guid: cef6efd5d3c7ba04398af11c03a9a667, type: 3}
-    frontRail: {fileID: 0}
-    deckHeights: []
-    leftApproach: {fileID: 0}
-    rightApproach: {fileID: 0}
-  - deck: {fileID: -1697377588, guid: cef6efd5d3c7ba04398af11c03a9a667, type: 3}
-    frontRail: {fileID: 0}
-    deckHeights: []
-    leftApproach: {fileID: 0}
-    rightApproach: {fileID: 0}
-  - deck: {fileID: -1290676607, guid: cef6efd5d3c7ba04398af11c03a9a667, type: 3}
-    frontRail: {fileID: 0}
-    deckHeights: []
-    leftApproach: {fileID: 0}
-    rightApproach: {fileID: 0}
-  - deck: {fileID: 790244266, guid: cef6efd5d3c7ba04398af11c03a9a667, type: 3}
-    frontRail: {fileID: 0}
-    deckHeights: []
-    leftApproach: {fileID: 0}
-    rightApproach: {fileID: 0}
-  - deck: {fileID: -1652529703, guid: cef6efd5d3c7ba04398af11c03a9a667, type: 3}
-    frontRail: {fileID: 0}
-    deckHeights: []
-    leftApproach: {fileID: 0}
-    rightApproach: {fileID: 0}
-  - deck: {fileID: 2131646038, guid: cef6efd5d3c7ba04398af11c03a9a667, type: 3}
-    frontRail: {fileID: 0}
-    deckHeights: []
-    leftApproach: {fileID: 0}
-    rightApproach: {fileID: 0}
-  - deck: {fileID: 98172741, guid: cef6efd5d3c7ba04398af11c03a9a667, type: 3}
-    frontRail: {fileID: 0}
-    deckHeights: []
-    leftApproach: {fileID: 0}
-    rightApproach: {fileID: 0}
-  - deck: {fileID: -1213342201, guid: cef6efd5d3c7ba04398af11c03a9a667, type: 3}
-    frontRail: {fileID: 0}
-    deckHeights: []
-    leftApproach: {fileID: 0}
-    rightApproach: {fileID: 0}
-  - deck: {fileID: 889166510, guid: cef6efd5d3c7ba04398af11c03a9a667, type: 3}
-    frontRail: {fileID: 0}
-    deckHeights: []
-    leftApproach: {fileID: 0}
-    rightApproach: {fileID: 0}
-  - deck: {fileID: 763828742, guid: cef6efd5d3c7ba04398af11c03a9a667, type: 3}
-    frontRail: {fileID: 0}
-    deckHeights: []
-    leftApproach: {fileID: 0}
-    rightApproach: {fileID: 0}
+    leftApproach: {fileID: 21300001, guid: 9429ec8dbfa455228a79a9f98fa34462, type: 3}
+    rightApproach: {fileID: 21300004, guid: 9429ec8dbfa455228a79a9f98fa34462, type: 3}
   - deck: {fileID: 2014344856, guid: cef6efd5d3c7ba04398af11c03a9a667, type: 3}
     frontRail: {fileID: -306711641, guid: cef6efd5d3c7ba04398af11c03a9a667, type: 3}
     deckHeights:
@@ -2128,9 +2057,9 @@ MonoBehaviour:
     - 0.011324
     - 0.005908
     - 0
-    leftApproach: {fileID: 486375084, guid: cef6efd5d3c7ba04398af11c03a9a667, type: 3}
-    rightApproach: {fileID: -909489633, guid: cef6efd5d3c7ba04398af11c03a9a667, type: 3}
-  startPlatformSprite: {fileID: 695623091, guid: cef6efd5d3c7ba04398af11c03a9a667, type: 3}
+    leftApproach: {fileID: 21300001, guid: 9429ec8dbfa455228a79a9f98fa34462, type: 3}
+    rightApproach: {fileID: 21300004, guid: 9429ec8dbfa455228a79a9f98fa34462, type: 3}
+  startPlatformSprite: {fileID: 21300016, guid: 9429ec8dbfa455228a79a9f98fa34462, type: 3}
   minimumPlatformWidth: 2
   maximumPlatformWidth: 3.6
   platformScale: 1.1
