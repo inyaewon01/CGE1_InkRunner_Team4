@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
@@ -13,6 +13,19 @@ namespace InkRunner.BlackInkPrototype
     {
         [Tooltip("Serialized by the test scene so the UI shader also remains available in a player build.")]
         public Shader gaugeShader;
+        [Header("Ingame layout (1920 x 1080)")]
+        public Texture2D blackGaugeTexture;
+        public Texture2D whiteGaugeTexture;
+        public Vector2 gaugePosition = Vector2.zero;
+        [Min(1f)] public float gaugeWidth = 1040f;
+        [Min(1f)] public float gaugeHeight = 69.565f;
+        [Min(0f)] public float gaugeGap = 20f;
+        public Vector2 scorePosition = new Vector2(0f, -30f);
+        public Vector2 scoreSize = new Vector2(460f, 70f);
+        [Min(1f)] public float scoreFontSize = 44f;
+        private RectTransform blackGaugeRect, whiteGaugeRect, scoreRoot;
+        private TextMeshProUGUI scoreTitle;
+        private readonly List<Sprite> gaugeSprites = new List<Sprite>(2);
         private static readonly Color Paper = new Color(0.97f, 0.95f, 0.90f, 0.97f);
         private static readonly Color Ink = new Color(0.13f, 0.12f, 0.11f, 1f);
         private static readonly Color Red = new Color(0.57f, 0.12f, 0.10f, 1f);
@@ -20,8 +33,8 @@ namespace InkRunner.BlackInkPrototype
         private readonly List<RectTransform> blockingRects = new List<RectTransform>(4);
         private Canvas hudCanvas;
         private GraphicRaycaster raycaster;
-        private RectTransform fillMask;
-        private RectTransform whiteFillMask;
+        private Image fillMask;
+        private Image whiteFillMask;
         private TextMeshProUGUI inkReadout;
         private TextMeshProUGUI whiteInkReadout;
         private TextMeshProUGUI inkColorLabel;
@@ -78,10 +91,10 @@ namespace InkRunner.BlackInkPrototype
             inkColorLabel = Label("", panel, new Vector2(405f, 12f), new Vector2(121f, 25f),
                 18f, Red, FontStyles.Bold);
             inkColorLabel.alignment = TextAlignmentOptions.TopRight;
-            fillMask = BuildGauge(panel, gaugeSource, 43f, false);
+            fillMask = BuildGauge((RectTransform)canvasObject.transform, blackGaugeTexture, false);
             inkReadout = Label("", panel, new Vector2(22f, 100f), new Vector2(504f, 27f), 18f, Ink,
                 FontStyles.Bold);
-            whiteFillMask = BuildGauge(panel, gaugeSource, 132f, true);
+            whiteFillMask = BuildGauge((RectTransform)canvasObject.transform, whiteGaugeTexture, true);
             whiteInkReadout = Label("", panel, new Vector2(22f, 189f), new Vector2(504f, 27f), 18f, Ink,
                 FontStyles.Bold);
             measurements = Label("", panel, new Vector2(22f, 222f), new Vector2(504f, 64f), 16f, Ink);
@@ -101,9 +114,13 @@ namespace InkRunner.BlackInkPrototype
                 new Vector2(462f, 111f), new Vector2(1f, 1f));
             Label("RUN AND DRAW INK", instructions, new Vector2(18f, 12f), new Vector2(210f, 28f),
                 18f, Red, FontStyles.Bold);
-            scoreLabel = Label("SCORE  0", instructions, new Vector2(229f, 9f), new Vector2(215f, 31f),
-                24f, Ink, FontStyles.Bold);
-            scoreLabel.alignment = TextAlignmentOptions.TopRight;
+            scoreRoot = Rect("Score", canvasObject.transform, Vector2.zero, scoreSize, new Vector2(0.5f, 1f));
+            scoreTitle = Label("SCORE", scoreRoot, Vector2.zero, Vector2.zero, scoreFontSize, Ink);
+            scoreTitle.name = "Score title";
+            scoreLabel = Label("0", scoreRoot, Vector2.zero, Vector2.zero, scoreFontSize, Ink);
+            scoreLabel.name = "Score value";
+            ConfigureScoreText(scoreTitle, 0f, 0.5f);
+            ConfigureScoreText(scoreLabel, 0.5f, 1f);
             Label("Wait for countdown. Left drag draws ink.\nRight-click or press R to switch ink. Refill restores ink.\nReset starts a fresh run.",
                 instructions, new Vector2(18f, 43f), new Vector2(426f, 58f), 16f, Ink);
 
@@ -113,6 +130,11 @@ namespace InkRunner.BlackInkPrototype
                 22f, Red, FontStyles.Bold);
             feedbackLabel = Label("", status, new Vector2(19f, 43f), new Vector2(722f, 23f),
                 16f, Ink);
+            // Preserve the existing callbacks and readouts without displaying debug UI.
+            panel.gameObject.SetActive(false);
+            instructions.gameObject.SetActive(false);
+            status.gameObject.SetActive(false);
+            ApplyLayout();
             BuildDeathVignette(canvasObject.transform);
             BuildPolearmWarning(canvasObject.transform);
             Canvas.ForceUpdateCanvases();
@@ -223,21 +245,19 @@ namespace InkRunner.BlackInkPrototype
             lastStrokes = strokes;
             float value = Mathf.Clamp(current, 0f, Mathf.Max(0f, maximum));
             float fraction = maximum > 0f ? Mathf.Clamp01(value / maximum) : 0f;
-            fillMask.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, FillWidth * fraction);
-            fillMask.gameObject.SetActive(fraction > 0f);
+            fillMask.fillAmount = fraction;
             float availableLength = costPerUnit > 0f ? value / costPerUnit : 0f;
             inkReadout.text = $"BLACK  {value:0.0} / {Mathf.Max(0f, maximum):0.0}   |   {availableLength:0.00} u available";
             float whiteValue = Mathf.Clamp(whiteCurrent, 0f, Mathf.Max(0f, whiteMaximum));
             float whiteFraction = whiteMaximum > 0f ? Mathf.Clamp01(whiteValue / whiteMaximum) : 0f;
-            whiteFillMask.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, FillWidth * whiteFraction);
-            whiteFillMask.gameObject.SetActive(whiteFraction > 0f);
+            whiteFillMask.fillAmount = whiteFraction;
             float whiteAvailableLength = whiteCostPerUnit > 0f ? whiteValue / whiteCostPerUnit : 0f;
             whiteInkReadout.text = $"WHITE  {whiteValue:0.0} / {Mathf.Max(0f, whiteMaximum):0.0}   |   {whiteAvailableLength:0.00} u available";
             inkColorLabel.text = inkColor;
             measurements.text = $"BODY  {bodyHeight:0.000} u     |     THICKNESS  {thickness:0.000} u\n" +
                                 $"COST  {costPerUnit:0.0} / u     |     PREVIOUS  {(replace ? "REPLACE" : "KEEP")}\n" +
                                 $"POINTS  {points}     |     STROKES  {strokes}";
-            scoreLabel.text = $"SCORE  {score:N0}";
+            scoreLabel.text = $"{score:N0}";
             stateLabel.text = state ?? string.Empty;
             feedbackLabel.text = feedback ?? string.Empty;
         }
@@ -274,71 +294,71 @@ namespace InkRunner.BlackInkPrototype
             return false;
         }
 
-        private RectTransform BuildGauge(RectTransform panel, Texture2D source, float top, bool white)
+        private Image BuildGauge(RectTransform canvas, Texture2D source, bool white)
         {
-            var gauge = Rect((white ? "White" : "Black") + " ink gauge (500 x 50)", panel,
-                new Vector2(22f, top), new Vector2(500f, 50f));
-            var empty = Rect("Empty interior", gauge, new Vector2(50f, 17f), new Vector2(FillWidth, 20f));
-            var emptyImage = empty.gameObject.AddComponent<Image>();
-            emptyImage.color = white ? new Color(0.32f, 0.29f, 0.26f, 0.65f) :
-                new Color(0.68f, 0.65f, 0.59f, 0.48f);
-            emptyImage.raycastTarget = false;
-
-            var mask = Rect("Ink visibility mask", gauge, new Vector2(50f, 17f), new Vector2(FillWidth, 20f));
-            mask.gameObject.AddComponent<RectMask2D>();
-            var fill = Rect((white ? "White" : "Black") + " ink texture (fixed width)", mask,
-                Vector2.zero, new Vector2(FillWidth, 20f));
-            var fillImage = fill.gameObject.AddComponent<RawImage>();
-            if (white) whiteFillTexture = CreateInkTexture(true);
-            else fillTexture = CreateInkTexture(false);
-            fillImage.texture = white ? whiteFillTexture : fillTexture;
-            fillImage.raycastTarget = false;
-
-            if (source == null)
+            var gauge = Rect((white ? "White" : "Black") + " ink gauge", canvas,
+                Vector2.zero, Vector2.one, new Vector2(0.5f, 0f));
+            if (white) whiteGaugeRect = gauge; else blackGaugeRect = gauge;
+            // Use only the single long stroke at the bottom left, excluding adjacent atlas pieces.
+            Sprite sprite = null;
+            if (source)
             {
-                // Missing art remains visible as an explicit diagnostic, while all controls still work.
-                Label("INK GAUGE SOURCE MISSING", gauge, new Vector2(45f, 0f), new Vector2(455f, 50f),
-                    18f, Red, FontStyles.Bold);
-                return mask;
+                sprite = Sprite.Create(source, new UnityEngine.Rect(0f, source.height * (20f / 288f),
+                    source.width * (506f / 1024f), source.height * (55f / 288f)),
+                    new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
+                gaugeSprites.Add(sprite);
             }
-
-            var shader = gaugeShader != null ? gaugeShader : Shader.Find("InkRunner/BlackInkPrototype/InkGaugeUI");
-            if (shader != null && frameMaterial == null)
-            {
-                brushMaterial = new Material(shader) { name = "InkGauge Brush Crop (runtime)" };
-                brushMaterial.SetFloat("_SourceMode", 1f);
-                frameMaterial = new Material(shader) { name = "InkGauge Red Frame (runtime)" };
-                frameMaterial.SetFloat("_SourceMode", 2f);
-            }
-
-            // The 2146 x 733 original has transparent margins. All crops are UV-only;
-            // the imported source bitmap is byte-identical to the supplied file.
-            // Frame caps use equal 0.2 scaling in both axes. Body pieces preserve that
-            // same scale, so border widths and painted grain are never stretched.
-            SourcePart("Frame left cap", gauge, source, new Rect(204f, 280f, 100f, 200f),
-                new Vector2(40f, 6f), new Vector2(20f, 40f), frameMaterial);
-            float bodyX = 60f;
-            float bodyRemaining = 420f;
-            int piece = 0;
-            while (bodyRemaining > 0.01f)
-            {
-                float width = Mathf.Min(80f, bodyRemaining);
-                // Adjacent source regions vary the natural brush edge without rescaling it.
-                float sourceX = 500f + (piece % 3) * 400f;
-                SourcePart("Frame body " + piece, gauge, source, new Rect(sourceX, 280f, width * 5f, 200f),
-                    new Vector2(bodyX, 6f), new Vector2(width, 40f), frameMaterial);
-                bodyX += width;
-                bodyRemaining -= width;
-                piece++;
-            }
-            SourcePart("Frame right cap", gauge, source, new Rect(2020f, 280f, 100f, 200f),
-                new Vector2(480f, 6f), new Vector2(20f, 40f), frameMaterial);
-
-            // 388 : 325 preserves the brush's source aspect in its approximately 50 x 50 area.
-            SourcePart("Brush illustration", gauge, source, new Rect(25f, 165f, 388f, 325f),
-                new Vector2(0f, 4f), new Vector2(50f, 50f * 325f / 388f), brushMaterial);
-            return mask;
+            CreateGaugeImage("Background (20%)", gauge, sprite, 0.2f);
+            var fill = CreateGaugeImage("Remaining (100%)", gauge, sprite, 1f);
+            fill.type = Image.Type.Filled;
+            fill.fillMethod = Image.FillMethod.Horizontal;
+            fill.fillOrigin = (int)Image.OriginHorizontal.Left;
+            fill.fillAmount = 1f;
+            return fill;
         }
+
+        private static Image CreateGaugeImage(string name, RectTransform parent, Sprite sprite, float alpha)
+        {
+            var rect = Rect(name, parent, Vector2.zero, Vector2.zero);
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = rect.offsetMax = Vector2.zero;
+            var image = rect.gameObject.AddComponent<Image>();
+            image.sprite = sprite;
+            image.color = new Color(1f, 1f, 1f, alpha);
+            image.raycastTarget = false;
+            return image;
+        }
+
+        private static void ConfigureScoreText(TextMeshProUGUI text, float left, float right)
+        {
+            var rect = text.rectTransform;
+            rect.anchorMin = new Vector2(left, 0f);
+            rect.anchorMax = new Vector2(right, 1f);
+            rect.offsetMin = rect.offsetMax = Vector2.zero;
+            text.alignment = TextAlignmentOptions.Center;
+        }
+
+        private void ApplyLayout()
+        {
+            if (!blackGaugeRect || !whiteGaugeRect || !scoreRoot) return;
+            float blackHeight = gaugeHeight;
+            float whiteHeight = gaugeHeight;
+            whiteGaugeRect.sizeDelta = new Vector2(gaugeWidth, whiteHeight);
+            blackGaugeRect.sizeDelta = new Vector2(gaugeWidth, blackHeight);
+            whiteGaugeRect.anchoredPosition = gaugePosition;
+            blackGaugeRect.anchoredPosition = gaugePosition + Vector2.up * (whiteHeight + gaugeGap);
+            scoreRoot.anchoredPosition = scorePosition;
+            scoreRoot.sizeDelta = scoreSize;
+            scoreTitle.fontSize = scoreLabel.fontSize = scoreFontSize;
+        }
+
+        private static float GaugeHeight(Image image, float width)
+        {
+            return image && image.sprite ? width * image.sprite.rect.height / image.sprite.rect.width : width / 10f;
+        }
+
+        private void OnValidate() => ApplyLayout();
 
         private static void SourcePart(string name, Transform parent, Texture2D source, Rect pixelsFromTop,
             Vector2 position, Vector2 size, Material material)
@@ -479,6 +499,9 @@ namespace InkRunner.BlackInkPrototype
             hudCanvas = null;
             raycaster = null;
             blockingRects.Clear();
+            foreach (var sprite in gaugeSprites) Release(sprite);
+            gaugeSprites.Clear();
+            blackGaugeRect = whiteGaugeRect = scoreRoot = null;
             deathVignette = null;
             polearmGlow = null;
             polearmMark = null;

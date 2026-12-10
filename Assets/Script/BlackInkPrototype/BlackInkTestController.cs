@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Serialization;
@@ -253,6 +253,10 @@ namespace InkRunner.BlackInkPrototype
 
             if (!manualPointerForValidation)
             {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+                if (Keyboard.current?.f5Key.wasPressedThisFrame == true)
+                    SetDebugRunning(!DebugRunning);
+#endif
                 Mouse mouse = Mouse.current;
                 bool switchInk = Keyboard.current?.rKey.wasPressedThisFrame == true ||
                                  mouse?.rightButton.wasPressedThisFrame == true;
