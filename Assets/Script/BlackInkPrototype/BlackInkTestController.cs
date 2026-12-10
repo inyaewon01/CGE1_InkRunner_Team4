@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Serialization;
@@ -107,10 +107,13 @@ namespace InkRunner.BlackInkPrototype
         private Coroutine scoreTransition;
         private const string FirstStage = "Ingame";
         private const string SecondStage = "Ingame2";
-        private const int StageEndScore = 7500;
+        private const string ThirdStage = "Ingame3";
+        private const int FirstStageEndScore = 7500;
+        private const int ThirdStageStartScore = 25000;
         private bool loadingNextStage;
         private struct RunContinuation
         {
+            public string destination;
             public double score;
             public bool white;
             public float blackInk, whiteInk;
@@ -240,7 +243,7 @@ namespace InkRunner.BlackInkPrototype
             hud = GetComponent<BlackInkHud>();
             if (!hud) hud = gameObject.AddComponent<BlackInkHud>();
             hud.Build(gaugeSource, ResetTrial, Refill);
-            var continuation = gameObject.scene.name == SecondStage ? nextRun : null;
+            var continuation = nextRun?.destination == gameObject.scene.name ? nextRun : null;
             nextRun = null;
             ResetTrial(continuation);
         }
@@ -266,10 +269,17 @@ namespace InkRunner.BlackInkPrototype
             }
             if (State == TrialState.Running && (character.position.y < failureY || (sceneCharacter && sceneCharacter.IsDead)))
                 Finish(TrialState.Failed);
-            if (State == TrialState.Running && Score > StageEndScore && gameObject.scene.name == FirstStage)
+            string destination = null;
+            if (gameObject.scene.name == FirstStage && Score > FirstStageEndScore)
+                destination = SecondStage;
+            else if (gameObject.scene.name == SecondStage && Score >= ThirdStageStartScore)
+                destination = ThirdStage;
+
+            if (State == TrialState.Running && destination != null)
             {
                 nextRun = new RunContinuation
                 {
+                    destination = destination,
                     score = earnedPoints,
                     white = whiteInk,
                     blackInk = BlackInk,
@@ -278,7 +288,7 @@ namespace InkRunner.BlackInkPrototype
                     whiteRecoveryAt = whiteInkRegenerationReadyAt
                 };
                 loadingNextStage = true;
-                UnityEngine.SceneManagement.SceneManager.LoadSceneAsync(SecondStage);
+                UnityEngine.SceneManagement.SceneManager.LoadSceneAsync(destination);
                 return;
             }
             if (!endlessMode && State == TrialState.Running && arrivalPlatform &&
