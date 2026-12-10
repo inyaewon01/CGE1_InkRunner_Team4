@@ -114,7 +114,6 @@ namespace InkRunner.BlackInkPrototype
                 new Vector2(462f, 111f), new Vector2(1f, 1f));
             Label("RUN AND DRAW INK", instructions, new Vector2(18f, 12f), new Vector2(210f, 28f),
                 18f, Red, FontStyles.Bold);
-<<<<<<< HEAD
             scoreRoot = Rect("Score", canvasObject.transform, Vector2.zero, scoreSize, new Vector2(0.5f, 1f));
             scoreTitle = Label("SCORE", scoreRoot, Vector2.zero, Vector2.zero, scoreFontSize, Ink);
             scoreTitle.name = "Score title";
@@ -122,13 +121,7 @@ namespace InkRunner.BlackInkPrototype
             scoreLabel.name = "Score value";
             ConfigureScoreText(scoreTitle, 0f, 0.5f);
             ConfigureScoreText(scoreLabel, 0.5f, 1f);
-            Label("Wait for countdown. Left drag draws ink.\nRight-click or press R to switch ink. Refill restores ink.\nReset starts a fresh run.",
-=======
-            scoreLabel = Label("SCORE  0", instructions, new Vector2(229f, 9f), new Vector2(215f, 31f),
-                24f, Ink, FontStyles.Bold);
-            scoreLabel.alignment = TextAlignmentOptions.TopRight;
             Label("Left drag draws ink.\nRight-click or press R to switch ink. Refill restores ink.\nReset starts a fresh run.",
->>>>>>> 7a63e21400676f258c0a957d8fce3367ce26f435
                 instructions, new Vector2(18f, 43f), new Vector2(426f, 58f), 16f, Ink);
 
             var status = Panel("Run status", canvasObject.transform, new Vector2(0f, -22f),
