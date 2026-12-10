@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Serialization;
@@ -211,6 +211,7 @@ namespace InkRunner.BlackInkPrototype
         private bool wasSupported;
         private float stuckElapsed;
         private float stuckCheckpointX;
+        private float stuckCheckpointY;
         private bool stepLiftPending;
         private readonly RaycastHit2D[] stepHits = new RaycastHit2D[16];
         private readonly Collider2D[] stepOverlaps = new Collider2D[16];
@@ -501,8 +502,11 @@ namespace InkRunner.BlackInkPrototype
                 var contact = groundContacts[i];
                 Collider2D surface = contact.collider == characterBody ? contact.otherCollider : contact.collider;
                 Vector2 n = SurfaceNormal(surface, contact.point, contact.normal);
-                if ((n.x < -0.01f && n.y <= minimumNormalY && contact.point.x > characterBody.bounds.center.x) ||
-                    (n.y < -0.01f && contact.point.y > characterBody.bounds.center.y))
+                // Physical side/ceiling contacts remain obstruction evidence even when an
+                // ink top normal is smoothed for slope movement.
+                Vector2 physicalNormal = contact.normal;
+                if ((physicalNormal.x < -0.01f && contact.point.x > characterBody.bounds.center.x) ||
+                    (physicalNormal.y < -0.01f && contact.point.y > characterBody.bounds.center.y))
                     frontObstruction = true;
                 if (n.x < -0.01f && n.y <= minimumNormalY && n.y > -0.1f)
                 {
@@ -527,14 +531,19 @@ namespace InkRunner.BlackInkPrototype
                     if (n.y > minimumNormalY && n.y > normal.y) normal = n;
                 }
             }
-            if (TryKillAtInkWall(actualContactCount)) return;
-            if (CheckStuckGameOver(normal != Vector2.zero, frontObstruction)) return;
+            if (normal == Vector2.zero && velocity.y <= 0.01f &&
+                TryFindStepSupport(filter, out RaycastHit2D nearbySupport))
+                normal = SurfaceNormal(nearbySupport.collider, nearbySupport.point, nearbySupport.normal);
+            // A safely climbable local lip takes precedence over a connected ink wall.
             if (normal != Vector2.zero && TryStepUp(filter))
             {
                 wasSupported = false;
                 stepLiftPending = true;
+                ResetStuckTimer();
                 return;
             }
+            if (TryKillAtInkWall(actualContactCount)) return;
+            if (CheckStuckGameOver(frontObstruction || wall)) return;
 
             wasSupported = normal != Vector2.zero;
             if (wasSupported)
@@ -553,12 +562,14 @@ namespace InkRunner.BlackInkPrototype
         {
             stuckElapsed = 0f;
             stuckCheckpointX = character ? character.position.x : 0f;
+            stuckCheckpointY = character ? character.position.y : 0f;
         }
 
-        private bool CheckStuckGameOver(bool grounded, bool obstructed)
+        private bool CheckStuckGameOver(bool obstructed)
         {
             float progress = Mathf.Max(0.001f, characterBodyHeight * 0.025f);
-            if (!grounded || !obstructed || CurrentRunSpeed <= 0f ||
+            if (!obstructed || CurrentRunSpeed <= 0f ||
+                Mathf.Abs(character.position.y - stuckCheckpointY) >= progress ||
                 character.position.x - stuckCheckpointX >= progress)
             {
                 ResetStuckTimer();
@@ -587,11 +598,30 @@ namespace InkRunner.BlackInkPrototype
                 if (!(surface is PolygonCollider2D inkCollider) || !surface.GetComponent<InkStrokeGeometry>()) continue;
                 Vector2 n = SurfaceNormal(surface, contact.point, contact.normal);
                 if (n.x >= -0.01f || n.y > normalLimit || contact.point.x <= body.center.x) continue;
+                // Judge the local entry, not the eventual height of the whole uphill stroke.
+                if (HasLowInkLanding(surface, contact.point.x, footY, floorFilter)) continue;
                 if (!InkWallExceedsHeight(inkCollider, contact.point, normalLimit, footY)) continue;
                 var collision = character.GetComponent<InkWarriorCollision>();
                 if (collision) collision.Die("높은 검은 잉크 벽 충돌");
                 else Fail("높은 검은 잉크 벽 충돌");
                 return true;
+            }
+            return false;
+        }
+
+        private bool HasLowInkLanding(Collider2D ink, float entryX, float footY, ContactFilter2D filter)
+        {
+            float skin = Mathf.Max(0.001f, characterBodyHeight * 0.01f);
+            float limit = characterBodyHeight * maximumStepRatio;
+            float normalY = Mathf.Cos(maximumSlope * Mathf.Deg2Rad);
+            float reach = Mathf.Min(characterBody.bounds.extents.x, characterBodyHeight * 0.20f);
+            for (float offset = skin; offset <= reach + skin; offset += skin)
+            {
+                if (!TryStepSurface(new Vector2(entryX + offset, footY + limit + skin),
+                    limit + skin * 2f, filter, normalY, out RaycastHit2D landing)) continue;
+                if (landing.collider != ink) continue;
+                float rise = landing.point.y - footY;
+                if (rise >= -skin && rise <= limit) return true;
             }
             return false;
         }
@@ -643,6 +673,8 @@ namespace InkRunner.BlackInkPrototype
                 {
                     InkWallFace candidate = inkWallFaces[next];
                     if (candidate.connected || !face.reach.Intersects(candidate.reach)) continue;
+                    // Nearby ribbon bounds alone must not join separate bumps into a tall wall.
+                    if (!WallFacesTouch(face.start, face.end, candidate.start, candidate.end, skin * 2f)) continue;
                     if (face.collider != candidate.collider)
                     {
                         ColliderDistance2D separation = face.collider.Distance(candidate.collider);
@@ -655,6 +687,50 @@ namespace InkRunner.BlackInkPrototype
             }
             return false;
         }
+        private static bool WallFacesTouch(Vector2 a, Vector2 b, Vector2 c, Vector2 d, float tolerance)
+        {
+            Vector2 ab = b - a, cd = d - c;
+            float cross = ab.x * cd.y - ab.y * cd.x;
+            if (Mathf.Abs(cross) > 0.00000001f)
+            {
+                Vector2 ac = c - a;
+                float t = (ac.x * cd.y - ac.y * cd.x) / cross;
+                float u = (ac.x * ab.y - ac.y * ab.x) / cross;
+                if (t >= 0f && t <= 1f && u >= 0f && u <= 1f) return true;
+            }
+            float limit = tolerance * tolerance;
+            return WallPointDistance(a, c, d) <= limit || WallPointDistance(b, c, d) <= limit ||
+                WallPointDistance(c, a, b) <= limit || WallPointDistance(d, a, b) <= limit;
+        }
+
+        private static float WallPointDistance(Vector2 point, Vector2 a, Vector2 b)
+        {
+            Vector2 delta = b - a;
+            float t = Mathf.Clamp01(Vector2.Dot(point - a, delta) / Mathf.Max(0.00000001f, delta.sqrMagnitude));
+            return (point - a - delta * t).sqrMagnitude;
+        }
+
+        private bool TryFindStepSupport(ContactFilter2D filter, out RaycastHit2D support)
+        {
+            Bounds body = characterBody.bounds;
+            float skin = Mathf.Max(0.001f, characterBodyHeight * 0.01f);
+            float minimumNormalY = Mathf.Cos(maximumSlope * Mathf.Deg2Rad);
+            support = default;
+            // At a seam the centre can be past the old edge while the rear foot is still supported.
+            // Search only beneath the body; never reach across a gap or down to a lower platform.
+            for (int i = 0; i < 3; i++)
+            {
+                float x = i == 0 ? body.center.x : body.center.x + (i == 1 ? -1f : 1f) * body.extents.x * 0.65f;
+                if (!TryStepSurface(new Vector2(x, body.min.y + skin), characterBodyHeight * 0.5f,
+                    filter, minimumNormalY, out RaycastHit2D candidate)) continue;
+                Vector2 n = SurfaceNormal(candidate.collider, candidate.point, candidate.normal);
+                float clearance = body.extents.x * (1f / n.y - 1f);
+                if (body.min.y - candidate.point.y > clearance + Mathf.Max(0.02f, skin * 2f)) continue;
+                if (!support.collider || candidate.point.y > support.point.y) support = candidate;
+            }
+            return support.collider;
+        }
+
         private bool TryStepUp(ContactFilter2D filter)
         {
             float limit = characterBodyHeight * maximumStepRatio;
@@ -662,8 +738,7 @@ namespace InkRunner.BlackInkPrototype
             Bounds body = characterBody.bounds;
             float skin = Mathf.Max(0.001f, characterBodyHeight * 0.01f);
             float minimumNormalY = Mathf.Cos(maximumSlope * Mathf.Deg2Rad);
-            if (!TryStepSurface(new Vector2(body.center.x, body.min.y + skin),
-                    characterBodyHeight * 0.5f, filter, minimumNormalY, out RaycastHit2D support)) return false;
+            if (!TryFindStepSupport(filter, out RaycastHit2D support)) return false;
             Vector2 supportPoint = support.point;
             Vector2 groundNormal = SurfaceNormal(support.collider, support.point, support.normal);
             // Allow the capsule's normal clearance on a slope, but not a floor below an airborne body.
@@ -688,17 +763,19 @@ namespace InkRunner.BlackInkPrototype
             {
                 RaycastHit2D top = default;
                 topNormal = Vector2.zero;
-                for (float offset = skin; offset <= body.size.x + skin; offset += skin)
+                float entryReach = Mathf.Min(body.extents.x, characterBodyHeight * 0.20f);
+                for (float offset = skin; offset <= entryReach + skin; offset += skin)
                 {
                     probe.x = front.point.x + offset;
                     if (!TryStepSurface(probe, limit + skin * 2f, filter, 0.0001f, out top))
-                        return false;
+                        continue;
                     topNormal = SurfaceNormal(top.collider, top.point, top.normal);
                     if (topNormal.y > minimumNormalY) break;
                 }
                 if (topNormal.y <= minimumNormalY) return false;
-                corner = new Vector2(front.point.x,
-                    top.point.y + topNormal.x / topNormal.y * (probe.x - front.point.x));
+                // A short sharp sample may precede the real walkable top. Step to that
+                // nearby top instead of extrapolating a steep edge across the stroke.
+                corner = new Vector2(probe.x, top.point.y);
             }
             float height = corner.y - baseline;
             if (height <= skin || height > limit + 0.0001f) return false;
@@ -712,14 +789,23 @@ namespace InkRunner.BlackInkPrototype
             // Follow the actual lower ink surface rather than extending one contact's slope across the seam.
             float floorY = supportPoint.y;
             float floorReach = skin * (2f + Mathf.Tan(maximumSlope * Mathf.Deg2Rad));
-            for (float x = body.center.x; x < front.point.x; x += skin)
+            float missingSupport = 0f;
+            for (float x = supportPoint.x; x < front.point.x; x += skin)
             {
                 if (!TryStepSurface(new Vector2(x, floorY + floorReach), floorReach * 2f,
-                        filter, minimumNormalY, out RaycastHit2D floor)) return false;
+                        filter, minimumNormalY, out RaycastHit2D floor))
+                {
+                    // Tolerate only tiny sampling seams, not platform gaps.
+                    missingSupport += skin;
+                    if (missingSupport > characterBodyHeight * 0.08f) return false;
+                    continue;
+                }
                 floorY = floor.point.y;
             }
 
-            float lift = corner.y - body.min.y + skin;
+            // A capsule needs clearance above an incline, not just above its entry vertex.
+            float slopeClearance = body.extents.x * (1f / topNormal.y - 1f);
+            float lift = corner.y - body.min.y + skin + slopeClearance;
             if (lift <= 0f) return false;
             count = characterBody.Cast(Vector2.up, filter, stepHits, lift);
             for (int i = 0; i < count; i++)
