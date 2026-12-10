@@ -831,7 +831,8 @@ namespace InkRunner.BlackInkPrototype
             }
             if (screenDelta.sqrMagnitude < 0.01f)
             {
-                // Keep the existing stroke, but never paint or charge camera-only motion.
+                // Restart from the current screen position when the pointer moves again.
+                EndStrokePart();
                 return;
             }
 
