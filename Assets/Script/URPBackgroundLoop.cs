@@ -43,9 +43,13 @@ public class URPBackgroundLoop : MonoBehaviour
     [Tooltip("Fit the full painted height to the camera and scroll the panorama horizontally.")]
     [SerializeField] private bool fitToCameraHeight;
 
+    private InkRunner.BlackInkPrototype.BlackInkTestController runner;
     private SpriteRenderer spriteRenderer;
     private Vector3 lastCharacterPosition;
     private bool hasCharacter;
+    private bool panoramaConfigured;
+    private float panoramaCameraOrigin, panoramaRunnerOrigin;
+    private double panoramaDrift;
 
     // 씬 내 중복 정렬 방지를 위한 정적 플래그
     private static int lastAlignedFrame = -1;
@@ -64,13 +68,19 @@ public class URPBackgroundLoop : MonoBehaviour
 
     private void Start()
     {
+        runner = FindFirstObjectByType<InkRunner.BlackInkPrototype.BlackInkTestController>();
         InitializeReferences();
+        if (fitToCameraHeight && targetCamera && spriteRenderer.sprite)
+        {
+            ConfigurePanorama();
+            return;
+        }
         CalculateBackgroundWidth();
 
         if (autoAlignAtStart && Time.frameCount != lastAlignedFrame)
         {
             lastAlignedFrame = Time.frameCount;
-            AutoAlignSiblings(fitToCameraHeight);
+            AutoAlignSiblings();
         }
 
         if (character != null)
@@ -82,15 +92,12 @@ public class URPBackgroundLoop : MonoBehaviour
 
     private void LateUpdate()
     {
+        if (runner && runner.SceneryFrozen) return;
         EnsureReferences();
-        if (fitToCameraHeight && targetCamera && spriteRenderer.sprite)
+        if (panoramaConfigured)
         {
-            float viewHeight = targetCamera.orthographicSize * 2f;
-            if (!Mathf.Approximately(spriteRenderer.bounds.size.y, viewHeight))
-                AutoAlignSiblings();
-            Vector3 position = transform.position;
-            position.y += targetCamera.transform.position.y - spriteRenderer.bounds.center.y;
-            transform.position = position;
+            if (spriteRenderer.enabled) PositionPanorama();
+            return;
         }
 
         // 1. 캐릭터 이동량에 따른 패럴랙스 이동
@@ -103,6 +110,43 @@ public class URPBackgroundLoop : MonoBehaviour
     /// <summary>
     /// 캐릭터 및 카메라 레퍼런스 자동 탐색
     /// </summary>
+    private void ConfigurePanorama()
+    {
+        if (panoramaConfigured) return;
+        // One continuous tiled mesh shares vertices at the join and cannot drift apart.
+        foreach (var copy in FindObjectsByType<URPBackgroundLoop>(FindObjectsSortMode.None))
+        {
+            if (!copy.fitToCameraHeight || copy.gameObject.scene != gameObject.scene ||
+                copy.spriteRenderer.sprite != spriteRenderer.sprite || (copy.targetCamera && copy.targetCamera != targetCamera)) continue;
+            copy.panoramaConfigured = true;
+            copy.spriteRenderer.enabled = copy == this;
+        }
+        spriteRenderer.drawMode = SpriteDrawMode.Tiled;
+        spriteRenderer.tileMode = SpriteTileMode.Continuous;
+        panoramaCameraOrigin = targetCamera.transform.position.x;
+        panoramaRunnerOrigin = character ? character.position.x : 0f;
+        PositionPanorama();
+    }
+
+    private void PositionPanorama()
+    {
+        float height = targetCamera.orthographicSize * 2f;
+        Vector2 tile = spriteRenderer.sprite.bounds.size;
+        float scale = height / tile.y;
+        transform.localScale = new Vector3(scale, scale, transform.localScale.z);
+        backgroundWidth = tile.x * scale;
+        int pairs = Mathf.CeilToInt(height * targetCamera.aspect / (2f * backgroundWidth));
+        Vector2 size = new Vector2(tile.x * (2 * pairs + 1), tile.y);
+        if (spriteRenderer.size != size) spriteRenderer.size = size;
+
+        Vector3 center = targetCamera.transform.position;
+        if (!character) panoramaDrift -= scrollSpeed * Time.deltaTime;
+        double offset = panoramaCameraOrigin - (double)center.x + (character ?
+            (character.position.x - panoramaRunnerOrigin) * (1f - parallaxFactor) : panoramaDrift);
+        offset -= System.Math.Floor(offset / backgroundWidth + 0.5) * backgroundWidth;
+        transform.position = new Vector3(center.x + (float)offset, center.y, transform.position.z);
+    }
+
     private void InitializeReferences()
     {
         if (targetCamera == null)
@@ -181,9 +225,10 @@ public class URPBackgroundLoop : MonoBehaviour
     /// 씬 내의 URPBackgroundLoop 컴포넌트들을 감지하여 정확한 간격으로 배치하고,
     /// 카메라 시야가 처음부터 빈틈없이 채워지도록 자동 정렬합니다.
     /// </summary>
-    private void AutoAlignSiblings(bool centerFirstTile = false)
+    private void AutoAlignSiblings()
     {
-        var allLoops = FindObjectsByType<URPBackgroundLoop>(FindObjectsSortMode.None);
+        var allLoops = System.Array.FindAll(FindObjectsByType<URPBackgroundLoop>(FindObjectsSortMode.None),
+            loop => loop.gameObject.scene == gameObject.scene && !loop.panoramaConfigured && !loop.fitToCameraHeight);
         if (allLoops == null || allLoops.Length == 0) return;
 
         // X 좌표 순으로 오름차순 정렬
@@ -196,22 +241,7 @@ public class URPBackgroundLoop : MonoBehaviour
             {
                 allLoops[i].spriteRenderer = allLoops[i].GetComponent<SpriteRenderer>();
             }
-            if (fitToCameraHeight && targetCamera && allLoops[i].fitToCameraHeight)
-            {
-                var tile = allLoops[i].spriteRenderer;
-                float tileHeight = tile.bounds.size.y;
-                if (tileHeight > 0f)
-                {
-                    float ratio = targetCamera.orthographicSize * 2f / tileHeight;
-                    var scale = tile.transform.localScale;
-                    tile.transform.localScale = new Vector3(scale.x * ratio, scale.y * ratio, scale.z);
-                    var pos = tile.transform.position;
-                    pos.y += targetCamera.transform.position.y - tile.bounds.center.y;
-                    tile.transform.position = pos;
-                    allLoops[i].backgroundWidth = tile.bounds.size.x;
-                }
-            }
-            else allLoops[i].backgroundWidth = backgroundWidth;
+            allLoops[i].backgroundWidth = backgroundWidth;
             allLoops[i].backgroundCount = count;
         }
 
@@ -222,7 +252,7 @@ public class URPBackgroundLoop : MonoBehaviour
             float camLeftEdge = targetCamera.transform.position.x - camWidth * 0.5f;
 
             // 정렬 기준점: 첫 번째 배경의 bounds.min.x가 카메라 왼쪽 시야 바깥에 걸치도록 정렬
-            float startX = centerFirstTile ? targetCamera.transform.position.x : allLoops[0].transform.position.x;
+            float startX = allLoops[0].transform.position.x;
             float offsetFromOrigin = allLoops[0].spriteRenderer != null ?
                 (allLoops[0].transform.position.x - allLoops[0].spriteRenderer.bounds.min.x) : 0f;
 
@@ -341,6 +371,11 @@ public class URPBackgroundLoop : MonoBehaviour
     /// </summary>
     public void RepositionAroundCamera()
     {
+        if (panoramaConfigured)
+        {
+            if (spriteRenderer.enabled) PositionPanorama();
+            return;
+        }
         AutoAlignSiblings();
     }
 

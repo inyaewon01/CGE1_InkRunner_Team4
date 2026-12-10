@@ -117,6 +117,7 @@ namespace InkRunner.BlackInkPrototype
             generatedRoot && surface is EdgeCollider2D && surface.transform.parent == generatedRoot;
         private Camera worldCamera;
         private Rigidbody2D runner;
+        private BuildingSpawner buildings;
         private BlackInkTestController controller;
         private Platform activePolearm;
         private PhysicsMaterial2D groundMaterial;
@@ -127,6 +128,24 @@ namespace InkRunner.BlackInkPrototype
         private bool hasRunnerStartedMoving;
         private bool flyingObstacleSpawned;
 
+        private EdgeCollider2D exitSurface;
+
+        internal bool StageExitQueued { get; set; }
+
+        internal void FinishExitApproach()
+        {
+            CancelPolearm();
+            foreach (var flying in flyingObstacles)
+                RemoveOwnedObject(flying);
+            flyingObstacles.Clear();
+        }
+
+        internal bool IsOnExitPlatform(Collider2D body, bool debugRun)
+        {
+            if (!exitSurface || runner.position.x < exitSurface.bounds.min.x) return false;
+            return debugRun || (body.IsTouching(exitSurface) && body.bounds.center.y > exitSurface.bounds.max.y);
+        }
+
         public void Initialize(Camera camera, Rigidbody2D character, PhysicsMaterial2D material,
             BlackInkTestController game = null)
         {
@@ -134,12 +153,21 @@ namespace InkRunner.BlackInkPrototype
             runner = character;
             groundMaterial = material;
             controller = game;
+            foreach (var spawner in FindObjectsByType<BuildingSpawner>(FindObjectsSortMode.None))
+            {
+                if (spawner.gameObject.scene != gameObject.scene) continue;
+                buildings = spawner;
+                break;
+            }
         }
 
         /// <param name="bodyFoot">World position of the runner's feet at the start.</param>
         public void ResetWorld(Vector2 bodyFoot)
         {
+            exitSurface = null;
+            StageExitQueued = false;
             ClearGeneratedPlatforms();
+            if (buildings) buildings.ResetLayout();
             spawnPoint = bodyFoot;
             random = new System.Random(System.Guid.NewGuid().GetHashCode());
             variantBag.Clear();
@@ -192,8 +220,12 @@ namespace InkRunner.BlackInkPrototype
 
             float targetRight = cameraRight + generateAheadDistance;
             int limit = Mathf.Max(8, maximumActivePlatforms);
-            while (nextLeft < targetRight && platforms.Count < limit)
-                CreatePlatform();
+            while (!exitSurface && nextLeft < targetRight && platforms.Count < limit)
+            {
+                if (StageExitQueued)
+                    nextLeft = Mathf.Max(nextLeft, cameraRight + 0.25f);
+                CreatePlatform(StageExitQueued);
+            }
 
             // Inkwarrior가 움직이기 시작한 이후에만 비행 장애물(obstacle_4)을 순서와 무관하게 등장시킴
             if (!hasRunnerStartedMoving && runner && runner.position.x > spawnPoint.x + 0.05f)
@@ -201,13 +233,13 @@ namespace InkRunner.BlackInkPrototype
                 hasRunnerStartedMoving = true;
             }
 
-            if (hasRunnerStartedMoving && !flyingObstacleSpawned)
+            if (!StageExitQueued && hasRunnerStartedMoving && !flyingObstacleSpawned)
             {
                 flyingObstacleSpawned = true;
                 SpawnFlyingObstaclesFromPrefabs(cameraRight);
             }
 
-            if (hasRunnerStartedMoving && controller) TickPolearm();
+            if (hasRunnerStartedMoving && controller && (!StageExitQueued || activePolearm != null)) TickPolearm();
         }
 
         private void TickPolearm()
@@ -219,7 +251,7 @@ namespace InkRunner.BlackInkPrototype
             }
 
             float runnerX = runner.position.x;
-            float speed = controller.runSpeed;
+            float speed = controller.CurrentRunSpeed;
             foreach (var platform in platforms)
             {
                 if (!platform.hasObstacle || !platform.sweep) continue;
@@ -229,7 +261,7 @@ namespace InkRunner.BlackInkPrototype
                 platform.sweep.GetSweepBounds(speed, out float left, out float right);
                 if (ahead < 0f || BridgeOverlaps(left - 0.25f, right + 0.25f))
                 {
-                    RemovePolearm(platform);
+                    RemovePlatformObstacle(platform);
                     continue;
                 }
                 activePolearm = platform;
@@ -255,15 +287,16 @@ namespace InkRunner.BlackInkPrototype
             if (activePolearm == null) return;
             var platform = activePolearm;
             activePolearm = null;
-            RemovePolearm(platform);
+            RemovePlatformObstacle(platform);
         }
 
-        private void RemovePolearm(Platform platform)
+        private void RemovePlatformObstacle(Platform platform, bool erased = false)
         {
             if (!platform.hasObstacle) return;
             platform.hasObstacle = false;
             ActiveObstacleCount--;
             if (platform.obstacle) platform.obstacle.SetActive(false);
+            if (erased && controller) controller.AwardObstacleRemoval();
         }
 
         private static bool IsFlyingObstaclePrefab(GameObject prefab) =>
@@ -304,9 +337,9 @@ namespace InkRunner.BlackInkPrototype
             return worldCamera.ViewportToWorldPoint(new Vector3(viewportX, 0.5f, distance)).x;
         }
 
-        private void CreatePlatform()
+        private void CreatePlatform(bool stageExit = false)
         {
-            bool useStartSprite = TotalPlatformsCreated == 0 && startPlatformSprite;
+            bool useStartSprite = (stageExit || TotalPlatformsCreated == 0) && startPlatformSprite;
             int variant = useStartSprite ? -1 : TakePlatformVariant();
             TerrainVariant terrain = default;
             if (useStartSprite)
@@ -328,6 +361,12 @@ namespace InkRunner.BlackInkPrototype
                 else
                     deckWidth = Mathf.Max(deckWidth, requiredWidth);
             }
+            if (stageExit)
+            {
+                // Repeat the start artwork at its native scale across the entire fixed-camera exit.
+                float exitWidth = CameraEdge(1f) - CameraEdge(0f) + 4f;
+                deckCount = Mathf.Max(1, Mathf.CeilToInt(exitWidth / deckWidth));
+            }
             float width = deckWidth * deckCount;
             float leftWidth = 0f, rightWidth = 0f, deckStart = 0f, rightStart = 0f;
             Vector2[] walkingEdge;
@@ -347,7 +386,7 @@ namespace InkRunner.BlackInkPrototype
             else walkingEdge = new[] { Vector2.zero, Vector2.right * width };
             float gapAfter = RandomRange(Mathf.Max(0f, minimumPlatformGap),
                 Mathf.Max(Mathf.Max(0f, minimumPlatformGap), maximumPlatformGap));
-            string platformName = useStartSprite ? "Start" : $"platform_{variant + 1}";
+            string platformName = stageExit ? "Stage exit" : useStartSprite ? "Start" : $"platform_{variant + 1}";
             GameObject platformObject = new GameObject($"Platform {TotalPlatformsCreated + 1:0000} - {platformName}");
             platformObject.transform.SetParent(generatedRoot, false);
             platformObject.transform.position = new Vector3(nextLeft, spawnPoint.y, transform.position.z);
@@ -356,6 +395,11 @@ namespace InkRunner.BlackInkPrototype
             // Adjacent edge hints keep contacts smooth across zero-gap tile boundaries.
             EdgeCollider2D surface = platformObject.AddComponent<EdgeCollider2D>();
             surface.points = walkingEdge;
+            if (stageExit)
+            {
+                exitSurface = surface;
+                if (controller) controller.EnterExitRun();
+            }
             surface.sharedMaterial = groundMaterial;
             surface.edgeRadius = 0f;
             surface.useAdjacentStartPoint = TotalPlatformsCreated > 0 && previousGap <= 0.0001f;
@@ -399,7 +443,7 @@ namespace InkRunner.BlackInkPrototype
             var platform = new Platform { root = platformObject, left = nextLeft, right = nextLeft + width,
                 isBridge = terrain.frontRail != null };
             // The first platform is clear, then decorations occur every 1-3 platforms.
-            if (!platform.isBridge && TotalPlatformsCreated > 0 && --platformsUntilObstacle <= 0 && ObstacleVariantCount > 0)
+            if (!stageExit && !platform.isBridge && TotalPlatformsCreated > 0 && --platformsUntilObstacle <= 0 && ObstacleVariantCount > 0)
             {
                 platform.obstacle = CreateObstacle(platformObject.transform, width);
                 platform.hasObstacle = platform.obstacle;
@@ -408,6 +452,8 @@ namespace InkRunner.BlackInkPrototype
                 platformsUntilObstacle = random.Next(Mathf.Max(1, minimumPlatformsBetweenObstacles),
                     Mathf.Max(minimumPlatformsBetweenObstacles, maximumPlatformsBetweenObstacles) + 1);
             }
+            if (buildings && !platform.isBridge)
+                buildings.Decorate(platformObject.transform, width, worldCamera);
             platforms.Add(platform);
             TotalPlatformsCreated++;
             nextLeft = platform.right + gapAfter;
@@ -622,9 +668,7 @@ namespace InkRunner.BlackInkPrototype
                 // obstacle_4(비행 장애물)는 1회 접촉 시 즉시 삭제 (방안 A)
                 if (IsSingleTouchEraseObstacle(platform.obstacle))
                 {
-                    platform.obstacle.SetActive(false);
-                    platform.hasObstacle = false;
-                    ActiveObstacleCount--;
+                    RemovePlatformObstacle(platform, true);
                     continue;
                 }
 
@@ -642,9 +686,7 @@ namespace InkRunner.BlackInkPrototype
                     platform.paintedCellCount++;
                 }
                 if (platform.paintedCellCount < required) continue;
-                platform.obstacle.SetActive(false);
-                platform.hasObstacle = false;
-                ActiveObstacleCount--;
+                RemovePlatformObstacle(platform, true);
             }
 
             foreach (GameObject flying in flyingObstacles)
@@ -660,6 +702,7 @@ namespace InkRunner.BlackInkPrototype
                     flyLeft.ReturnToPool();
                 else
                     flying.SetActive(false);
+                if (controller) controller.AwardObstacleRemoval();
             }
         }
         private SpriteRenderer AddSpriteRenderer(GameObject target, Sprite sprite, int sortingOrder)

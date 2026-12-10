@@ -99,6 +99,7 @@ public class ObstacleFlyLeft : MonoBehaviour
     internal void SpawnAt(Vector2 spawnPos)
     {
         var world = GetComponentInParent<InkRunner.BlackInkPrototype.EndlessInkWorld>(true);
+        if (world && world.StageExitQueued) return;
         if (world) spawnPos.x = world.ClearBridgeSpawnX(spawnPos.x, GetComponentInChildren<SpriteRenderer>(true));
         if (rb == null) rb = GetComponent<Rigidbody2D>();
         transform.position = new Vector3(spawnPos.x, spawnPos.y, transform.position.z);

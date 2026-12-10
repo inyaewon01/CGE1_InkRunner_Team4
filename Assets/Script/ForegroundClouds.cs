@@ -30,6 +30,7 @@ namespace InkRunner
         private float[] positions;
         private int[] passes;
         private float lastCameraX;
+        private BlackInkPrototype.BlackInkTestController runner;
 
         private void Start()
         {
@@ -43,6 +44,7 @@ namespace InkRunner
             positions = new float[variants.Length];
             passes = new int[variants.Length];
             viewportWidths = new float[variants.Length];
+            runner = FindFirstObjectByType<BlackInkPrototype.BlackInkTestController>();
             lastCameraX = worldCamera.transform.position.x;
             for (int i = 0; i < variants.Length; i++)
             {
@@ -82,6 +84,7 @@ namespace InkRunner
 
         private void LateUpdate()
         {
+            if (runner && runner.SceneryFrozen) return;
             float cameraX = worldCamera.transform.position.x;
             float worldWidth = 2f * worldCamera.orthographicSize * worldCamera.aspect;
             if (worldWidth <= 0f) return;

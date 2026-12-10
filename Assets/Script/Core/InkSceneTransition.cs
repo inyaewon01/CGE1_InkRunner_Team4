@@ -10,13 +10,15 @@ namespace InkRunner
 {
     public sealed class InkSceneTransition : MonoBehaviour
     {
-        private enum Phase { Idle, Capture, Reveal, Cover }
+        private enum Phase { Idle, Capture, Reveal, Cover, StageCover, StageHold, StageReveal }
         private const float RevealSeconds = 1.15f;
         private static InkSceneTransition instance;
         private Canvas overlay;
         private RawImage sheet;
         private Material ink;
         private RenderTexture impression;
+        private Material stageBrush;
+        private string stageDestination;
         private Phase phase;
         private int captureAfter;
         private double began;
@@ -47,19 +49,37 @@ namespace InkRunner
             ink = new Material(Resources.Load<Shader>("InkSceneWipe")) { name = "Scene wash (runtime)" };
             sheet.material = ink;
             overlay.enabled = false;
+        }
+
+        private void OnEnable()
+        {
+            instance = this;
             Scenes.sceneLoaded += OnSceneLoaded;
+        }
+
+        private void OnDisable()
+        {
+            Scenes.sceneLoaded -= OnSceneLoaded;
         }
 
         private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
             // The guide is an additive popup over the title.
             if (mode != LoadSceneMode.Single) return;
+            sheet.uvRect = new Rect(0f, 0f, 1f, 1f);
+            if (phase == Phase.StageHold && scene.name == stageDestination)
+            {
+                phase = Phase.StageReveal;
+                began = Time.unscaledTimeAsDouble;
+                return;
+            }
             if (scene.name != "Ingame")
             {
                 Clear();
                 return;
             }
             bool fromInk = phase == Phase.Cover;
+            sheet.material = ink;
             ReleaseImpression();
             ink.SetFloat("_Cover", 0);
             ink.SetFloat("_FromInk", fromInk ? 1 : 0);
@@ -70,8 +90,54 @@ namespace InkRunner
             captureAfter = Time.frameCount + 1;
         }
 
+        internal static void LoadWithBrushes(string destination)
+        {
+            if (!instance) Install();
+            instance.BeginStageCover(destination);
+        }
+
+        private void BeginStageCover(string destination)
+        {
+            if (!stageBrush)
+                stageBrush = new Material(Resources.Load<Shader>("StageBrushWipe"));
+            ReleaseImpression();
+            stageDestination = destination;
+            stageBrush.SetFloat("_Seed", (float)(Time.realtimeSinceStartupAsDouble % 47.0));
+            stageBrush.SetFloat("_Progress", 0f);
+            // Mirror only the incoming ink. Restore normal UVs while the scene is fully covered.
+            sheet.uvRect = new Rect(1f, 0f, -1f, 1f);
+            sheet.material = stageBrush;
+            overlay.enabled = true;
+            began = Time.unscaledTimeAsDouble;
+            phase = Phase.StageCover;
+        }
+
+        private IEnumerator LoadCoveredStage(string destination)
+        {
+            // Keep one fully painted frame on screen before requesting the new scene.
+            yield return null;
+            if (phase == Phase.StageHold && stageDestination == destination)
+                Scenes.LoadSceneAsync(destination);
+        }
+
         private void LateUpdate()
         {
+            if (phase == Phase.StageCover || phase == Phase.StageReveal)
+            {
+                bool covering = phase == Phase.StageCover;
+                float progress = Mathf.Clamp01((float)((Time.unscaledTimeAsDouble - began) / (covering ? 0.94 : 0.74)));
+                stageBrush.SetFloat("_Progress", covering ? progress : 1f - progress);
+                if (progress >= 1f)
+                {
+                    if (covering)
+                    {
+                        phase = Phase.StageHold;
+                        StartCoroutine(LoadCoveredStage(stageDestination));
+                    }
+                    else Clear();
+                }
+                return;
+            }
             if (phase == Phase.Capture && Time.frameCount >= captureAfter)
             {
                 CaptureScene();
@@ -174,6 +240,8 @@ namespace InkRunner
         private void Clear()
         {
             phase = Phase.Idle;
+            stageDestination = null;
+            sheet.material = ink;
             overlay.enabled = false;
             ReleaseImpression();
         }
@@ -183,6 +251,7 @@ namespace InkRunner
             Scenes.sceneLoaded -= OnSceneLoaded;
             if (sheet) ReleaseImpression();
             if (ink) Destroy(ink);
+            if (stageBrush) Destroy(stageBrush);
             if (instance == this) instance = null;
         }
     }

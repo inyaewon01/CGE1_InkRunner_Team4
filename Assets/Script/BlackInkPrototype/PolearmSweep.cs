@@ -320,6 +320,7 @@ namespace InkRunner.BlackInkPrototype
             if (edgeTrail) edgeTrail.gameObject.SetActive(false);
             if (sound) sound.Stop();
             phase = Phase.Parried;
+            game.AwardObstacleRemoval();
             phaseStarted = Time.timeAsDouble;
             parryPoint = point;
             var go = new GameObject("White ink deflection");

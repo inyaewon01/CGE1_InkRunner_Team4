@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2605827579403000550}
   - component: {fileID: 1939461521186027135}
+  - component: {fileID: 6456136432779366711}
   m_Layer: 0
   m_Name: Building1
   m_TagString: Untagged
@@ -91,3 +92,18 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!114 &6456136432779366711
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4920677723811991809}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 67086ff9b65713b4a9c318221add0eb7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LandmarkBuilding
+  minimumHeight: 2.8
+  maximumHeight: 4.8
+  viewHeightFraction: 0.68

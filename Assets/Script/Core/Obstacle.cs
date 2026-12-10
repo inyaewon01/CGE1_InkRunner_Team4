@@ -29,6 +29,7 @@ public class Obstacle : MonoBehaviour
     private void Awake()
     {
         col2D = GetComponent<Collider2D>();
+        if (IsInstantKill) InkRunner.LethalObstacleContour.Attach(gameObject);
         if (string.IsNullOrEmpty(obstacleName))
         {
             obstacleName = gameObject.name;
