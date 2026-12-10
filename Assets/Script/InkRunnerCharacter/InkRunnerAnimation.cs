@@ -166,6 +166,19 @@ namespace InkRunner.Character
                 BeginFall();
         }
 
+        public void StartInRunLoop(bool white)
+        {
+            requestedWhite = white;
+            var controller = white ? whiteController : blackController;
+            if (controller) animator.runtimeAnimatorController = controller;
+            animator.SetBool("IsWhite", white);
+            started = true;
+            animator.speed = 1f;
+            animator.Play("Base Layer.run", 0, 0f);
+            animator.Update(0f);
+            NotifyRunStarted();
+        }
+
         public void BeginRun()
         {
             if (started || IsDead) return;
