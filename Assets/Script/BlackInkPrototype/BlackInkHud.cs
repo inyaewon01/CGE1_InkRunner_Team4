@@ -93,7 +93,7 @@ namespace InkRunner.BlackInkPrototype
                 debugRunCaption = Button("Debug Run: OFF", panel, new Vector2(306f, 293f),
                     () => controller.SetDebugRunning(!controller.DebugRunning), 215f);
 #else
-            Label("Reset restarts the 3 s preparation.", panel, new Vector2(310f, 300f),
+            Label("Reset starts a fresh run.", panel, new Vector2(310f, 300f),
                 new Vector2(215f, 20f), 13f, new Color(0.37f, 0.32f, 0.27f));
 #endif
 
@@ -104,7 +104,7 @@ namespace InkRunner.BlackInkPrototype
             scoreLabel = Label("SCORE  0", instructions, new Vector2(229f, 9f), new Vector2(215f, 31f),
                 24f, Ink, FontStyles.Bold);
             scoreLabel.alignment = TextAlignmentOptions.TopRight;
-            Label("Wait for countdown. Left drag draws ink.\nRight-click or press R to switch ink. Refill restores ink.\nReset starts a fresh run.",
+            Label("Left drag draws ink.\nRight-click or press R to switch ink. Refill restores ink.\nReset starts a fresh run.",
                 instructions, new Vector2(18f, 43f), new Vector2(426f, 58f), 16f, Ink);
 
             var status = Panel("Run status", canvasObject.transform, new Vector2(0f, -22f),

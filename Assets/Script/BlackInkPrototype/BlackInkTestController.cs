@@ -105,9 +105,25 @@ namespace InkRunner.BlackInkPrototype
 #endif
         public static int LastRunScore { get; private set; }
         private Coroutine scoreTransition;
+        private const string FirstStage = "Ingame";
+        private const string SecondStage = "Ingame2";
+        private const int StageEndScore = 7500;
+        private bool loadingNextStage;
+        private struct RunContinuation
+        {
+            public double score;
+            public bool white;
+            public float blackInk, whiteInk;
+            public float blackRecoveryAt, whiteRecoveryAt;
+        }
+        private static RunContinuation? nextRun;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ClearLastRunScore() => LastRunScore = 0;
+        private static void ClearLastRunScore()
+        {
+            LastRunScore = 0;
+            nextRun = null;
+        }
         public float BlackInk { get; private set; }
         public float WhiteInk { get; private set; }
         internal bool CurrentFormIsWhite => sceneCharacter ? sceneCharacter.IsWhite : whiteInk;
@@ -224,11 +240,14 @@ namespace InkRunner.BlackInkPrototype
             hud = GetComponent<BlackInkHud>();
             if (!hud) hud = gameObject.AddComponent<BlackInkHud>();
             hud.Build(gaugeSource, ResetTrial, Refill);
-            ResetTrial();
+            var continuation = gameObject.scene.name == SecondStage ? nextRun : null;
+            nextRun = null;
+            ResetTrial(continuation);
         }
 
         private void Update()
         {
+            if (loadingNextStage) return;
             if (State == TrialState.Running && (!sceneCharacter || !sceneCharacter.IsDead))
                 earnedPoints += (double)Time.deltaTime * PointsPerSecond;
 
@@ -247,6 +266,21 @@ namespace InkRunner.BlackInkPrototype
             }
             if (State == TrialState.Running && (character.position.y < failureY || (sceneCharacter && sceneCharacter.IsDead)))
                 Finish(TrialState.Failed);
+            if (State == TrialState.Running && Score > StageEndScore && gameObject.scene.name == FirstStage)
+            {
+                nextRun = new RunContinuation
+                {
+                    score = earnedPoints,
+                    white = whiteInk,
+                    blackInk = BlackInk,
+                    whiteInk = WhiteInk,
+                    blackRecoveryAt = inkRegenerationReadyAt,
+                    whiteRecoveryAt = whiteInkRegenerationReadyAt
+                };
+                loadingNextStage = true;
+                UnityEngine.SceneManagement.SceneManager.LoadSceneAsync(SecondStage);
+                return;
+            }
             if (!endlessMode && State == TrialState.Running && arrivalPlatform &&
                 characterBody.bounds.center.x > arrivalPlatform.bounds.min.x + 0.65f &&
                 characterBody.IsTouching(arrivalPlatform)) Finish(TrialState.Complete);
@@ -1036,7 +1070,9 @@ namespace InkRunner.BlackInkPrototype
             lastInkUseTime = float.NegativeInfinity;
         }
 
-        public void ResetTrial()
+        public void ResetTrial() => ResetTrial(null);
+
+        private void ResetTrial(RunContinuation? continuation)
         {
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             SetDebugRunning(false);
@@ -1048,7 +1084,7 @@ namespace InkRunner.BlackInkPrototype
                 scoreTransition = null;
                 InkSceneTransition.CancelCover();
             }
-            earnedPoints = 0;
+            earnedPoints = continuation?.score ?? 0;
             LastRunScore = 0;
             EndStroke();
             ClearStrokes();
@@ -1080,32 +1116,38 @@ namespace InkRunner.BlackInkPrototype
                 Vector2 foot = new Vector2(characterBody.bounds.center.x, 0f);
                 endlessWorld.ResetWorld(foot);
             }
-            BlackInk = maximumInk;
-            WhiteInk = maximumWhiteInk;
+            BlackInk = continuation?.blackInk ?? maximumInk;
+            WhiteInk = continuation?.whiteInk ?? maximumWhiteInk;
             CreatedLength = 0f;
-            whiteInk = false;
+            whiteInk = continuation?.white ?? false;
             validDrawHeld = false;
             drawingWhiteInk = false;
-            inkRegenerationReadyAt = Time.time + inkRegenerationDelay;
-            whiteInkRegenerationReadyAt = inkRegenerationReadyAt;
+            inkRegenerationReadyAt = continuation?.blackRecoveryAt ?? (Time.time + inkRegenerationDelay);
+            whiteInkRegenerationReadyAt = continuation?.whiteRecoveryAt ?? inkRegenerationReadyAt;
             preparationRemaining = preparationSeconds;
-            State = TrialState.Preparing;
+            bool immediate = preparationRemaining <= 0f;
+            State = immediate ? TrialState.Running : TrialState.Preparing;
             ResetStuckTimer();
-            PauseForCountdown();
+            if (immediate) ResumeAfterCountdown();
+            else PauseForCountdown();
             wasSupported = false;
             stepLiftPending = false;
             inkThicknessPixels = characterHeightPixels * thicknessRatio;
             held = false;
             suppressUntilRelease = Mouse.current != null && Mouse.current.leftButton.isPressed;
             if (sceneCharacter)
+            {
                 sceneCharacter.ResetForScene();
+                if (immediate) sceneCharacter.StartInRunLoop(whiteInk);
+            }
             else if (characterAnimator)
             {
                 characterAnimator.Play("InkWarrior_Run", 0, 0f);
                 characterAnimator.Update(0f);
-                characterAnimator.speed = 0f;
+                characterAnimator.speed = immediate ? 1f : 0f;
             }
-            feedback = "Wait for the countdown before drawing.";
+            feedback = immediate ? "Left drag draws ink. Right-click or press R to switch ink."
+                                 : "Wait for the countdown before drawing.";
             Physics2D.SyncTransforms();
             UpdateHud();
         }
@@ -1171,7 +1213,7 @@ namespace InkRunner.BlackInkPrototype
 
         public void Finish(TrialState result)
         {
-            if (DebugRunning || State == TrialState.Failed || State == TrialState.Complete) return;
+            if (loadingNextStage || DebugRunning || State == TrialState.Failed || State == TrialState.Complete) return;
             bool enteredFailed = result == TrialState.Failed;
             if (enteredFailed) ResumeAfterCountdown();
             LastRunScore = Score;
