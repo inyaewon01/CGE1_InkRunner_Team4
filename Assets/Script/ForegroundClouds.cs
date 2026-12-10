@@ -14,9 +14,9 @@ namespace InkRunner
         [SerializeField, Min(0f)] private float parallax = 1.12f;
         [SerializeField] private int sortingOrder = 20;
         [SerializeField] private int rearSortingOrder = -5;
+        [SerializeField] private Vector2 viewportHeightRange = new Vector2(0.12f, 0.82f);
 
-        private const float MinViewportWidth = 0.22f;
-        private const float MaxViewportWidth = 0.40f;
+        [SerializeField] private Vector2 viewportWidthRange = new Vector2(0.22f, 0.40f);
         private const int RearCloudsPerGroup = 2;
         private readonly int[] widthBands = { 0, 1, 2, 3, 4 };
         private readonly System.Random random = new System.Random();
@@ -30,6 +30,7 @@ namespace InkRunner
         private float[] positions;
         private int[] passes;
         private float lastCameraX;
+        private BlackInkPrototype.BlackInkTestController runner;
 
         private void Start()
         {
@@ -43,6 +44,7 @@ namespace InkRunner
             positions = new float[variants.Length];
             passes = new int[variants.Length];
             viewportWidths = new float[variants.Length];
+            runner = FindFirstObjectByType<BlackInkPrototype.BlackInkTestController>();
             lastCameraX = worldCamera.transform.position.x;
             for (int i = 0; i < variants.Length; i++)
             {
@@ -74,7 +76,7 @@ namespace InkRunner
             if (behind) remainingRear--;
 
             float fraction = (band + (float)random.NextDouble()) / widthBands.Length;
-            viewportWidths[index] = Mathf.Lerp(MinViewportWidth, MaxViewportWidth, fraction);
+            viewportWidths[index] = Mathf.Lerp(viewportWidthRange.x, viewportWidthRange.y, fraction);
             var cloud = clouds[index];
             cloud.sortingOrder = behind ? rearSortingOrder : sortingOrder;
             cloud.color = new Color(1f, 1f, 1f, behind ? rearOpacity : opacity);
@@ -82,6 +84,7 @@ namespace InkRunner
 
         private void LateUpdate()
         {
+            if (runner && runner.SceneryFrozen) return;
             float cameraX = worldCamera.transform.position.x;
             float worldWidth = 2f * worldCamera.orthographicSize * worldCamera.aspect;
             if (worldWidth <= 0f) return;
@@ -99,7 +102,7 @@ namespace InkRunner
                 passes[i] -= wraps;
                 if (wraps != 0) ChooseAppearance(i);
 
-                float y = Mathf.Lerp(0.12f, 0.82f, Mathf.Repeat(0.30f + i * 0.382f + passes[i] * 0.231f, 1f));
+                float y = Mathf.Lerp(viewportHeightRange.x, viewportHeightRange.y, Mathf.Repeat(0.30f + i * 0.382f + passes[i] * 0.231f, 1f));
                 cloud.transform.position = worldCamera.ViewportToWorldPoint(new Vector3(positions[i], y, depth));
                 float scale = worldWidth * viewportWidths[i] / cloud.sprite.bounds.size.x;
                 cloud.transform.localScale = new Vector3(scale, scale, 1f);

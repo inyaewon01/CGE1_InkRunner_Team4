@@ -40,6 +40,7 @@ namespace InkRunner
 
         private void LateUpdate()
         {
+            if (runner.SceneryFrozen) return;
             if (runner.State == BlackInkTestController.TrialState.Preparing)
             {
                 window = -1;
@@ -47,7 +48,7 @@ namespace InkRunner
                 return;
             }
             if (runner.State == BlackInkTestController.TrialState.Running)
-                DisplayAt(runner.ScoreProgress);
+                DisplayAt(runner.SceneryProgress);
         }
 
         private void DisplayAt(double score)

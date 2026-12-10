@@ -47,6 +47,7 @@ public class ObstacleKinematic : MonoBehaviour
     private void Awake()
     {
         col2D = GetComponent<Collider2D>();
+        if (IsInstantKill) InkRunner.LethalObstacleContour.Attach(gameObject);
         rb    = GetComponent<Rigidbody2D>();
 
         // Kinematic 설정 강제화

@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Serialization;
@@ -66,6 +66,13 @@ namespace InkRunner.BlackInkPrototype
         [Header("Trial")]
         [Min(0f)] public float preparationSeconds = 3f;
         [Min(0.1f)] public float runSpeed = 1.8f;
+        [Min(1f), SerializeField] private float maximumRunMultiplier = 1.5f;
+        [Min(1f), SerializeField] private float thirdStageMaximumRunMultiplier = 2f;
+        [Min(1f), SerializeField] private float secondsToMaximumSpeed = 120f;
+        private float stageRunCap = 1f;
+        private float stageRunningSeconds;
+        public float CurrentRunSpeed => runSpeed * Mathf.Lerp(1f, stageRunCap,
+            Mathf.Clamp01(stageRunningSeconds / Mathf.Max(1f, secondsToMaximumSpeed)));
         [Tooltip("Legacy two-platform trial only. In endless mode use EndlessInkWorld Minimum / Maximum Platform Gap.")]
         [Min(0f)] public float platformGap = 3f;
         [Tooltip("Maximum walkable slope. Steeper contacts block forward movement.")]
@@ -90,11 +97,20 @@ namespace InkRunner.BlackInkPrototype
 
         public enum TrialState { Preparing, Running, Failed, Complete }
         public TrialState State { get; private set; }
-        private const int PointsPerSecond = 30;
+        private const double PointsPerSecond = 52.5;
         private const double WhiteStrokeLifetime = 2.0;
         private double earnedPoints;
         public int Score => (int)earnedPoints;
-        internal double ScoreProgress => earnedPoints;
+        private int obstacleBonus;
+        internal double SceneryProgress => earnedPoints - obstacleBonus;
+
+        internal void AwardObstacleRemoval()
+        {
+            if (State != TrialState.Running || runningOffscreen || loadingNextStage || (sceneCharacter && sceneCharacter.IsDead)) return;
+            const int points = 300;
+            obstacleBonus += points;
+            earnedPoints += points;
+        }
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         public bool DebugRunning { get; private set; }
         private RigidbodyType2D normalBodyType;
@@ -107,11 +123,17 @@ namespace InkRunner.BlackInkPrototype
         private Coroutine scoreTransition;
         private const string FirstStage = "Ingame";
         private const string SecondStage = "Ingame2";
-        private const int StageEndScore = 7500;
+        private const string ThirdStage = "Ingame3";
+        private const int FirstStageEndScore = 7500;
+        private const int ThirdStageStartScore = 25000;
         private bool loadingNextStage;
+        private bool runningOffscreen;
+        public bool SceneryFrozen => runningOffscreen;
         private struct RunContinuation
         {
+            public string destination;
             public double score;
+            public int obstacleBonus;
             public bool white;
             public float blackInk, whiteInk;
             public float blackRecoveryAt, whiteRecoveryAt;
@@ -240,16 +262,45 @@ namespace InkRunner.BlackInkPrototype
             hud = GetComponent<BlackInkHud>();
             if (!hud) hud = gameObject.AddComponent<BlackInkHud>();
             hud.Build(gaugeSource, ResetTrial, Refill);
-            var continuation = gameObject.scene.name == SecondStage ? nextRun : null;
+            var continuation = nextRun?.destination == gameObject.scene.name ? nextRun : null;
             nextRun = null;
             ResetTrial(continuation);
+        }
+
+        private void ResetStageSpeed(string stage)
+        {
+            stageRunningSeconds = 0f;
+            stageRunCap = stage == ThirdStage ? thirdStageMaximumRunMultiplier :
+                stage == SecondStage ? maximumRunMultiplier : 1f;
+        }
+
+        internal void EnterExitRun()
+        {
+            stageRunningSeconds = 0f;
+            stageRunCap = 1f;
+        }
+
+        private void AdvanceRunningTime(float seconds)
+        {
+            earnedPoints += (double)seconds * PointsPerSecond;
+            if (stageRunCap > 1f)
+                stageRunningSeconds = Mathf.Min(stageRunningSeconds + seconds, secondsToMaximumSpeed);
         }
 
         private void Update()
         {
             if (loadingNextStage) return;
-            if (State == TrialState.Running && (!sceneCharacter || !sceneCharacter.IsDead))
-                earnedPoints += (double)Time.deltaTime * PointsPerSecond;
+            if (State == TrialState.Running && !runningOffscreen && endlessWorld && endlessWorld.StageExitQueued &&
+                endlessWorld.IsOnExitPlatform(characterBody, DebugRunning))
+            {
+                runningOffscreen = true;
+                endlessWorld.FinishExitApproach();
+                EndInkInput();
+                EndStroke();
+                held = false;
+            }
+            if (State == TrialState.Running && !runningOffscreen && (!sceneCharacter || !sceneCharacter.IsDead))
+                AdvanceRunningTime(Time.deltaTime);
 
             // Losing pointer focus ends painting, but must not pause the countdown or run.
             if (State == TrialState.Preparing)
@@ -266,20 +317,21 @@ namespace InkRunner.BlackInkPrototype
             }
             if (State == TrialState.Running && (character.position.y < failureY || (sceneCharacter && sceneCharacter.IsDead)))
                 Finish(TrialState.Failed);
-            if (State == TrialState.Running && Score > StageEndScore && gameObject.scene.name == FirstStage)
+            if (State == TrialState.Running)
             {
-                nextRun = new RunContinuation
+                string stage = gameObject.scene.name;
+                bool leavingFirst = stage == FirstStage && Score > FirstStageEndScore;
+                bool leavingSecond = stage == SecondStage && Score >= ThirdStageStartScore;
+                if (leavingFirst || leavingSecond)
                 {
-                    score = earnedPoints,
-                    white = whiteInk,
-                    blackInk = BlackInk,
-                    whiteInk = WhiteInk,
-                    blackRecoveryAt = inkRegenerationReadyAt,
-                    whiteRecoveryAt = whiteInkRegenerationReadyAt
-                };
-                loadingNextStage = true;
-                UnityEngine.SceneManagement.SceneManager.LoadSceneAsync(SecondStage);
-                return;
+                    endlessWorld.StageExitQueued = true;
+                    if (runningOffscreen && drawingCamera.WorldToViewportPoint(
+                        character.position - Vector2.right * characterBodyHeight).x >= 1f)
+                    {
+                        LoadNextStage(leavingFirst ? SecondStage : ThirdStage);
+                        return;
+                    }
+                }
             }
             if (!endlessMode && State == TrialState.Running && arrivalPlatform &&
                 characterBody.bounds.center.x > arrivalPlatform.bounds.min.x + 0.65f &&
@@ -300,6 +352,23 @@ namespace InkRunner.BlackInkPrototype
             RegenerateInk();
             CleanupStrokes();
             UpdateHud();
+        }
+
+        private void LoadNextStage(string destination)
+        {
+            nextRun = new RunContinuation
+            {
+                destination = destination,
+                score = earnedPoints,
+                obstacleBonus = this.obstacleBonus,
+                white = whiteInk,
+                blackInk = BlackInk,
+                whiteInk = WhiteInk,
+                blackRecoveryAt = inkRegenerationReadyAt,
+                whiteRecoveryAt = whiteInkRegenerationReadyAt
+            };
+            loadingNextStage = true;
+            InkSceneTransition.LoadWithBrushes(destination);
         }
 
         private void PauseForCountdown()
@@ -398,7 +467,7 @@ namespace InkRunner.BlackInkPrototype
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             if (DebugRunning)
             {
-                character.linearVelocity = State == TrialState.Running ? Vector2.right * runSpeed : Vector2.zero;
+                character.linearVelocity = State == TrialState.Running ? Vector2.right * CurrentRunSpeed : Vector2.zero;
                 return;
             }
 #endif
@@ -473,10 +542,10 @@ namespace InkRunner.BlackInkPrototype
                 Vector2 tangent = new Vector2(normal.y, -normal.x);
                 // Compensate this step's gravity only while supported. Physics still
                 // resolves contacts; airborne motion keeps gravity and vertical momentum.
-                velocity = tangent * (wall ? 0f : runSpeed) -
+                velocity = tangent * (wall ? 0f : CurrentRunSpeed) -
                     Physics2D.gravity * character.gravityScale * Time.fixedDeltaTime;
             }
-            else velocity.x = wall ? 0f : runSpeed;
+            else velocity.x = wall ? 0f : CurrentRunSpeed;
             character.linearVelocity = velocity;
         }
 
@@ -489,7 +558,7 @@ namespace InkRunner.BlackInkPrototype
         private bool CheckStuckGameOver(bool grounded, bool obstructed)
         {
             float progress = Mathf.Max(0.001f, characterBodyHeight * 0.025f);
-            if (!grounded || !obstructed || runSpeed <= 0f ||
+            if (!grounded || !obstructed || CurrentRunSpeed <= 0f ||
                 character.position.x - stuckCheckpointX >= progress)
             {
                 ResetStuckTimer();
@@ -589,7 +658,7 @@ namespace InkRunner.BlackInkPrototype
         private bool TryStepUp(ContactFilter2D filter)
         {
             float limit = characterBodyHeight * maximumStepRatio;
-            if (limit <= 0f || runSpeed <= 0f) return false;
+            if (limit <= 0f || CurrentRunSpeed <= 0f) return false;
             Bounds body = characterBody.bounds;
             float skin = Mathf.Max(0.001f, characterBodyHeight * 0.01f);
             float minimumNormalY = Mathf.Cos(maximumSlope * Mathf.Deg2Rad);
@@ -600,7 +669,7 @@ namespace InkRunner.BlackInkPrototype
             // Allow the capsule's normal clearance on a slope, but not a floor below an airborne body.
             float supportClearance = body.extents.x * (1f / groundNormal.y - 1f);
             if (body.min.y - supportPoint.y > supportClearance + Mathf.Max(0.02f, skin * 2f)) return false;
-            int count = characterBody.Cast(Vector2.right, filter, stepHits, runSpeed * Time.fixedDeltaTime + skin);
+            int count = characterBody.Cast(Vector2.right, filter, stepHits, CurrentRunSpeed * Time.fixedDeltaTime + skin);
             RaycastHit2D front = default;
             for (int i = 0; i < count; i++)
             {
@@ -633,7 +702,7 @@ namespace InkRunner.BlackInkPrototype
             }
             float height = corner.y - baseline;
             if (height <= skin || height > limit + 0.0001f) return false;
-            float entryAdvance = Mathf.Max(skin * 2f, runSpeed * Time.fixedDeltaTime);
+            float entryAdvance = Mathf.Max(skin * 2f, CurrentRunSpeed * Time.fixedDeltaTime);
             Vector2 landingProbe = corner + new Vector2(entryAdvance,
                 limit + skin - topNormal.x / topNormal.y * entryAdvance);
             if (!TryStepSurface(landingProbe, limit + skin * 2f,
@@ -746,7 +815,7 @@ namespace InkRunner.BlackInkPrototype
         private void LateUpdate()
         {
             if (State != TrialState.Running || !endlessMode || !drawingCamera || !characterBody) return;
-            UpdateRunnerCamera();
+            if (!runningOffscreen) UpdateRunnerCamera();
             if (endlessWorld) endlessWorld.Tick();
         }
 
@@ -785,7 +854,7 @@ namespace InkRunner.BlackInkPrototype
         // Public input seam also used by deterministic editor validation; no legacy Input API.
         public void ProcessPointer(Vector2 screen, bool pressed, bool down, bool released, bool switchInk = false)
         {
-            if (DebugRunning || State != TrialState.Running)
+            if (runningOffscreen || DebugRunning || State != TrialState.Running)
             {
                 EndInkInput();
                 EndStroke();
@@ -1088,7 +1157,10 @@ namespace InkRunner.BlackInkPrototype
                 scoreTransition = null;
                 InkSceneTransition.CancelCover();
             }
+            runningOffscreen = false;
             earnedPoints = continuation?.score ?? 0;
+            obstacleBonus = continuation?.obstacleBonus ?? 0;
+            ResetStageSpeed(gameObject.scene.name);
             LastRunScore = 0;
             EndStroke();
             ClearStrokes();
@@ -1128,7 +1200,7 @@ namespace InkRunner.BlackInkPrototype
             drawingWhiteInk = false;
             inkRegenerationReadyAt = continuation?.blackRecoveryAt ?? (Time.time + inkRegenerationDelay);
             whiteInkRegenerationReadyAt = continuation?.whiteRecoveryAt ?? inkRegenerationReadyAt;
-            preparationRemaining = preparationSeconds;
+            preparationRemaining = continuation.HasValue ? 0f : preparationSeconds;
             bool immediate = preparationRemaining <= 0f;
             State = immediate ? TrialState.Running : TrialState.Preparing;
             ResetStuckTimer();

@@ -1,0 +1,498 @@
+fileFormatVersion: 2
+guid: 27362c3ebd2a5be186463a6155163c12
+TextureImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Stage3_Ashlar_Short
+      rect:
+        serializedVersion: 2
+        x: 5
+        y: 1913
+        width: 154
+        height: 129
+      alignment: 9
+      pivot: {x: 0.0129870130, y: 0.9845974566}
+      border: {x: 2, y: 0, z: 0, w: 127}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 24c1eaf2cf0255d28f2d2c3375f46276
+      internalID: 21300001
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Stage3_Ashlar_Medium
+      rect:
+        serializedVersion: 2
+        x: 167
+        y: 1925
+        width: 256
+        height: 117
+      alignment: 9
+      pivot: {x: 0.0117187500, y: 0.9848852901}
+      border: {x: 3, y: 0, z: 1, w: 115}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a4b5144d4a2e5e9cba248b5c74b4759b
+      internalID: 21300002
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Stage3_Ashlar_Long
+      rect:
+        serializedVersion: 2
+        x: 431
+        y: 1932
+        width: 419
+        height: 110
+      alignment: 9
+      pivot: {x: 0.0047732697, y: 0.9847507331}
+      border: {x: 2, y: 0, z: 1, w: 108}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e34b8173d1a25897a04a9ff3bda6d27d
+      internalID: 21300003
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Stage3_MountainWall_Short
+      rect:
+        serializedVersion: 2
+        x: 5
+        y: 1744
+        width: 157
+        height: 161
+      alignment: 9
+      pivot: {x: 0.0127388535, y: 0.9938294158}
+      border: {x: 2, y: 0, z: 3, w: 159}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 12a0f86818b0594ea7f2377c24a44dea
+      internalID: 21300004
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Stage3_MountainWall_Medium
+      rect:
+        serializedVersion: 2
+        x: 170
+        y: 1761
+        width: 256
+        height: 144
+      alignment: 9
+      pivot: {x: 0.0078125000, y: 0.9938596491}
+      border: {x: 2, y: 0, z: 2, w: 142}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 607d58537d3e58d493fd55d2081105d0
+      internalID: 21300005
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Stage3_MountainWall_Long
+      rect:
+        serializedVersion: 2
+        x: 434
+        y: 1769
+        width: 421
+        height: 136
+      alignment: 9
+      pivot: {x: 0.0047505938, y: 0.9938330171}
+      border: {x: 2, y: 0, z: 3, w: 134}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bf227ab62b9a5d7996edb27851402d86
+      internalID: 21300006
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Stage3_Recess_Short
+      rect:
+        serializedVersion: 2
+        x: 5
+        y: 1554
+        width: 158
+        height: 182
+      alignment: 9
+      pivot: {x: 0.0189873418, y: 0.9890828126}
+      border: {x: 3, y: 0, z: 3, w: 180}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 85832373651c5a2895dae4b88ab27a26
+      internalID: 21300007
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Stage3_Recess_Medium
+      rect:
+        serializedVersion: 2
+        x: 171
+        y: 1574
+        width: 256
+        height: 162
+      alignment: 9
+      pivot: {x: 0.0078125000, y: 0.9890838207}
+      border: {x: 2, y: 0, z: 2, w: 160}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 241be06238b55bba93c1f99ceab61f89
+      internalID: 21300008
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Stage3_Recess_Long
+      rect:
+        serializedVersion: 2
+        x: 435
+        y: 1582
+        width: 422
+        height: 154
+      alignment: 9
+      pivot: {x: 0.0071090047, y: 0.9891076665}
+      border: {x: 3, y: 0, z: 3, w: 152}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 39f3016634fc549d9224c5ae011b95e9
+      internalID: 21300009
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Stage3_Corbel_Short
+      rect:
+        serializedVersion: 2
+        x: 5
+        y: 1347
+        width: 158
+        height: 199
+      alignment: 9
+      pivot: {x: 0.0189873418, y: 0.9900154367}
+      border: {x: 3, y: 0, z: 3, w: 197}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 87a69bb2f7fd59168bb2d07a343bac40
+      internalID: 21300010
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Stage3_Corbel_Medium
+      rect:
+        serializedVersion: 2
+        x: 171
+        y: 1369
+        width: 257
+        height: 177
+      alignment: 9
+      pivot: {x: 0.0116731518, y: 0.9900089206}
+      border: {x: 3, y: 0, z: 2, w: 175}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 04ff763385325c82be6f2f9d5153b25e
+      internalID: 21300011
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Stage3_Corbel_Long
+      rect:
+        serializedVersion: 2
+        x: 436
+        y: 1378
+        width: 422
+        height: 168
+      alignment: 9
+      pivot: {x: 0.0071090047, y: 0.9900153610}
+      border: {x: 3, y: 0, z: 3, w: 166}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 43e75cdf1ff15bfba71b713c15a00b14
+      internalID: 21300012
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Stage3_Buttress_Short
+      rect:
+        serializedVersion: 2
+        x: 5
+        y: 1096
+        width: 157
+        height: 243
+      alignment: 9
+      pivot: {x: 0.0127388535, y: 0.9959116706}
+      border: {x: 2, y: 0, z: 3, w: 241}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4ade19ede2d95aaab9005cfb446593f7
+      internalID: 21300013
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Stage3_Buttress_Medium
+      rect:
+        serializedVersion: 2
+        x: 170
+        y: 1122
+        width: 256
+        height: 217
+      alignment: 9
+      pivot: {x: 0.0078125000, y: 0.9959252971}
+      border: {x: 2, y: 0, z: 2, w: 215}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ebd61e05c4f55418aa3493a7ab782245
+      internalID: 21300014
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Stage3_Buttress_Long
+      rect:
+        serializedVersion: 2
+        x: 434
+        y: 1133
+        width: 421
+        height: 206
+      alignment: 9
+      pivot: {x: 0.0071258907, y: 0.9959285938}
+      border: {x: 3, y: 0, z: 2, w: 204}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8767e2a852ea51dbbe81ad42c8034c84
+      internalID: 21300015
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Stage3_Start
+      rect:
+        serializedVersion: 2
+        x: 5
+        y: 982
+        width: 835
+        height: 106
+      alignment: 9
+      pivot: {x: 0.0023952096, y: 0.9847738960}
+      border: {x: 2, y: 0, z: 1, w: 104}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 15d00d9617e457aa9bb0bea0e95bda58
+      internalID: 21300016
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 2fa2bdd594001d0449625aab10de29c4
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Stage3_Ashlar_Short: 21300001
+      Stage3_Ashlar_Medium: 21300002
+      Stage3_Ashlar_Long: 21300003
+      Stage3_MountainWall_Short: 21300004
+      Stage3_MountainWall_Medium: 21300005
+      Stage3_MountainWall_Long: 21300006
+      Stage3_Recess_Short: 21300007
+      Stage3_Recess_Medium: 21300008
+      Stage3_Recess_Long: 21300009
+      Stage3_Corbel_Short: 21300010
+      Stage3_Corbel_Medium: 21300011
+      Stage3_Corbel_Long: 21300012
+      Stage3_Buttress_Short: 21300013
+      Stage3_Buttress_Medium: 21300014
+      Stage3_Buttress_Long: 21300015
+      Stage3_Start: 21300016
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
