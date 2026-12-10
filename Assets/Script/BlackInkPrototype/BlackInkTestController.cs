@@ -39,13 +39,13 @@ namespace InkRunner.BlackInkPrototype
         [Range(0.15f, 0.55f)] public float groundViewportY = 0.27f;
 
         [Header("Ink / measured reference pose")]
-        [InspectorName("Black Maximum Ink"), Min(0.01f)] public float maximumInk = 75f;
+        [InspectorName("Black Maximum Ink"), Min(0.01f)] public float maximumInk = 100f;
         [InspectorName("Black Cost Per Unit"), Min(0.01f)] public float costPerUnit = 10f;
         [Min(0f)] public float blackInkRecoveryPerSecond = 25f;
         [Min(0.01f)] public float maximumWhiteInk = 250f;
         [Min(0.01f)] public float whiteCostPerUnit = 10f;
         [Min(0f)] public float whiteInkRecoveryPerSecond = 75f;
-        [Min(0f)] public float inkRegenerationDelay = 1f;
+        [Min(0f)] public float inkRegenerationDelay = 0f;
         [FormerlySerializedAs("inkRegenerationRate"), SerializeField, HideInInspector]
         private float legacyInkRegenerationRate = -1f;
 
@@ -829,12 +829,6 @@ namespace InkRunner.BlackInkPrototype
                 previousScreen = screen;
                 return;
             }
-            if (screenDelta.sqrMagnitude < 0.01f)
-            {
-                // Restart from the current screen position when the pointer moves again.
-                EndStrokePart();
-                return;
-            }
 
             // Sample the entire pointer sweep so a fast event cannot jump over UI or a no-draw zone.
             int steps = Mathf.Max(1, Mathf.CeilToInt(screenDelta.magnitude / 6f));
@@ -903,11 +897,11 @@ namespace InkRunner.BlackInkPrototype
             }
             float requestedLength = Vector2.Distance(anchor, requestedEnd);
             if (requestedLength < (forceShortSegment ? 0.00001f : MinimumPointSpacing)) return false;
-            float inputLength = (requestedEnd - anchor - scrollDelta).magnitude;
-            if (inputLength < 0.00001f) return false;
-            float fraction = Mathf.Min(1f, CurrentInk / (inputLength * SelectedCostPerUnit));
+            float requestedWorldLength = Vector2.Distance(inkRoot.TransformPoint(anchor), inkRoot.TransformPoint(requestedEnd));
+            if (requestedWorldLength < 0.00001f) return false;
+            float fraction = Mathf.Min(1f, CurrentInk / (requestedWorldLength * SelectedCostPerUnit));
             Vector2 end = Vector2.Lerp(anchor, requestedEnd, fraction);
-            float length = Vector2.Distance(anchor, end);
+            float length = Vector2.Distance(inkRoot.TransformPoint(anchor), inkRoot.TransformPoint(end));
             if (length < 0.00001f) return false;
             bool vertical = Mathf.Abs(end.x - anchor.x) <= 0.00001f;
             int direction = (vertical ? end.y - anchor.y : end.x - anchor.x) >= 0f ? 1 : -1;
@@ -928,7 +922,7 @@ namespace InkRunner.BlackInkPrototype
             }
 
             bool first = !activeStroke;
-            if (first && (inputLength < minimumStrokeLength || length < minimumStrokeLength)) return false;
+            if (first && length < minimumStrokeLength) return false;
             bool replaceStrokes = first && clearPreviousOnNewStroke && openWhiteParts.Count == 0;
             int retainedPoints = replaceStrokes ? 0 : PointCount;
             int retainedSegments = replaceStrokes ? 0 : SegmentCount;
@@ -980,8 +974,7 @@ namespace InkRunner.BlackInkPrototype
             PointCount++;
             SegmentCount++;
             CreatedLength += length;
-            float chargedLength = (end - anchor - scrollDelta * fraction).magnitude;
-            float inkConsumed = chargedLength * SelectedCostPerUnit;
+            float inkConsumed = length * SelectedCostPerUnit;
             CurrentInk = Mathf.Max(0f, CurrentInk - inkConsumed);
             if (inkConsumed > 0f)
                 lastInkUseTime = Time.time;

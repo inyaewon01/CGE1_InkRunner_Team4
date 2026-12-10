@@ -1456,13 +1456,13 @@ MonoBehaviour:
   originalCharacterBodyHeight: 2.1
   runnerViewportX: 0.08
   groundViewportY: 0.27
-  maximumInk: 75
+  maximumInk: 100
   costPerUnit: 10
   blackInkRecoveryPerSecond: 25
   maximumWhiteInk: 250
   whiteCostPerUnit: 10
   whiteInkRecoveryPerSecond: 75
-  inkRegenerationDelay: 1
+  inkRegenerationDelay: 0
   legacyInkRegenerationRate: -1
   characterBodyHeight: 0.76799995
   thicknessRatio: 0.15625
