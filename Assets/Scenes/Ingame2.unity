@@ -1,4 +1,4 @@
-%YAML 1.1
+﻿%YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
 --- !u!29 &1
 OcclusionCullingSettings:
@@ -2080,6 +2080,10 @@ MonoBehaviour:
   - {fileID: 7287444958179400700, guid: a046961a02997b244a329f6440bd8eba, type: 3}
   whiteInkCoverageThreshold: 0.6
   generatedRoot: {fileID: 508283714}
+  risingSpearTexture: {fileID: 2800000, guid: a323940c3c9441cda5b7dc7d0b38ca5c, type: 3}
+  risingSpearSpeed: 3
+  risingSpearCooldown: 10
+  risingSpearMaterial: {fileID: 2100000, guid: daeedd46562f47729b59da5b3a00ca19, type: 2}
 --- !u!4 &1229050246
 Transform:
   m_ObjectHideFlags: 0

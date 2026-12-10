@@ -232,6 +232,18 @@ namespace InkRunner.BlackInkPrototype
             bool show = elapsed >= 0f;
             polearmGlow.enabled = polearmMark.enabled = show;
             if (!show) return;
+            var world = GetComponent<BlackInkTestController>().endlessWorld;
+            bool rising = world && world.RisingSpearWarning;
+            Vector2 warning = world ? world.PolearmWarningViewport : PolearmSweep.WarningViewport;
+            var markRect = polearmMark.rectTransform;
+            markRect.anchorMin = warning - new Vector2(0.04f, 0.085f);
+            markRect.anchorMax = warning + new Vector2(0.04f, 0.085f);
+            markRect.offsetMin = markRect.offsetMax = Vector2.zero;
+            var glowRect = polearmGlow.rectTransform;
+            glowRect.anchorMin = rising ? new Vector2(warning.x - 0.07f, 0f) : new Vector2(0.80f, 0f);
+            glowRect.anchorMax = rising ? new Vector2(warning.x + 0.07f, 0.24f) : Vector2.one;
+            glowRect.offsetMin = glowRect.offsetMax = Vector2.zero;
+            polearmGlow.uvRect = rising ? new Rect(0.47f, 0f, 0.06f, 0.26f) : new Rect(0.74f, 0.47f, 0.26f, 0.06f);
             float pulse = 0.5f + 0.5f * Mathf.Cos(2f * Mathf.PI * 1.5f * elapsed);
             var red = deathVignette.color;
             red.a = Mathf.Lerp(0.43f, 0.81f, pulse);

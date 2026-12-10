@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 
 namespace InkRunner.BlackInkPrototype
@@ -56,6 +56,15 @@ namespace InkRunner.BlackInkPrototype
         public GameObject[] obstaclePrefabs = new GameObject[0];
         [Tooltip("Unique painted cells required out of ten cells across an obstacle's base.")]
         [Range(0.1f, 1f)] public float whiteInkCoverageThreshold = 0.6f;
+
+        [Header("Rising spears (later stages only)")]
+        public Texture2D risingSpearTexture;
+        [Min(0.1f)] public float risingSpearSpeed = 3f;
+        [Min(10f)] public float risingSpearCooldown = 10f;
+        public Material risingSpearMaterial;
+        private double nextSpearReady;
+        internal Vector2 PolearmWarningViewport => activePolearm != null ? activePolearm.sweep.WarningPosition : PolearmSweep.WarningViewport;
+        internal bool RisingSpearWarning => activePolearm != null && activePolearm.sweep.Rising;
 
         private int ObstacleVariantCount => Mathf.Max(obstacleSprites.Length, obstaclePrefabs != null ? obstaclePrefabs.Length : 0);
 
@@ -166,6 +175,7 @@ namespace InkRunner.BlackInkPrototype
         {
             exitSurface = null;
             StageExitQueued = false;
+            nextSpearReady = 0d;
             ClearGeneratedPlatforms();
             if (buildings) buildings.ResetLayout();
             spawnPoint = bodyFoot;
@@ -256,7 +266,8 @@ namespace InkRunner.BlackInkPrototype
             {
                 if (!platform.hasObstacle || !platform.sweep) continue;
                 float ahead = platform.sweep.AnchorX - runnerX;
-                if (ahead > speed * PolearmSweep.TimeToPlayer) return;
+                float triggerLead = PolearmSweep.TimeToPlayer + (platform.sweep.Rising ? 0.6f : 0f);
+                if (ahead > speed * triggerLead) return;
                 // Skip encounters passed by a teleport or whose predicted slash crosses a bridge.
                 platform.sweep.GetSweepBounds(speed, out float left, out float right);
                 if (ahead < 0f || BridgeOverlaps(left - 0.25f, right + 0.25f))
@@ -264,8 +275,15 @@ namespace InkRunner.BlackInkPrototype
                     RemovePlatformObstacle(platform);
                     continue;
                 }
+                if (platform.sweep.Rising && Time.timeAsDouble < nextSpearReady)
+                {
+                    RemovePlatformObstacle(platform);
+                    continue;
+                }
                 activePolearm = platform;
                 platform.sweep.Begin();
+                if (platform.sweep.Rising)
+                    nextSpearReady = Time.timeAsDouble + PolearmSweep.WarningSeconds + Mathf.Max(10f, risingSpearCooldown);
                 return;
             }
         }
@@ -451,6 +469,19 @@ namespace InkRunner.BlackInkPrototype
                 if (platform.hasObstacle) ActiveObstacleCount++;
                 platformsUntilObstacle = random.Next(Mathf.Max(1, minimumPlatformsBetweenObstacles),
                     Mathf.Max(minimumPlatformsBetweenObstacles, maximumPlatformsBetweenObstacles) + 1);
+            }
+            if (risingSpearTexture && gameObject.scene.name != "Ingame" && !stageExit &&
+                !platform.hasObstacle && !platform.isBridge && TotalPlatformsCreated > 0 && gapAfter > 0.2f)
+            {
+                platform.obstacle = new GameObject("Rising spear");
+                platform.obstacle.transform.SetParent(platformObject.transform, false);
+                platform.obstacle.transform.position = new Vector3(platform.right + gapAfter * 0.5f, platformObject.transform.position.y, 0f);
+                var renderer = platform.obstacle.AddComponent<SpriteRenderer>();
+                renderer.sortingOrder = 4;
+                platform.sweep = platform.obstacle.AddComponent<PolearmSweep>();
+                platform.sweep.ConfigureRising(controller, risingSpearTexture, risingSpearSpeed, platformObject.transform.position.y, risingSpearMaterial);
+                platform.hasObstacle = true;
+                ActiveObstacleCount++;
             }
             if (buildings && !platform.isBridge)
                 buildings.Decorate(platformObject.transform, width, worldCamera);

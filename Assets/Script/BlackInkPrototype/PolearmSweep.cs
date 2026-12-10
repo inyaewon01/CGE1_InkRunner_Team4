@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 namespace InkRunner.BlackInkPrototype
 {
@@ -15,6 +15,14 @@ namespace InkRunner.BlackInkPrototype
         private static readonly Color Paper = new Color(1f, 0.92f, 0.77f);
         private enum Phase { Waiting, Warning, Swing, Afterglow, Parried, Done }
 
+        internal bool Rising { get; private set; }
+        internal Vector2 WarningPosition => Rising ? (Vector2)game.drawingCamera.WorldToViewportPoint(
+            new Vector3(AnchorX, floor, 0f)) : WarningViewport;
+        private float risingSpeed;
+        private float spearOffsetA, spearOffsetB;
+        private readonly System.Collections.Generic.List<SpriteRenderer> spearVisuals = new System.Collections.Generic.List<SpriteRenderer>();
+        private Vector2 risingStart;
+        private Sprite risingSprite;
         private Phase phase;
         private BlackInkTestController game;
         private SpriteRenderer art;
@@ -53,6 +61,67 @@ namespace InkRunner.BlackInkPrototype
             if (sound) sound.Stop();
         }
 
+        internal void ConfigureRising(BlackInkTestController controller, Texture2D texture, float speed, float ground, Material outlineMaterial)
+        {
+            game = controller;
+            Rising = true;
+            risingSpeed = speed;
+            floor = ground;
+            AnchorX = transform.position.x;
+            lethal = true;
+            art = GetComponent<SpriteRenderer>();
+            risingSprite = Sprite.Create(texture, new Rect(texture.width * 0.44f, texture.height * 0.06f,
+                texture.width * 0.18f, texture.height * 0.86f), new Vector2(0.5f, 0f), 100f, 0, SpriteMeshType.FullRect);
+            art.sprite = risingSprite;
+            float scale = game.characterBodyHeight * 1.5f / risingSprite.bounds.size.y;
+            transform.localScale = Vector3.one * scale;
+            tip = Vector2.up * (risingSprite.bounds.size.y * scale);
+            bladeRadius = game.characterBodyHeight * 0.035f;
+            spearOffsetA = 0f;
+            spearOffsetB = game.characterBodyHeight * 0.30f;
+            for (int spear = 0; spear < 2; spear++)
+            {
+                float x = (spear == 0 ? spearOffsetA : spearOffsetB) / scale;
+                if (spear == 1)
+                {
+                    var other = new GameObject("Second spear").AddComponent<SpriteRenderer>();
+                    other.transform.SetParent(transform, false);
+                    other.transform.localPosition = Vector3.right * x;
+                    other.sprite = risingSprite;
+                    other.sharedMaterial = art.sharedMaterial;
+                    other.sortingLayerID = art.sortingLayerID;
+                    other.sortingOrder = art.sortingOrder;
+                    spearVisuals.Add(other);
+                }
+                if (!outlineMaterial) continue;
+                for (int edge = 0; edge < 8; edge++)
+                {
+                    float angle = edge * Mathf.PI / 4f;
+                    var outline = new GameObject("Spear red outline").AddComponent<SpriteRenderer>();
+                    outline.transform.SetParent(transform, false);
+                    outline.transform.localPosition = new Vector3(x + Mathf.Cos(angle) * game.characterBodyHeight * 0.06f / scale,
+                        Mathf.Sin(angle) * game.characterBodyHeight * 0.06f / scale, 0f);
+                    outline.sprite = risingSprite;
+                    outline.sharedMaterial = outlineMaterial;
+                    outline.sortingLayerID = art.sortingLayerID;
+                    outline.sortingOrder = art.sortingOrder - 1;
+                    spearVisuals.Add(outline);
+                }
+            }
+            SetSpearVisuals(false);
+            art.enabled = false;
+        }
+
+        private void SetSpearVisuals(bool visible)
+        {
+            foreach (var visual in spearVisuals) if (visual) visual.enabled = visible;
+        }
+
+        private void OnDestroy()
+        {
+            if (risingSprite) Destroy(risingSprite);
+        }
+
         internal void Begin()
         {
             phase = Phase.Warning;
@@ -63,6 +132,7 @@ namespace InkRunner.BlackInkPrototype
         private Vector2 WarningWorld()
         {
             var cam = game.drawingCamera;
+            if (Rising) return new Vector2(AnchorX, floor);
             return cam.ViewportToWorldPoint(new Vector3(WarningViewport.x, WarningViewport.y,
                 -cam.transform.position.z));
         }
@@ -94,6 +164,7 @@ namespace InkRunner.BlackInkPrototype
 
         internal void GetSweepBounds(float runnerSpeed, out float left, out float right)
         {
+            if (Rising) { left = AnchorX - bladeRadius; right = AnchorX + bladeRadius; return; }
             Vector2 startCamera = (Vector2)game.drawingCamera.transform.position + Vector2.right * (runnerSpeed * WarningSeconds);
             Vector2 endCamera = startCamera + Vector2.right * (runnerSpeed * SweepSeconds);
             Vector2 start = WeaponPose(0f, startCamera, out Vector2 reach);
@@ -160,17 +231,44 @@ namespace InkRunner.BlackInkPrototype
                 if (sound && sound.clip) sound.Play();
                 previousCamera = game.drawingCamera.transform.position;
                 previousProgress = 0f;
-                fan = gameObject.AddComponent<PolearmInkFan>();
-                fan.Initialize(art, game.drawingCamera);
-                Pose(0f, previousCamera);
+                if (Rising)
+                {
+                    risingStart = new Vector2(AnchorX, game.drawingCamera.ViewportToWorldPoint(
+                        new Vector3(0f, 0f, -game.drawingCamera.transform.position.z)).y - tip.y);
+                    PoseRising(0f);
+                }
+                else
+                {
+                    fan = gameObject.AddComponent<PolearmInkFan>();
+                    fan.Initialize(art, game.drawingCamera);
+                    Pose(0f, previousCamera);
+                }
+                if (Rising)
+                {
+                    inkTrail = Trail("First spear wake", bladeBase + Vector2.right * spearOffsetA,
+                        bladeRadius * 1.4f, new Color(0.65f, 0.04f, 0.08f, 0.55f), 0.14f);
+                    edgeTrail = Trail("Second spear wake", bladeBase + Vector2.right * spearOffsetB,
+                        bladeRadius * 1.4f, new Color(0.65f, 0.04f, 0.08f, 0.55f), 0.14f);
+                }
+                else
+                {
                 inkTrail = Trail("Ink wake", Vector2.Lerp(bladeBase, bladeEnd, 0.40f), bladeRadius * 2.6f,
                     new Color(0.27f, 0.13f, 0.16f, 0.60f), 0.48f);
                 edgeTrail = Trail("Blade glint", bladeEnd, bladeRadius * 0.54f,
                     new Color(1f, 0.90f, 0.74f, 0.85f), 0.40f);
+                }
                 previousRunner = game.character.position;
                 elapsed = 0f;
             }
             if (phase != Phase.Swing) return true;
+            if (Rising)
+            {
+                Vector2 oldBase = bladeBase, oldEnd = bladeEnd;
+                PoseRising(elapsed);
+                CheckSweep(oldBase, oldEnd, Vector2.zero, Vector2.zero);
+                if (phase != Phase.Swing) return phase == Phase.Done;
+                return game.drawingCamera.WorldToViewportPoint(transform.position).y > 1.1f;
+            }
             float progress = Mathf.Clamp01(elapsed / SweepSeconds);
             Vector2 cameraNow = game.drawingCamera.transform.position;
             Vector2 runnerNow = game.character.position;
@@ -202,6 +300,14 @@ namespace InkRunner.BlackInkPrototype
             return false;
         }
 
+        private void PoseRising(float elapsed)
+        {
+            SetSpearVisuals(true);
+            transform.position = risingStart + Vector2.up * (risingSpeed * elapsed);
+            bladeBase = (Vector2)transform.position + tip * 0.68f;
+            bladeEnd = (Vector2)transform.position + tip * 0.98f;
+        }
+
         private void Pose(float t, Vector2 cameraPosition)
         {
             Vector2 pivot = WeaponPose(t, cameraPosition, out Vector2 blade);
@@ -216,6 +322,21 @@ namespace InkRunner.BlackInkPrototype
 
         // Cover the sharpened third of the artwork, including the gap between rendered frames.
         private void CheckSweep(Vector2 oldBase, Vector2 oldEnd, Vector2 runnerOffsetA, Vector2 runnerOffsetB)
+        {
+            if (!Rising) { CheckSweepBlade(oldBase, oldEnd, runnerOffsetA, runnerOffsetB); return; }
+            Vector2 centreBase = bladeBase, centreEnd = bladeEnd;
+            for (int i = 0; i < 2 && phase == Phase.Swing; i++)
+            {
+                Vector2 offset = Vector2.right * (i == 0 ? spearOffsetA : spearOffsetB);
+                bladeBase = centreBase + offset;
+                bladeEnd = centreEnd + offset;
+                CheckSweepBlade(oldBase + offset, oldEnd + offset, runnerOffsetA, runnerOffsetB);
+            }
+            bladeBase = centreBase;
+            bladeEnd = centreEnd;
+        }
+
+        private void CheckSweepBlade(Vector2 oldBase, Vector2 oldEnd, Vector2 runnerOffsetA, Vector2 runnerOffsetB)
         {
             float runnerTravel = Vector2.Distance(runnerOffsetA, runnerOffsetB);
             float travel = Mathf.Max(Vector2.Distance(oldBase, bladeBase), Vector2.Distance(oldEnd, bladeEnd));
@@ -300,6 +421,22 @@ namespace InkRunner.BlackInkPrototype
             }
             else if (phase == Phase.Swing)
             {
+                if (Rising)
+                {
+                    for (int j = 0; j < 2; j++)
+                    {
+                        Vector2 offset = Vector2.right * (j == 0 ? spearOffsetA : spearOffsetB);
+                        Vector2 gripPoint = (Vector2)transform.position + offset;
+                        Vector2 endPoint = bladeEnd + offset;
+                        int samples = Mathf.Max(1, Mathf.CeilToInt(Vector2.Distance(gripPoint, endPoint) / bladeRadius));
+                        for (int i = 0; i <= samples; i++)
+                        {
+                            Vector2 point = Vector2.Lerp(gripPoint, endPoint, (float)i / samples);
+                            if (InkPathMath.BrushTouchesCircle(a, b, depth, point, bladeRadius)) { Block(point); return; }
+                        }
+                    }
+                    return;
+                }
                 Vector2 grip = transform.position;
                 int steps = Mathf.Max(1, Mathf.CeilToInt(Vector2.Distance(grip, bladeEnd) / (bladeRadius * 0.55f)));
                 for (int i = 0; i <= steps; i++)
@@ -314,6 +451,7 @@ namespace InkRunner.BlackInkPrototype
 
         private void Block(Vector2 point)
         {
+            SetSpearVisuals(false);
             art.enabled = false;
             if (fan) fan.Hide();
             if (inkTrail) inkTrail.gameObject.SetActive(false);
