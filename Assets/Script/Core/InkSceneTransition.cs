@@ -54,7 +54,7 @@ namespace InkRunner
         {
             // The guide is an additive popup over the title.
             if (mode != LoadSceneMode.Single) return;
-            if (scene.name == "TitleScene")
+            if (scene.name != "Ingame")
             {
                 Clear();
                 return;
