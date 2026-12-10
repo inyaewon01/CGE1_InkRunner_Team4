@@ -16,13 +16,22 @@ namespace InkRunner.BlackInkPrototype
         [Header("Ingame layout (1920 x 1080)")]
         public Texture2D blackGaugeTexture;
         public Texture2D whiteGaugeTexture;
-        public Vector2 gaugePosition = Vector2.zero;
-        [Min(1f)] public float gaugeWidth = 1040f;
-        [Min(1f)] public float gaugeHeight = 69.565f;
+        public Vector2 gaugePosition = new Vector2(960f, 970f);
+        [Min(1f)] public float gaugeWidth = 1000f;
+        [Min(1f)] public float gaugeHeight = 70f;
         [Min(0f)] public float gaugeGap = 20f;
-        public Vector2 scorePosition = new Vector2(0f, -30f);
+        public Vector2 scorePosition = new Vector2(-30f, -30f);
         public Vector2 scoreSize = new Vector2(460f, 70f);
         [Min(1f)] public float scoreFontSize = 44f;
+        [Header("Ink selection rings")]
+        public Texture2D blackRingTexture;
+        public Texture2D whiteRingTexture;
+        public Vector2 mainRingPosition = new Vector2(150f, 150f);
+        public Vector2 standbyRingPosition = new Vector2(290f, 85f);
+        public float mainRingSize = 256f;
+        public float standbyRingSize = 128f;
+        private RawImage blackRing, whiteRing;
+        private bool selectedWhite;
         private RectTransform blackGaugeRect, whiteGaugeRect, scoreRoot;
         private TextMeshProUGUI scoreTitle;
         private readonly List<Sprite> gaugeSprites = new List<Sprite>(2);
@@ -81,7 +90,7 @@ namespace InkRunner.BlackInkPrototype
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1920f, 1080f);
             scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
-            scaler.matchWidthOrHeight = 0.5f;
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
             raycaster = canvasObject.GetComponent<GraphicRaycaster>();
 
             var panel = Panel("Ink and test measurements", canvasObject.transform, new Vector2(22f, 22f),
@@ -114,7 +123,7 @@ namespace InkRunner.BlackInkPrototype
                 new Vector2(462f, 111f), new Vector2(1f, 1f));
             Label("RUN AND DRAW INK", instructions, new Vector2(18f, 12f), new Vector2(210f, 28f),
                 18f, Red, FontStyles.Bold);
-            scoreRoot = Rect("Score", canvasObject.transform, Vector2.zero, scoreSize, new Vector2(0.5f, 1f));
+            scoreRoot = Rect("Score", canvasObject.transform, Vector2.zero, scoreSize, new Vector2(1f, 1f));
             scoreTitle = Label("SCORE", scoreRoot, Vector2.zero, Vector2.zero, scoreFontSize, Ink);
             scoreTitle.name = "Score title";
             scoreLabel = Label("0", scoreRoot, Vector2.zero, Vector2.zero, scoreFontSize, Ink);
@@ -134,6 +143,9 @@ namespace InkRunner.BlackInkPrototype
             panel.gameObject.SetActive(false);
             instructions.gameObject.SetActive(false);
             status.gameObject.SetActive(false);
+            blackRing = BuildRing("Black ink selection", canvasObject.transform, blackRingTexture);
+            whiteRing = BuildRing("White ink selection", canvasObject.transform, whiteRingTexture);
+            UpdateRings(false);
             ApplyLayout();
             BuildDeathVignette(canvasObject.transform);
             BuildPolearmWarning(canvasObject.transform);
@@ -254,6 +266,7 @@ namespace InkRunner.BlackInkPrototype
             float whiteAvailableLength = whiteCostPerUnit > 0f ? whiteValue / whiteCostPerUnit : 0f;
             whiteInkReadout.text = $"WHITE  {whiteValue:0.0} / {Mathf.Max(0f, whiteMaximum):0.0}   |   {whiteAvailableLength:0.00} u available";
             inkColorLabel.text = inkColor;
+            UpdateRings(string.Equals(inkColor, "WHITE", StringComparison.OrdinalIgnoreCase));
             measurements.text = $"BODY  {bodyHeight:0.000} u     |     THICKNESS  {thickness:0.000} u\n" +
                                 $"COST  {costPerUnit:0.0} / u     |     PREVIOUS  {(replace ? "REPLACE" : "KEEP")}\n" +
                                 $"POINTS  {points}     |     STROKES  {strokes}";
@@ -346,11 +359,45 @@ namespace InkRunner.BlackInkPrototype
             float whiteHeight = gaugeHeight;
             whiteGaugeRect.sizeDelta = new Vector2(gaugeWidth, whiteHeight);
             blackGaugeRect.sizeDelta = new Vector2(gaugeWidth, blackHeight);
-            whiteGaugeRect.anchoredPosition = gaugePosition;
-            blackGaugeRect.anchoredPosition = gaugePosition + Vector2.up * (whiteHeight + gaugeGap);
+            // Position is a centre point measured from the reference screen's top-left.
+            PlaceGauge(whiteGaugeRect, gaugePosition);
+            PlaceGauge(blackGaugeRect, gaugePosition - Vector2.up * (whiteHeight + gaugeGap));
+            UpdateRings(selectedWhite);
             scoreRoot.anchoredPosition = scorePosition;
             scoreRoot.sizeDelta = scoreSize;
             scoreTitle.fontSize = scoreLabel.fontSize = scoreFontSize;
+        }
+
+        private static void PlaceGauge(RectTransform rect, Vector2 referencePosition)
+        {
+            rect.anchorMin = rect.anchorMax = new Vector2(referencePosition.x / 1920f,
+                1f - referencePosition.y / 1080f);
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = Vector2.zero;
+        }
+
+        private static RawImage BuildRing(string name, Transform canvas, Texture2D texture)
+        {
+            var rect = Rect(name, canvas, Vector2.zero, Vector2.one);
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            var image = rect.gameObject.AddComponent<RawImage>();
+            image.texture = texture;
+            image.raycastTarget = false;
+            return image;
+        }
+
+        private void UpdateRings(bool white)
+        {
+            selectedWhite = white;
+            if (!blackRing || !whiteRing) return;
+            var main = white ? whiteRing.rectTransform : blackRing.rectTransform;
+            var standby = white ? blackRing.rectTransform : whiteRing.rectTransform;
+            main.anchoredPosition = new Vector2(mainRingPosition.x, -mainRingPosition.y);
+            standby.anchoredPosition = new Vector2(standbyRingPosition.x, -standbyRingPosition.y);
+            main.sizeDelta = Vector2.one * mainRingSize;
+            standby.sizeDelta = Vector2.one * standbyRingSize;
+            standby.SetAsLastSibling();
+            main.SetAsLastSibling();
         }
 
         private static float GaugeHeight(Image image, float width)
