@@ -33,7 +33,12 @@ namespace InkRunner.BlackInkPrototype
         private RawImage blackRing, whiteRing;
         private bool selectedWhite;
         private RectTransform blackGaugeRect, whiteGaugeRect, scoreRoot;
-        private TextMeshProUGUI scoreTitle;
+        public Sprite[] scoreHeadingSprites = new Sprite[0];
+        public Sprite[] scoreDigitSprites = new Sprite[10];
+        [Min(0f)] public float scoreSpriteSpacing = 8f;
+        private readonly List<Image> scoreImages = new List<Image>();
+        private readonly List<Image> digitImages = new List<Image>();
+        private int displayedScore = -1;
         private readonly List<Sprite> gaugeSprites = new List<Sprite>(2);
         private static readonly Color Paper = new Color(0.97f, 0.95f, 0.90f, 0.97f);
         private static readonly Color Ink = new Color(0.13f, 0.12f, 0.11f, 1f);
@@ -49,7 +54,6 @@ namespace InkRunner.BlackInkPrototype
         private TextMeshProUGUI inkColorLabel;
         private TextMeshProUGUI measurements;
         private TextMeshProUGUI stateLabel;
-        private TextMeshProUGUI scoreLabel;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         private TextMeshProUGUI debugRunCaption;
         public void ShowDebugRunning(bool active)
@@ -124,12 +128,23 @@ namespace InkRunner.BlackInkPrototype
             Label("RUN AND DRAW INK", instructions, new Vector2(18f, 12f), new Vector2(210f, 28f),
                 18f, Red, FontStyles.Bold);
             scoreRoot = Rect("Score", canvasObject.transform, Vector2.zero, scoreSize, new Vector2(1f, 1f));
-            scoreTitle = Label("SCORE", scoreRoot, Vector2.zero, Vector2.zero, scoreFontSize, Ink);
-            scoreTitle.name = "Score title";
-            scoreLabel = Label("0", scoreRoot, Vector2.zero, Vector2.zero, scoreFontSize, Ink);
-            scoreLabel.name = "Score value";
-            ConfigureScoreText(scoreTitle, 0f, 0.5f);
-            ConfigureScoreText(scoreLabel, 0.5f, 1f);
+            var scoreLayout = scoreRoot.gameObject.AddComponent<HorizontalLayoutGroup>();
+            scoreLayout.childAlignment = TextAnchor.MiddleRight;
+            scoreLayout.childControlWidth = scoreLayout.childControlHeight = false;
+            scoreLayout.childForceExpandWidth = scoreLayout.childForceExpandHeight = false;
+            scoreLayout.spacing = scoreSpriteSpacing;
+            scoreImages.Clear();
+            digitImages.Clear();
+            foreach (var sprite in scoreHeadingSprites)
+                CreateScoreImage("Score heading", sprite);
+            for (int i = 0; i < 6; i++)
+            {
+                var digit = CreateScoreImage("Score digit " + i, null);
+                digitImages.Add(digit);
+                digit.gameObject.SetActive(false);
+            }
+            displayedScore = -1;
+            ShowSpriteScore(0);
             Label("Left drag draws ink.\nRight-click or press R to switch ink. Refill restores ink.\nReset starts a fresh run.",
                 instructions, new Vector2(18f, 43f), new Vector2(426f, 58f), 16f, Ink);
 
@@ -282,7 +297,7 @@ namespace InkRunner.BlackInkPrototype
             measurements.text = $"BODY  {bodyHeight:0.000} u     |     THICKNESS  {thickness:0.000} u\n" +
                                 $"COST  {costPerUnit:0.0} / u     |     PREVIOUS  {(replace ? "REPLACE" : "KEEP")}\n" +
                                 $"POINTS  {points}     |     STROKES  {strokes}";
-            scoreLabel.text = $"{score:N0}";
+            ShowSpriteScore(score);
             stateLabel.text = state ?? string.Empty;
             feedbackLabel.text = feedback ?? string.Empty;
         }
@@ -355,13 +370,48 @@ namespace InkRunner.BlackInkPrototype
             return image;
         }
 
-        private static void ConfigureScoreText(TextMeshProUGUI text, float left, float right)
+        private Image CreateScoreImage(string name, Sprite sprite)
         {
-            var rect = text.rectTransform;
-            rect.anchorMin = new Vector2(left, 0f);
-            rect.anchorMax = new Vector2(right, 1f);
-            rect.offsetMin = rect.offsetMax = Vector2.zero;
-            text.alignment = TextAlignmentOptions.Center;
+            var rect = Rect(name, scoreRoot, Vector2.zero, Vector2.one);
+            var image = rect.gameObject.AddComponent<Image>();
+            image.sprite = sprite;
+            image.preserveAspect = true;
+            image.raycastTarget = false;
+            scoreImages.Add(image);
+            SizeScoreImage(image);
+            return image;
+        }
+
+        private void SizeScoreImage(Image image)
+        {
+            float aspect = image.sprite ? image.sprite.rect.width / image.sprite.rect.height : 0.7f;
+            if (digitImages.Contains(image))
+            {
+                aspect = 0f;
+                foreach (var digit in scoreDigitSprites)
+                    if (digit) aspect = Mathf.Max(aspect, digit.rect.width / digit.rect.height);
+                if (aspect <= 0f) aspect = 0.7f;
+            }
+            image.rectTransform.sizeDelta = new Vector2(scoreSize.y * aspect, scoreSize.y);
+        }
+
+        private void ShowSpriteScore(int score)
+        {
+            score = Mathf.Clamp(score, 0, 999999);
+            if (displayedScore == score) return;
+            displayedScore = score;
+            string rawDigits = score.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            string digits = rawDigits.PadLeft(6, '0');
+            for (int i = 0; i < digitImages.Count; i++)
+            {
+                var image = digitImages[i];
+                // Keep all six slots in the layout, including invisible leading places.
+                image.gameObject.SetActive(true);
+                image.enabled = i >= 6 - rawDigits.Length;
+                int number = digits[i] - '0';
+                image.sprite = number < scoreDigitSprites.Length ? scoreDigitSprites[number] : null;
+                SizeScoreImage(image);
+            }
         }
 
         private void ApplyLayout()
@@ -377,7 +427,9 @@ namespace InkRunner.BlackInkPrototype
             UpdateRings(selectedWhite);
             scoreRoot.anchoredPosition = scorePosition;
             scoreRoot.sizeDelta = scoreSize;
-            scoreTitle.fontSize = scoreLabel.fontSize = scoreFontSize;
+            var layout = scoreRoot.GetComponent<HorizontalLayoutGroup>();
+            if (layout) layout.spacing = scoreSpriteSpacing;
+            foreach (var image in scoreImages) SizeScoreImage(image);
         }
 
         private static void PlaceGauge(RectTransform rect, Vector2 referencePosition)

@@ -1,4 +1,4 @@
-%YAML 1.1
+﻿%YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
 --- !u!29 &1
 OcclusionCullingSettings:
@@ -1436,6 +1436,21 @@ MonoBehaviour:
   standbyRingPosition: {x: 290, y: 85}
   mainRingSize: 256
   standbyRingSize: 128
+  scoreHeadingSprites:
+  - {fileID: -6907214369538127927, guid: b3c6869db41a4a141bd2bd789116588a, type: 3}
+  - {fileID: 923499591609917074, guid: b3c6869db41a4a141bd2bd789116588a, type: 3}
+  scoreDigitSprites:
+  - {fileID: 5088316998373936774, guid: 9cfb99dfa3c1c734dac008d6b64ce3c9, type: 3}
+  - {fileID: -855298285791758126, guid: d766dff44149d7346aab3049bac36d43, type: 3}
+  - {fileID: 6937817954938267909, guid: 3d5bb418409ba764898c96693d91b107, type: 3}
+  - {fileID: -6470460504253458178, guid: fb4ed088682b17e479837805f5f0e81c, type: 3}
+  - {fileID: -4178046375966092550, guid: e7145f3fc619f9f4d80ae33e17f03192, type: 3}
+  - {fileID: 4130640169021434097, guid: 55ded1064f6c0ca48936a3cdab1de076, type: 3}
+  - {fileID: 3465286685962602723, guid: 80b23975cdd902f4aa1015eb911a4242, type: 3}
+  - {fileID: 7028616704906629411, guid: 7af65b4dddb19d94bb2d1cc8e4ad1956, type: 3}
+  - {fileID: 8288426215254106694, guid: 27e6fd6d107ade748ab0a0537c80087a, type: 3}
+  - {fileID: 4113829005332862926, guid: 094c0fd3bfec0794eab9b083904ee829, type: 3}
+  scoreSpriteSpacing: 8
 --- !u!114 &857206766
 MonoBehaviour:
   m_ObjectHideFlags: 0
