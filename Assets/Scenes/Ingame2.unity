@@ -1,4 +1,4 @@
-﻿%YAML 1.1
+%YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
 --- !u!29 &1
 OcclusionCullingSettings:
@@ -2089,16 +2089,16 @@ MonoBehaviour:
   maximumObstacleHeight: 0.95
   polearmPivotHeight: 1.8
   obstaclePrefabs:
-  - {fileID: 5024063392435679861, guid: 26fd24f342d54064abad4a39986b7e8f, type: 3}
-  - {fileID: 4356537156928722293, guid: 89a3358f86f80d346889d109f4005665, type: 3}
+  - {fileID: 2547046657384121302, guid: 6411b4241468b004dafa28a55b75b859, type: 3}
+  - {fileID: 5157260316757265075, guid: 14c2eb087be94274eb5dd19f45eb372d, type: 3}
   - {fileID: 7442155880910623885, guid: 803f6352867596c4c8c220a6a5023aa9, type: 3}
-  - {fileID: 7287444958179400700, guid: a046961a02997b244a329f6440bd8eba, type: 3}
+  - {fileID: 6750874635881915700, guid: 30a4754ac2e98a8409659c6e4c9b4c6a, type: 3}
   whiteInkCoverageThreshold: 0.6
-  generatedRoot: {fileID: 508283714}
   risingSpearTexture: {fileID: 2800000, guid: a323940c3c9441cda5b7dc7d0b38ca5c, type: 3}
   risingSpearSpeed: 1.5
   risingSpearCooldown: 10
   risingSpearMaterial: {fileID: 2100000, guid: daeedd46562f47729b59da5b3a00ca19, type: 2}
+  generatedRoot: {fileID: 508283714}
 --- !u!4 &1229050246
 Transform:
   m_ObjectHideFlags: 0

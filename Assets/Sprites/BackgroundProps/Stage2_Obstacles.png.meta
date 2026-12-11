@@ -1,0 +1,383 @@
+fileFormatVersion: 2
+guid: c4aa482a00135c7384886f27fa156670
+TextureImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 75
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Stage2_Banner_YinYang
+      rect:
+        serializedVersion: 2
+        x: 16
+        y: 1304
+        width: 366
+        height: 728
+      alignment: 9
+      pivot: {x: 0.5000000000, y: 0.0041208791}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9bbac00bae7c5de3b154756898f4b85b
+      internalID: 21300001
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Stage2_Banner_Cloud
+      rect:
+        serializedVersion: 2
+        x: 398
+        y: 1358
+        width: 371
+        height: 645
+      alignment: 9
+      pivot: {x: 0.5000000000, y: 0.0046511628}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6451c0c3683f5c2e89ccb4931bd195b9
+      internalID: 21300002
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Stage2_Banner_Seal
+      rect:
+        serializedVersion: 2
+        x: 785
+        y: 1326
+        width: 372
+        height: 644
+      alignment: 9
+      pivot: {x: 0.5000000000, y: 0.0046583851}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b7ac252b7d0a5a36850f539d7e9dfb94
+      internalID: 21300003
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Stage2_Banner_Sun
+      rect:
+        serializedVersion: 2
+        x: 1173
+        y: 1508
+        width: 331
+        height: 524
+      alignment: 9
+      pivot: {x: 0.5000000000, y: 0.0057251908}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: db459fab81e958c9a6281c5cba8f280d
+      internalID: 21300004
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Stage2_Stone_Plain
+      rect:
+        serializedVersion: 2
+        x: 16
+        y: 991
+        width: 359
+        height: 291
+      alignment: 9
+      pivot: {x: 0.5000000000, y: 0.0103092784}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 65a72a2f04c550dd8eafbdb42ba72eaa
+      internalID: 21300005
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Stage2_Stone_RedBand
+      rect:
+        serializedVersion: 2
+        x: 391
+        y: 1096
+        width: 276
+        height: 186
+      alignment: 9
+      pivot: {x: 0.5000000000, y: 0.0161290323}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 38f23624b57d5ab3b66db78583e4fe24
+      internalID: 21300006
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Stage2_Stele_Curse
+      rect:
+        serializedVersion: 2
+        x: 683
+        y: 966
+        width: 241
+        height: 316
+      alignment: 9
+      pivot: {x: 0.5000000000, y: 0.0094936709}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f409c748d329574081dd5f954ace13bd
+      internalID: 21300007
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Stage2_Stele_Tortoise
+      rect:
+        serializedVersion: 2
+        x: 940
+        y: 968
+        width: 302
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5000000000, y: 0.0095541401}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2df760b6626f574d96c37f78781d999e
+      internalID: 21300008
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Stage2_Lantern_Barrel
+      rect:
+        serializedVersion: 2
+        x: 16
+        y: 336
+        width: 257
+        height: 602
+      alignment: 9
+      pivot: {x: 0.5000000000, y: 0.9950166113}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 96ee6178c29c59989a15679bce4d9e28
+      internalID: 21300009
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Stage2_Lantern_Round
+      rect:
+        serializedVersion: 2
+        x: 289
+        y: 342
+        width: 355
+        height: 596
+      alignment: 9
+      pivot: {x: 0.5000000000, y: 0.9949664430}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 57e5d8b41fff5277b0de3f4f3354ba43
+      internalID: 21300010
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Stage2_Lantern_Double
+      rect:
+        serializedVersion: 2
+        x: 660
+        y: 342
+        width: 284
+        height: 596
+      alignment: 9
+      pivot: {x: 0.5000000000, y: 0.9949664430}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5a32ef1f60ae5385840d8a9aa438cb81
+      internalID: 21300011
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: cd6552f9f0c257bcae59ba63582266ee
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Stage2_Banner_YinYang: 21300001
+      Stage2_Banner_Cloud: 21300002
+      Stage2_Banner_Seal: 21300003
+      Stage2_Banner_Sun: 21300004
+      Stage2_Stone_Plain: 21300005
+      Stage2_Stone_RedBand: 21300006
+      Stage2_Stele_Curse: 21300007
+      Stage2_Stele_Tortoise: 21300008
+      Stage2_Lantern_Barrel: 21300009
+      Stage2_Lantern_Round: 21300010
+      Stage2_Lantern_Double: 21300011
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
