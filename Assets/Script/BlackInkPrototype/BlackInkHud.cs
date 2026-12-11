@@ -16,10 +16,10 @@ namespace InkRunner.BlackInkPrototype
         [Header("Ingame layout (1920 x 1080)")]
         public Texture2D blackGaugeTexture;
         public Texture2D whiteGaugeTexture;
-        public Vector2 gaugePosition = new Vector2(960f, 970f);
+        public Vector2 gaugePosition = new Vector2(40f, 1040f);
         [Min(1f)] public float gaugeWidth = 1000f;
-        [Min(1f)] public float gaugeHeight = 70f;
-        [Min(0f)] public float gaugeGap = 20f;
+        [Min(1f)] public float gaugeHeight = 60f;
+        [Min(0f)] public float gaugeGap = 10f;
         public Vector2 scorePosition = new Vector2(-30f, -30f);
         public Vector2 scoreSize = new Vector2(460f, 70f);
         [Min(1f)] public float scoreFontSize = 44f;
@@ -32,6 +32,16 @@ namespace InkRunner.BlackInkPrototype
         public float standbyRingSize = 128f;
         private RawImage blackRing, whiteRing;
         private bool selectedWhite;
+        [Header("Wind inventory UI")]
+        public Sprite windIconSprite;
+        public Vector2 windUIPosition = new Vector2(-40f, 10f);
+        public Vector2 windUISize = new Vector2(260f, 128f);
+        public float windIconSize = 128f;
+        public float windDigitHeight = 56f;
+        private RectTransform windRoot;
+        private Image windIcon;
+        private readonly List<Image> windDigits = new List<Image>(2);
+        private int displayedWind = -1;
         private RectTransform blackGaugeRect, whiteGaugeRect, scoreRoot;
         public Sprite[] scoreHeadingSprites = new Sprite[0];
         public Sprite[] scoreDigitSprites = new Sprite[10];
@@ -156,6 +166,7 @@ namespace InkRunner.BlackInkPrototype
             blackRing = BuildRing("Black ink selection", canvasObject.transform, blackRingTexture);
             whiteRing = BuildRing("White ink selection", canvasObject.transform, whiteRingTexture);
             UpdateRings(false);
+            BuildWindUI(canvasObject.transform);
             ApplyLayout();
             BuildDeathVignette(canvasObject.transform);
             BuildPolearmWarning(canvasObject.transform);
@@ -234,6 +245,12 @@ namespace InkRunner.BlackInkPrototype
             polearmMark.outlineColor = new Color32(95, 17, 27, 255);
             polearmMark.outlineWidth = 0.19f;
             ShowPolearmWarning(-1f);
+        }
+
+        internal void BlowAwayWarning(float seconds)
+        {
+            WindUsePresentation.FadeWarning(polearmMark, seconds, 150f);
+            WindUsePresentation.FadeWarning(polearmGlow, seconds, 150f);
         }
 
         internal void ShowPolearmWarning(float elapsed)
@@ -409,6 +426,66 @@ namespace InkRunner.BlackInkPrototype
             LayoutScoreSprites();
         }
 
+        private void BuildWindUI(Transform canvas)
+        {
+            windRoot = Rect("Wind inventory", canvas, Vector2.zero, windUISize, new Vector2(1f, 0f));
+            windDigits.Clear();
+            windIcon = Rect("Wind icon", windRoot, Vector2.zero, Vector2.one).gameObject.AddComponent<Image>();
+            windIcon.sprite = windIconSprite;
+            windIcon.preserveAspect = true;
+            windIcon.raycastTarget = false;
+            for (int i = 0; i < 2; i++)
+            {
+                var digit = Rect("Wind count " + i, windRoot, Vector2.zero, Vector2.one).gameObject.AddComponent<Image>();
+                digit.preserveAspect = true;
+                digit.raycastTarget = false;
+                windDigits.Add(digit);
+            }
+            displayedWind = -1;
+            PresentWind(0);
+        }
+
+        public void PresentWind(int count)
+        {
+            if (!windRoot) return;
+            count = Mathf.Clamp(count, 0, 99);
+            if (displayedWind == count) return;
+            displayedWind = count;
+            string digits = count.ToString("D2", System.Globalization.CultureInfo.InvariantCulture);
+            for (int i = 0; i < 2; i++)
+            {
+                int number = digits[i] - '0';
+                windDigits[i].sprite = number < scoreDigitSprites.Length ? scoreDigitSprites[number] : null;
+                windDigits[i].enabled = i != 0 || count >= 10;
+            }
+            LayoutWindUI();
+        }
+
+        private void LayoutWindUI()
+        {
+            if (!windRoot) return;
+            windRoot.anchoredPosition = windUIPosition;
+            windRoot.sizeDelta = windUISize;
+            var icon = windIcon.rectTransform;
+            icon.anchorMin = icon.anchorMax = icon.pivot = new Vector2(0f, 0.5f);
+            icon.anchoredPosition = Vector2.zero;
+            icon.sizeDelta = Vector2.one * windIconSize;
+            float aspect = 0.7f;
+            foreach (var sprite in scoreDigitSprites) if (sprite) aspect = Mathf.Max(aspect, sprite.rect.width / sprite.rect.height);
+            float width = windDigitHeight * aspect;
+            int first = displayedWind >= 10 ? 0 : 1;
+            int places = 2 - first;
+            float contentWidth = windIconSize + 14f + places * width + (places - 1) * 6f;
+            float start = (windUISize.x - contentWidth) * 0.5f;
+            icon.anchoredPosition = new Vector2(start, 0f);
+            for (int i = 0; i < windDigits.Count; i++)
+            {
+                var rect = windDigits[i].rectTransform;
+                rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0f, 0.5f);
+                rect.anchoredPosition = new Vector2(start + windIconSize + 14f + (i - first) * (width + 6f), 0f);
+                rect.sizeDelta = new Vector2(width, windDigitHeight);
+            }
+        }
         private void LayoutScoreSprites()
         {
             if (!scoreRoot || scoreImages.Count == 0) return;
@@ -447,15 +524,15 @@ namespace InkRunner.BlackInkPrototype
             UpdateRings(selectedWhite);
             scoreRoot.anchoredPosition = scorePosition;
             scoreRoot.sizeDelta = scoreSize;
+            LayoutWindUI();
             LayoutScoreSprites();
         }
 
         private static void PlaceGauge(RectTransform rect, Vector2 referencePosition)
         {
-            rect.anchorMin = rect.anchorMax = new Vector2(referencePosition.x / 1920f,
-                1f - referencePosition.y / 1080f);
-            rect.pivot = new Vector2(0.5f, 0.5f);
-            rect.anchoredPosition = Vector2.zero;
+            rect.anchorMin = rect.anchorMax = Vector2.zero;
+            rect.pivot = new Vector2(0f, 0.5f);
+            rect.anchoredPosition = new Vector2(referencePosition.x, 1080f - referencePosition.y);
         }
 
         private static RawImage BuildRing(string name, Transform canvas, Texture2D texture)
