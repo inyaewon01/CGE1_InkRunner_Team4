@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Serialization;
@@ -115,6 +115,12 @@ namespace InkRunner.BlackInkPrototype
             if (State != TrialState.Running || WindCount <= 0 || !endlessWorld ||
                 (sceneCharacter && sceneCharacter.IsDead)) return;
             WindCount--;
+            if (hud && endlessWorld.PolearmWarningTime >= 0f)
+            {
+                Vector2 warning = endlessWorld.PolearmWarningViewport;
+                if (warning.x >= 0f && warning.x <= 1f && warning.y >= 0f && warning.y <= 1f)
+                    hud.BlowAwayWarning(endlessWorld.windRemovalDuration);
+            }
             endlessWorld.ClearVisibleObstacles();
             if (hud) hud.PresentWind(WindCount);
             UpdateHud();

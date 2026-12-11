@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 
 namespace InkRunner.BlackInkPrototype
@@ -70,6 +70,16 @@ namespace InkRunner.BlackInkPrototype
         public Sprite windItemSprite;
         public Vector2 windItemSize = new Vector2(0.5f, 0.5f);
         [Min(1)] public int windPlatformInterval = 4;
+
+        [Header("Wind use presentation")]
+        public Texture2D windEffectAtlas;
+        public AudioClip windUseSound;
+        [Min(0.05f)] public float windEffectDuration = 1.2f;
+        [Min(1f)] public float windAnimationFPS = 21.6667f;
+        public float windScreenTravel = 2600f;
+        [Range(0f, 1f)] public float windOpacity = 0.3f;
+        [Min(0.01f)] public float windRemovalDuration = 0.3f;
+        public float windObstacleDrift = 0.5f;
 
         private int ObstacleVariantCount => Mathf.Max(obstacleSprites.Length, obstaclePrefabs != null ? obstaclePrefabs.Length : 0);
 
@@ -303,23 +313,30 @@ namespace InkRunner.BlackInkPrototype
         internal void ClearVisibleObstacles()
         {
             if (!worldCamera) return;
+            WindUsePresentation.Play(generatedRoot, worldCamera, windEffectAtlas, windUseSound,
+                windEffectDuration, windAnimationFPS, windScreenTravel, windOpacity);
             var planes = GeometryUtility.CalculateFrustumPlanes(worldCamera);
             // A visible warning owns its future attack; cancel the encounter, not just its UI.
             if (activePolearm != null && activePolearm.sweep.WarningTime >= 0f)
             {
                 Vector2 warning = activePolearm.sweep.WarningPosition;
                 if (warning.x >= 0f && warning.x <= 1f && warning.y >= 0f && warning.y <= 1f)
+                {
+                    WindUsePresentation.FadeObstacle(activePolearm.obstacle, generatedRoot, windRemovalDuration, windObstacleDrift);
                     CancelPolearm();
+                }
             }
             foreach (var platform in platforms)
             {
                 if (!platform.hasObstacle || !VisibleObstacle(platform.obstacle, planes)) continue;
+                WindUsePresentation.FadeObstacle(platform.obstacle, generatedRoot, windRemovalDuration, windObstacleDrift);
                 if (platform == activePolearm) CancelPolearm();
                 else RemovePlatformObstacle(platform);
             }
             foreach (var flying in flyingObstacles)
             {
                 if (!VisibleObstacle(flying, planes)) continue;
+                WindUsePresentation.FadeObstacle(flying, generatedRoot, windRemovalDuration, windObstacleDrift);
                 ClearMovingObstacle(flying);
             }
             // Also cover authored hazards outside the world's generated lists.
@@ -328,6 +345,7 @@ namespace InkRunner.BlackInkPrototype
                 if (!(behaviour is Obstacle) && !(behaviour is ObstacleKinematic) &&
                     !(behaviour is InkRunner.Character.InkRunnerObstacle)) continue;
                 if (behaviour.gameObject.scene != gameObject.scene || !VisibleObstacle(behaviour.gameObject, planes)) continue;
+                WindUsePresentation.FadeObstacle(behaviour.gameObject, generatedRoot, windRemovalDuration, windObstacleDrift);
                 ClearMovingObstacle(behaviour.gameObject);
             }
         }

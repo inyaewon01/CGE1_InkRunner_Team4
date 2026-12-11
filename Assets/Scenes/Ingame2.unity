@@ -1,4 +1,4 @@
-%YAML 1.1
+﻿%YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
 --- !u!29 &1
 OcclusionCullingSettings:
@@ -2107,6 +2107,14 @@ MonoBehaviour:
   windItemSprite: {fileID: 21300000, guid: c08a0256a2214a1bbd525d7c26bd52af, type: 3}
   windItemSize: {x: 0.5, y: 0.5}
   windPlatformInterval: 4
+  windEffectAtlas: {fileID: 2800000, guid: 0fccc53fbf66456d902aeeea502a87b6, type: 3}
+  windUseSound: {fileID: 8300000, guid: 34b622bc338a4965a15e42f4acbd467a, type: 3}
+  windEffectDuration: 1.2
+  windAnimationFPS: 21.6667
+  windScreenTravel: 2600
+  windOpacity: 0.3
+  windRemovalDuration: 0.3
+  windObstacleDrift: 0.5
 --- !u!4 &1229050246
 Transform:
   m_ObjectHideFlags: 0

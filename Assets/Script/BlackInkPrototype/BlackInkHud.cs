@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
@@ -245,6 +245,12 @@ namespace InkRunner.BlackInkPrototype
             polearmMark.outlineColor = new Color32(95, 17, 27, 255);
             polearmMark.outlineWidth = 0.19f;
             ShowPolearmWarning(-1f);
+        }
+
+        internal void BlowAwayWarning(float seconds)
+        {
+            WindUsePresentation.FadeWarning(polearmMark, seconds, 150f);
+            WindUsePresentation.FadeWarning(polearmGlow, seconds, 150f);
         }
 
         internal void ShowPolearmWarning(float elapsed)
