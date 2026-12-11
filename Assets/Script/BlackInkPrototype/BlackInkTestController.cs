@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Serialization;
@@ -99,6 +99,26 @@ namespace InkRunner.BlackInkPrototype
         public TrialState State { get; private set; }
         private const double PointsPerSecond = 52.5;
         private const double WhiteStrokeLifetime = 2.0;
+        [Header("Wind inventory")]
+        [Range(1, 99)] public int maximumWind = 99;
+        public int WindCount { get; private set; }
+        public bool TryCollectWind()
+        {
+            if (State != TrialState.Running || WindCount >= Mathf.Clamp(maximumWind, 1, 99) ||
+                (sceneCharacter && sceneCharacter.IsDead)) return false;
+            WindCount++;
+            if (hud) hud.PresentWind(WindCount);
+            return true;
+        }
+        private void TryUseWind()
+        {
+            if (State != TrialState.Running || WindCount <= 0 || !endlessWorld ||
+                (sceneCharacter && sceneCharacter.IsDead)) return;
+            WindCount--;
+            endlessWorld.ClearVisibleObstacles();
+            if (hud) hud.PresentWind(WindCount);
+            UpdateHud();
+        }
         private double earnedPoints;
         public int Score => (int)earnedPoints;
         private int obstacleBonus;
@@ -133,6 +153,7 @@ namespace InkRunner.BlackInkPrototype
         {
             public string destination;
             public double score;
+            public int windCount;
             public int obstacleBonus;
             public bool white;
             public float blackInk, whiteInk;
@@ -346,6 +367,7 @@ namespace InkRunner.BlackInkPrototype
                 if (Keyboard.current?.f5Key.wasPressedThisFrame == true)
                     SetDebugRunning(!DebugRunning);
 #endif
+                if (Keyboard.current?.cKey.wasPressedThisFrame == true) TryUseWind();
                 Mouse mouse = Mouse.current;
                 bool switchInk = Keyboard.current?.rKey.wasPressedThisFrame == true ||
                                  mouse?.rightButton.wasPressedThisFrame == true;
@@ -363,6 +385,7 @@ namespace InkRunner.BlackInkPrototype
             {
                 destination = destination,
                 score = earnedPoints,
+                windCount = WindCount,
                 obstacleBonus = this.obstacleBonus,
                 white = whiteInk,
                 blackInk = BlackInk,
@@ -961,6 +984,7 @@ namespace InkRunner.BlackInkPrototype
                 State == TrialState.Failed ? (!string.IsNullOrEmpty(failureReason) ? $"GAME OVER  / {failureReason} - press Reset" : "GAME OVER  / press Reset to retry") : "CROSSED  / test complete";
             float warningTime = endlessWorld ? endlessWorld.PolearmWarningTime : -1f;
             if (hud) hud.ShowPolearmWarning(warningTime);
+            if (hud) hud.PresentWind(WindCount);
             string hint = warningTime >= 0f
                 ? "POLEARM  /  Draw WHITE ink across the ! or the blade." : feedback;
             if (hud) hud.Present(BlackInk, maximumInk, characterBodyHeight, Thickness, costPerUnit,
@@ -1279,6 +1303,7 @@ namespace InkRunner.BlackInkPrototype
             }
             runningOffscreen = false;
             earnedPoints = continuation?.score ?? 0;
+            WindCount = Mathf.Clamp(continuation?.windCount ?? 0, 0, Mathf.Clamp(maximumWind, 1, 99));
             obstacleBonus = continuation?.obstacleBonus ?? 0;
             ResetStageSpeed(gameObject.scene.name);
             LastRunScore = 0;
