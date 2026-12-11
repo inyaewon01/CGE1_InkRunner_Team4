@@ -28,12 +28,30 @@ public class ScoreUIManager : MonoBehaviour
     [SerializeField] private Sprite secondStagePanorama;
     [SerializeField] private Sprite thirdStagePanorama;
 
+    [Header("Score Portrait")]
+    [SerializeField] private Image resultPortrait;
+    [SerializeField] private Sprite lowBlackPortrait;
+    [SerializeField] private Sprite lowWhitePortrait;
+    [SerializeField] private Sprite highBlackPortrait;
+    [SerializeField] private Sprite highWhitePortrait;
+
     private bool isTransitioning = false;
 
     private void Awake()
     {
         ApplyStagePanorama();
+        ApplyResultPortrait();
         RegisterButtonEvents();
+    }
+
+    private void ApplyResultPortrait()
+    {
+        if (!resultPortrait) return;
+
+        bool white = InkRunner.BlackInkPrototype.BlackInkTestController.LastRunWasWhite;
+        resultPortrait.sprite = InkRunner.BlackInkPrototype.BlackInkTestController.LastRunScore > 30000
+            ? (white ? highWhitePortrait : highBlackPortrait)
+            : (white ? lowWhitePortrait : lowBlackPortrait);
     }
 
     private void ApplyStagePanorama()
