@@ -1436,8 +1436,7 @@ MonoBehaviour:
   windIconSize: 128
   windDigitHeight: 56
   scoreHeadingSprites:
-  - {fileID: -6907214369538127927, guid: b3c6869db41a4a141bd2bd789116588a, type: 3}
-  - {fileID: 923499591609917074, guid: b3c6869db41a4a141bd2bd789116588a, type: 3}
+  - {fileID: 21300000, guid: b3c6869db41a4a141bd2bd789116588a, type: 3}
   scoreDigitSprites:
   - {fileID: 5088316998373936774, guid: 9cfb99dfa3c1c734dac008d6b64ce3c9, type: 3}
   - {fileID: -855298285791758126, guid: d766dff44149d7346aab3049bac36d43, type: 3}
