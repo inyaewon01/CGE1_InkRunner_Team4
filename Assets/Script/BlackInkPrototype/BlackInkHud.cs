@@ -398,6 +398,7 @@ namespace InkRunner.BlackInkPrototype
         {
             countdownRoot = Rect("Start countdown", canvas, Vector2.zero, countdownSize, new Vector2(0.5f, 0.5f));
             var imageRect = Rect("Countdown animation", countdownRoot, Vector2.zero, Vector2.zero);
+            imageRect.pivot = new Vector2(0.5f, 0.5f);
             imageRect.anchorMin = Vector2.zero;
             imageRect.anchorMax = Vector2.one;
             imageRect.offsetMin = imageRect.offsetMax = Vector2.zero;
