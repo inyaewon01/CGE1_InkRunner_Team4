@@ -16,10 +16,10 @@ namespace InkRunner.BlackInkPrototype
         [Header("Ingame layout (1920 x 1080)")]
         public Texture2D blackGaugeTexture;
         public Texture2D whiteGaugeTexture;
-        public Vector2 gaugePosition = new Vector2(40f, 970f);
+        public Vector2 gaugePosition = new Vector2(40f, 1040f);
         [Min(1f)] public float gaugeWidth = 1000f;
-        [Min(1f)] public float gaugeHeight = 70f;
-        [Min(0f)] public float gaugeGap = 20f;
+        [Min(1f)] public float gaugeHeight = 60f;
+        [Min(0f)] public float gaugeGap = 10f;
         public Vector2 scorePosition = new Vector2(-30f, -30f);
         public Vector2 scoreSize = new Vector2(460f, 70f);
         [Min(1f)] public float scoreFontSize = 44f;
@@ -34,9 +34,9 @@ namespace InkRunner.BlackInkPrototype
         private bool selectedWhite;
         [Header("Wind inventory UI")]
         public Sprite windIconSprite;
-        public Vector2 windUIPosition = new Vector2(-40f, 40f);
-        public Vector2 windUISize = new Vector2(240f, 96f);
-        public float windIconSize = 96f;
+        public Vector2 windUIPosition = new Vector2(-40f, 10f);
+        public Vector2 windUISize = new Vector2(260f, 128f);
+        public float windIconSize = 128f;
         public float windDigitHeight = 56f;
         private RectTransform windRoot;
         private Image windIcon;
@@ -452,6 +452,7 @@ namespace InkRunner.BlackInkPrototype
                 windDigits[i].sprite = number < scoreDigitSprites.Length ? scoreDigitSprites[number] : null;
                 windDigits[i].enabled = i != 0 || count >= 10;
             }
+            LayoutWindUI();
         }
 
         private void LayoutWindUI()
@@ -466,11 +467,16 @@ namespace InkRunner.BlackInkPrototype
             float aspect = 0.7f;
             foreach (var sprite in scoreDigitSprites) if (sprite) aspect = Mathf.Max(aspect, sprite.rect.width / sprite.rect.height);
             float width = windDigitHeight * aspect;
+            int first = displayedWind >= 10 ? 0 : 1;
+            int places = 2 - first;
+            float contentWidth = windIconSize + 14f + places * width + (places - 1) * 6f;
+            float start = (windUISize.x - contentWidth) * 0.5f;
+            icon.anchoredPosition = new Vector2(start, 0f);
             for (int i = 0; i < windDigits.Count; i++)
             {
                 var rect = windDigits[i].rectTransform;
-                rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(1f, 0.5f);
-                rect.anchoredPosition = new Vector2(-(1 - i) * (width + 6f), 0f);
+                rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0f, 0.5f);
+                rect.anchoredPosition = new Vector2(start + windIconSize + 14f + (i - first) * (width + 6f), 0f);
                 rect.sizeDelta = new Vector2(width, windDigitHeight);
             }
         }

@@ -68,7 +68,7 @@ namespace InkRunner.BlackInkPrototype
 
         [Header("Wind pickups")]
         public Sprite windItemSprite;
-        public Vector2 windItemSize = new Vector2(0.3f, 0.3f);
+        public Vector2 windItemSize = new Vector2(0.5f, 0.5f);
         [Min(1)] public int windPlatformInterval = 4;
 
         private int ObstacleVariantCount => Mathf.Max(obstacleSprites.Length, obstaclePrefabs != null ? obstaclePrefabs.Length : 0);
