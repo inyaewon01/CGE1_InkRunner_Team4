@@ -1430,6 +1430,11 @@ MonoBehaviour:
   standbyRingPosition: {x: 230, y: 165}
   mainRingSize: 200
   standbyRingSize: 100
+  windIconSprite: {fileID: 21300000, guid: c08a0256a2214a1bbd525d7c26bd52af, type: 3}
+  windUIPosition: {x: -40, y: 10}
+  windUISize: {x: 260, y: 128}
+  windIconSize: 128
+  windDigitHeight: 56
   scoreHeadingSprites:
   - {fileID: -6907214369538127927, guid: b3c6869db41a4a141bd2bd789116588a, type: 3}
   - {fileID: 923499591609917074, guid: b3c6869db41a4a141bd2bd789116588a, type: 3}
@@ -1445,11 +1450,6 @@ MonoBehaviour:
   - {fileID: 8288426215254106694, guid: 27e6fd6d107ade748ab0a0537c80087a, type: 3}
   - {fileID: 4113829005332862926, guid: 094c0fd3bfec0794eab9b083904ee829, type: 3}
   scoreSpriteSpacing: 8
-  windIconSprite: {fileID: 21300000, guid: c08a0256a2214a1bbd525d7c26bd52af, type: 3}
-  windUIPosition: {x: -40, y: 10}
-  windUISize: {x: 260, y: 128}
-  windIconSize: 128
-  windDigitHeight: 56
 --- !u!114 &857206766
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1498,8 +1498,12 @@ MonoBehaviour:
   minimumPointSpacingRatio: 0.015625002
   minimumStrokeLength: 0.1
   clearPreviousOnNewStroke: 0
+  inkSlopeSampleRatio: 0.15
   preparationSeconds: 3
   runSpeed: 1.8
+  maximumRunMultiplier: 1.5
+  thirdStageMaximumRunMultiplier: 2
+  secondsToMaximumSpeed: 120
   platformGap: 0
   maximumSlope: 55
   maximumStepRatio: 0.6
@@ -1518,6 +1522,7 @@ MonoBehaviour:
   maximumPoints: 2048
   maximumSegments: 1984
   maximumStrokes: 64
+  maximumWind: 99
 --- !u!4 &857206767
 Transform:
   m_ObjectHideFlags: 0
@@ -1575,6 +1580,8 @@ MonoBehaviour:
   parallax: 1.12
   sortingOrder: 20
   rearSortingOrder: -5
+  viewportHeightRange: {x: 0.12, y: 0.82}
+  viewportWidthRange: {x: 0.22, y: 0.4}
 --- !u!4 &873142893
 Transform:
   m_ObjectHideFlags: 0
@@ -1823,12 +1830,11 @@ MonoBehaviour:
   - {fileID: 4920677723811991809, guid: 601db22ec03f4454aaabb7bd84022da5, type: 3}
   - {fileID: 4129562594180483348, guid: 36e36c40e79bc464299ff59192f596aa, type: 3}
   - {fileID: 5158821858061767022, guid: bf5f518eba252334496e9a8e0184589f, type: 3}
-  spawnAheadDistance: 25
   minSpacing: 1
   maxSpacing: 4
-  minY: -5
-  maxY: 4
-  cleanupDistance: 15
+  maximumHeight: 2.3
+  maximumViewHeight: 0.4
+  maximumDeckWidth: 0.82
 --- !u!4 &1092384228
 Transform:
   m_ObjectHideFlags: 0
@@ -2164,7 +2170,11 @@ MonoBehaviour:
   - {fileID: 7442155880910623885, guid: 803f6352867596c4c8c220a6a5023aa9, type: 3}
   - {fileID: 7287444958179400700, guid: a046961a02997b244a329f6440bd8eba, type: 3}
   whiteInkCoverageThreshold: 0.6
-  generatedRoot: {fileID: 508283714}
+  risingSpearTexture: {fileID: 0}
+  risingSpearSpeed: 1.5
+  risingSpearCooldown: 10
+  risingSpearMaterial: {fileID: 0}
+  fallingEaveFrames: []
   windItemSprite: {fileID: 21300000, guid: c08a0256a2214a1bbd525d7c26bd52af, type: 3}
   windItemSize: {x: 0.5, y: 0.5}
   windPlatformInterval: 4
@@ -2176,6 +2186,7 @@ MonoBehaviour:
   windOpacity: 0.3
   windRemovalDuration: 0.3
   windObstacleDrift: 0.5
+  generatedRoot: {fileID: 508283714}
 --- !u!4 &1229050246
 Transform:
   m_ObjectHideFlags: 0
