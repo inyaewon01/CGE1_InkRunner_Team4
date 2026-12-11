@@ -589,6 +589,16 @@ namespace InkRunner.BlackInkPrototype
                 ResetStuckTimer();
                 return false;
             }
+            // Give genuine climbing progress a fresh interval. Keep the new height as
+            // a high-water mark so falling back and returning to it cannot reset again.
+            if (character.position.y >= stuckCheckpointY + characterBodyHeight * 0.15f)
+            {
+                stuckCheckpointY = character.position.y;
+                stuckCheckpointX = Mathf.Max(stuckCheckpointX, character.position.x);
+                stuckElapsed = 0f;
+                stuckClearElapsed = 0f;
+                return false;
+            }
             if (!obstructed)
             {
                 // Brief contact loss during the same wobble pauses, rather than clears, the timer.
