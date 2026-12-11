@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
@@ -14,23 +14,18 @@ namespace InkRunner.BlackInkPrototype
         [Tooltip("Serialized by the test scene so the UI shader also remains available in a player build.")]
         public Shader gaugeShader;
         [Header("Ingame layout (1920 x 1080)")]
-        public Texture2D blackGaugeTexture;
-        public Texture2D whiteGaugeTexture;
-        public Vector2 gaugePosition = new Vector2(40f, 1040f);
-        [Min(1f)] public float gaugeWidth = 1000f;
-        [Min(1f)] public float gaugeHeight = 60f;
-        [Min(0f)] public float gaugeGap = 10f;
         public Vector2 scorePosition = new Vector2(-30f, -30f);
         public Vector2 scoreSize = new Vector2(460f, 70f);
         [Min(1f)] public float scoreFontSize = 44f;
         [Header("Ink selection rings")]
         public Texture2D blackRingTexture;
         public Texture2D whiteRingTexture;
-        public Vector2 mainRingPosition = new Vector2(150f, 150f);
-        public Vector2 standbyRingPosition = new Vector2(290f, 85f);
-        public float mainRingSize = 256f;
-        public float standbyRingSize = 128f;
-        private RawImage blackRing, whiteRing;
+        public Vector2 mainRingPosition = new Vector2(120f, 120f);
+        public Vector2 standbyRingPosition = new Vector2(230f, 165f);
+        public float mainRingSize = 200f;
+        public float standbyRingSize = 100f;
+        private Image blackRing, whiteRing;
+        private RectTransform blackRingRoot, whiteRingRoot;
         private bool selectedWhite;
         [Header("Wind inventory UI")]
         public Sprite windIconSprite;
@@ -42,7 +37,7 @@ namespace InkRunner.BlackInkPrototype
         private Image windIcon;
         private readonly List<Image> windDigits = new List<Image>(2);
         private int displayedWind = -1;
-        private RectTransform blackGaugeRect, whiteGaugeRect, scoreRoot;
+        private RectTransform scoreRoot;
         public Sprite[] scoreHeadingSprites = new Sprite[0];
         public Sprite[] scoreDigitSprites = new Sprite[10];
         [Min(0f)] public float scoreSpriteSpacing = 8f;
@@ -57,8 +52,6 @@ namespace InkRunner.BlackInkPrototype
         private readonly List<RectTransform> blockingRects = new List<RectTransform>(4);
         private Canvas hudCanvas;
         private GraphicRaycaster raycaster;
-        private Image fillMask;
-        private Image whiteFillMask;
         private TextMeshProUGUI inkReadout;
         private TextMeshProUGUI whiteInkReadout;
         private TextMeshProUGUI inkColorLabel;
@@ -114,10 +107,8 @@ namespace InkRunner.BlackInkPrototype
             inkColorLabel = Label("", panel, new Vector2(405f, 12f), new Vector2(121f, 25f),
                 18f, Red, FontStyles.Bold);
             inkColorLabel.alignment = TextAlignmentOptions.TopRight;
-            fillMask = BuildGauge((RectTransform)canvasObject.transform, blackGaugeTexture, false);
             inkReadout = Label("", panel, new Vector2(22f, 100f), new Vector2(504f, 27f), 18f, Ink,
                 FontStyles.Bold);
-            whiteFillMask = BuildGauge((RectTransform)canvasObject.transform, whiteGaugeTexture, true);
             whiteInkReadout = Label("", panel, new Vector2(22f, 189f), new Vector2(504f, 27f), 18f, Ink,
                 FontStyles.Bold);
             measurements = Label("", panel, new Vector2(22f, 222f), new Vector2(504f, 64f), 16f, Ink);
@@ -163,8 +154,8 @@ namespace InkRunner.BlackInkPrototype
             panel.gameObject.SetActive(false);
             instructions.gameObject.SetActive(false);
             status.gameObject.SetActive(false);
-            blackRing = BuildRing("Black ink selection", canvasObject.transform, blackRingTexture);
-            whiteRing = BuildRing("White ink selection", canvasObject.transform, whiteRingTexture);
+            blackRing = BuildRing("Black ink gauge", canvasObject.transform, blackRingTexture, out blackRingRoot);
+            whiteRing = BuildRing("White ink gauge", canvasObject.transform, whiteRingTexture, out whiteRingRoot);
             UpdateRings(false);
             BuildWindUI(canvasObject.transform);
             ApplyLayout();
@@ -296,12 +287,12 @@ namespace InkRunner.BlackInkPrototype
             lastStrokes = strokes;
             float value = Mathf.Clamp(current, 0f, Mathf.Max(0f, maximum));
             float fraction = maximum > 0f ? Mathf.Clamp01(value / maximum) : 0f;
-            fillMask.fillAmount = fraction;
+            blackRing.fillAmount = fraction;
             float availableLength = costPerUnit > 0f ? value / costPerUnit : 0f;
             inkReadout.text = $"BLACK  {value:0.0} / {Mathf.Max(0f, maximum):0.0}   |   {availableLength:0.00} u available";
             float whiteValue = Mathf.Clamp(whiteCurrent, 0f, Mathf.Max(0f, whiteMaximum));
             float whiteFraction = whiteMaximum > 0f ? Mathf.Clamp01(whiteValue / whiteMaximum) : 0f;
-            whiteFillMask.fillAmount = whiteFraction;
+            whiteRing.fillAmount = whiteFraction;
             float whiteAvailableLength = whiteCostPerUnit > 0f ? whiteValue / whiteCostPerUnit : 0f;
             whiteInkReadout.text = $"WHITE  {whiteValue:0.0} / {Mathf.Max(0f, whiteMaximum):0.0}   |   {whiteAvailableLength:0.00} u available";
             inkColorLabel.text = inkColor;
@@ -344,42 +335,6 @@ namespace InkRunner.BlackInkPrototype
                     RectTransformUtility.RectangleContainsScreenPoint(rect, screenPoint, null))
                     return true;
             return false;
-        }
-
-        private Image BuildGauge(RectTransform canvas, Texture2D source, bool white)
-        {
-            var gauge = Rect((white ? "White" : "Black") + " ink gauge", canvas,
-                Vector2.zero, Vector2.one, new Vector2(0.5f, 0f));
-            if (white) whiteGaugeRect = gauge; else blackGaugeRect = gauge;
-            // Use only the single long stroke at the bottom left, excluding adjacent atlas pieces.
-            Sprite sprite = null;
-            if (source)
-            {
-                sprite = Sprite.Create(source, new UnityEngine.Rect(0f, source.height * (20f / 288f),
-                    source.width * (506f / 1024f), source.height * (55f / 288f)),
-                    new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
-                gaugeSprites.Add(sprite);
-            }
-            CreateGaugeImage("Background (20%)", gauge, sprite, 0.2f);
-            var fill = CreateGaugeImage("Remaining (100%)", gauge, sprite, 1f);
-            fill.type = Image.Type.Filled;
-            fill.fillMethod = Image.FillMethod.Horizontal;
-            fill.fillOrigin = (int)Image.OriginHorizontal.Left;
-            fill.fillAmount = 1f;
-            return fill;
-        }
-
-        private static Image CreateGaugeImage(string name, RectTransform parent, Sprite sprite, float alpha)
-        {
-            var rect = Rect(name, parent, Vector2.zero, Vector2.zero);
-            rect.anchorMin = Vector2.zero;
-            rect.anchorMax = Vector2.one;
-            rect.offsetMin = rect.offsetMax = Vector2.zero;
-            var image = rect.gameObject.AddComponent<Image>();
-            image.sprite = sprite;
-            image.color = new Color(1f, 1f, 1f, alpha);
-            image.raycastTarget = false;
-            return image;
         }
 
         private Image CreateScoreImage(string name, Sprite sprite)
@@ -513,14 +468,7 @@ namespace InkRunner.BlackInkPrototype
 
         private void ApplyLayout()
         {
-            if (!blackGaugeRect || !whiteGaugeRect || !scoreRoot) return;
-            float blackHeight = gaugeHeight;
-            float whiteHeight = gaugeHeight;
-            whiteGaugeRect.sizeDelta = new Vector2(gaugeWidth, whiteHeight);
-            blackGaugeRect.sizeDelta = new Vector2(gaugeWidth, blackHeight);
-            // Position is a centre point measured from the reference screen's top-left.
-            PlaceGauge(whiteGaugeRect, gaugePosition);
-            PlaceGauge(blackGaugeRect, gaugePosition - Vector2.up * (whiteHeight + gaugeGap));
+            if (!scoreRoot) return;
             UpdateRings(selectedWhite);
             scoreRoot.anchoredPosition = scorePosition;
             scoreRoot.sizeDelta = scoreSize;
@@ -528,19 +476,37 @@ namespace InkRunner.BlackInkPrototype
             LayoutScoreSprites();
         }
 
-        private static void PlaceGauge(RectTransform rect, Vector2 referencePosition)
+        private Image BuildRing(string name, Transform canvas, Texture2D texture, out RectTransform root)
         {
-            rect.anchorMin = rect.anchorMax = Vector2.zero;
-            rect.pivot = new Vector2(0f, 0.5f);
-            rect.anchoredPosition = new Vector2(referencePosition.x, 1080f - referencePosition.y);
+            root = Rect(name, canvas, Vector2.zero, Vector2.one, Vector2.zero);
+            root.pivot = new Vector2(0.5f, 0.5f);
+            Sprite sprite = null;
+            if (texture)
+            {
+                sprite = Sprite.Create(texture, new UnityEngine.Rect(0f, 0f, texture.width, texture.height),
+                    new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
+                gaugeSprites.Add(sprite);
+            }
+            CreateRingImage("Empty ring (20%)", root, sprite, 0.2f);
+            var fill = CreateRingImage("Remaining ink", root, sprite, 1f);
+            fill.type = Image.Type.Filled;
+            fill.fillMethod = Image.FillMethod.Radial360;
+            fill.fillOrigin = (int)Image.Origin360.Bottom;
+            // Remaining ink occupies the clockwise arc; depletion opens counterclockwise from 6 o'clock.
+            fill.fillClockwise = true;
+            fill.fillAmount = 1f;
+            return fill;
         }
 
-        private static RawImage BuildRing(string name, Transform canvas, Texture2D texture)
+        private static Image CreateRingImage(string name, RectTransform parent, Sprite sprite, float alpha)
         {
-            var rect = Rect(name, canvas, Vector2.zero, Vector2.one);
-            rect.pivot = new Vector2(0.5f, 0.5f);
-            var image = rect.gameObject.AddComponent<RawImage>();
-            image.texture = texture;
+            var rect = Rect(name, parent, Vector2.zero, Vector2.zero);
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = rect.offsetMax = Vector2.zero;
+            var image = rect.gameObject.AddComponent<Image>();
+            image.sprite = sprite;
+            image.color = new Color(1f, 1f, 1f, alpha);
             image.raycastTarget = false;
             return image;
         }
@@ -549,10 +515,10 @@ namespace InkRunner.BlackInkPrototype
         {
             selectedWhite = white;
             if (!blackRing || !whiteRing) return;
-            var main = white ? whiteRing.rectTransform : blackRing.rectTransform;
-            var standby = white ? blackRing.rectTransform : whiteRing.rectTransform;
-            main.anchoredPosition = new Vector2(mainRingPosition.x, -mainRingPosition.y);
-            standby.anchoredPosition = new Vector2(standbyRingPosition.x, -standbyRingPosition.y);
+            var main = white ? whiteRingRoot : blackRingRoot;
+            var standby = white ? blackRingRoot : whiteRingRoot;
+            main.anchoredPosition = mainRingPosition;
+            standby.anchoredPosition = standbyRingPosition;
             main.sizeDelta = Vector2.one * mainRingSize;
             standby.sizeDelta = Vector2.one * standbyRingSize;
             standby.SetAsLastSibling();
@@ -707,7 +673,7 @@ namespace InkRunner.BlackInkPrototype
             blockingRects.Clear();
             foreach (var sprite in gaugeSprites) Release(sprite);
             gaugeSprites.Clear();
-            blackGaugeRect = whiteGaugeRect = scoreRoot = null;
+            blackRingRoot = whiteRingRoot = scoreRoot = null;
             deathVignette = null;
             polearmGlow = null;
             polearmMark = null;
