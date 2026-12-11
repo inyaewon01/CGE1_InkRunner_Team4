@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Serialization;
@@ -146,6 +146,7 @@ namespace InkRunner.BlackInkPrototype
         public bool DebugRunning => false;
 #endif
         public static int LastRunScore { get; private set; }
+        public static int LastRunStage { get; private set; } = 1;
         private Coroutine scoreTransition;
         private const string FirstStage = "Ingame";
         private const string SecondStage = "Ingame2";
@@ -171,6 +172,7 @@ namespace InkRunner.BlackInkPrototype
         private static void ClearLastRunScore()
         {
             LastRunScore = 0;
+            LastRunStage = 1;
             nextRun = null;
         }
         public float BlackInk { get; private set; }
@@ -1313,6 +1315,7 @@ namespace InkRunner.BlackInkPrototype
             obstacleBonus = continuation?.obstacleBonus ?? 0;
             ResetStageSpeed(gameObject.scene.name);
             LastRunScore = 0;
+            LastRunStage = 1;
             EndStroke();
             ClearStrokes();
             // Reset both transform and physics pose. SyncTransforms can otherwise publish an
@@ -1444,6 +1447,12 @@ namespace InkRunner.BlackInkPrototype
             bool enteredFailed = result == TrialState.Failed;
             if (enteredFailed) ResumeAfterCountdown();
             LastRunScore = Score;
+            LastRunStage = gameObject.scene.name switch
+            {
+                SecondStage => 2,
+                ThirdStage => 3,
+                _ => 1
+            };
             State = result;
             if (endlessWorld) endlessWorld.CancelPolearm();
             validDrawHeld = false;

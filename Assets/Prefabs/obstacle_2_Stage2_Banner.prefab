@@ -9,6 +9,10 @@ PrefabInstance:
     m_TransformParent: {fileID: 0}
     m_Modifications:
     - target: {fileID: 400920353910590370, guid: 89a3358f86f80d346889d109f4005665, type: 3}
+      propertyPath: deckInset
+      value: 0.058
+      objectReference: {fileID: 0}
+    - target: {fileID: 400920353910590370, guid: 89a3358f86f80d346889d109f4005665, type: 3}
       propertyPath: alternativeScale
       value: 1
       objectReference: {fileID: 0}

@@ -81,6 +81,10 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 9173137363851299531, guid: 26fd24f342d54064abad4a39986b7e8f, type: 3}
+      propertyPath: deckInset
+      value: 0.052
+      objectReference: {fileID: 0}
+    - target: {fileID: 9173137363851299531, guid: 26fd24f342d54064abad4a39986b7e8f, type: 3}
       propertyPath: alternativeScale
       value: 1
       objectReference: {fileID: 0}

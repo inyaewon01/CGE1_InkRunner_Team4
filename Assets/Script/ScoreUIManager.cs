@@ -6,6 +6,7 @@ using UnityEngine.UI;
 /// 스코어 씬(ScoreScene)의 UI 버튼 이벤트 및 씬 전환을 관리하는 매니저 클래스입니다.
 /// - 중복 클릭 방지 및 SceneManager 싱글톤 연동 (미존재 시 폴백 로드)
 /// </summary>
+[DefaultExecutionOrder(-110)] // Select the panorama before MenuBackdropFraming frames the camera.
 public class ScoreUIManager : MonoBehaviour
 {
     private const string TITLE_SCENE_NAME = "TitleScene";
@@ -22,11 +23,31 @@ public class ScoreUIManager : MonoBehaviour
     [Tooltip("인게임 씬을 다시 시작하는 버튼")]
     [SerializeField] private Button restartButton;
 
+    [Header("Score Background")]
+    [SerializeField] private SpriteRenderer[] panoramaTiles;
+    [SerializeField] private Sprite secondStagePanorama;
+    [SerializeField] private Sprite thirdStagePanorama;
+
     private bool isTransitioning = false;
 
     private void Awake()
     {
+        ApplyStagePanorama();
         RegisterButtonEvents();
+    }
+
+    private void ApplyStagePanorama()
+    {
+        Sprite panorama = InkRunner.BlackInkPrototype.BlackInkTestController.LastRunStage switch
+        {
+            2 => secondStagePanorama,
+            3 => thirdStagePanorama,
+            _ => null
+        };
+        if (panorama == null || panoramaTiles == null) return;
+
+        foreach (SpriteRenderer tile in panoramaTiles)
+            if (tile != null) tile.sprite = panorama;
     }
 
     private void Start()
