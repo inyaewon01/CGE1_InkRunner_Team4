@@ -67,7 +67,7 @@ namespace InkRunner.BlackInkPrototype
         [Range(0.02f, 0.3f)] public float inkSlopeSampleRatio = 0.15f;
 
         [Header("Trial")]
-        [Min(0f)] public float preparationSeconds = 3f;
+        [Min(0f)] public float preparationSeconds = 5.2f;
         [Min(0.1f)] public float runSpeed = 1.8f;
         [Min(1f), SerializeField] private float maximumRunMultiplier = 1.5f;
         [Min(1f), SerializeField] private float thirdStageMaximumRunMultiplier = 2f;
@@ -340,7 +340,7 @@ namespace InkRunner.BlackInkPrototype
                 AdvanceRunningTime(Time.deltaTime);
 
             // Losing pointer focus ends painting, but must not pause the countdown or run.
-            if (State == TrialState.Preparing)
+            if (State == TrialState.Preparing && !InkSceneTransition.IsTransitionActive)
             {
                 preparationRemaining = Mathf.Max(0f, preparationRemaining - Time.unscaledDeltaTime);
                 if (preparationRemaining <= 0f)
@@ -664,9 +664,8 @@ namespace InkRunner.BlackInkPrototype
             var floorFilter = new ContactFilter2D();
             floorFilter.NoFilter();
             floorFilter.useTriggers = false;
-            if (TryStepSurface(new Vector2(body.center.x, body.min.y + 0.02f), 0.04f,
-                    floorFilter, normalLimit, out RaycastHit2D floor))
-                footY = Mathf.Min(footY, floor.point.y);
+            if (TryFindStepSupport(floorFilter, out RaycastHit2D floor))
+                footY = floor.point.y;
             for (int i = 0; i < contactCount; i++)
             {
                 ContactPoint2D contact = groundContacts[i];
@@ -687,19 +686,60 @@ namespace InkRunner.BlackInkPrototype
 
         private bool HasLowInkLanding(Collider2D ink, float entryX, float footY, ContactFilter2D filter)
         {
-            float skin = Mathf.Max(0.001f, characterBodyHeight * 0.01f);
-            float limit = characterBodyHeight * maximumStepRatio;
-            float normalY = Mathf.Cos(maximumSlope * Mathf.Deg2Rad);
-            float reach = Mathf.Min(characterBody.bounds.extents.x, characterBodyHeight * 0.20f);
-            for (float offset = skin; offset <= reach + skin; offset += skin)
+            return TryPlanInkEntry(ink, entryX, footY, filter, out _, out _);
+        }
+
+        // Inspect a body-height-long prefix of the physical top surface. A distant high
+        // endpoint never decides an earlier entry; only the first reachable landing does.
+        private bool TryPlanInkEntry(Collider2D struck, float entryX, float footY, ContactFilter2D filter,
+            out Vector2 corner, out Vector2 landingNormal)
+        {
+            corner = landingNormal = Vector2.zero;
+            if (!struck || !struck.GetComponent<InkStrokeGeometry>()) return false;
+            float h = characterBodyHeight;
+            float skin = Mathf.Max(0.001f, h * 0.01f);
+            float step = Mathf.Max(skin, h * 0.04f);
+            float stepLimit = h * maximumStepRatio;
+            float minNormal = Mathf.Cos(maximumSlope * Mathf.Deg2Rad);
+            float endX = characterBody.bounds.center.x + h;
+            float localReach = Mathf.Max(characterBody.bounds.extents.x, step * 2f);
+            float missing = 0f;
+            float previousY = footY;
+            bool candidate = false, confirmed = false;
+            Vector2 first = default, firstNormal = default;
+            for (float x = entryX + skin; x <= endX + skin; x += step)
             {
-                if (!TryStepSurface(new Vector2(entryX + offset, footY + limit + skin),
-                    limit + skin * 2f, filter, normalY, out RaycastHit2D landing)) continue;
-                if (landing.collider != ink) continue;
-                float rise = landing.point.y - footY;
-                if (rise >= -skin && rise <= limit) return true;
+                float ceiling = previousY + h + skin;
+                if (!TryStepSurface(new Vector2(x, ceiling), h * 2f + skin, filter,
+                    -0.0001f, out RaycastHit2D hit) || hit.distance <= skin)
+                {
+                    missing += step;
+                    if (missing > h * 0.08f) break;
+                    candidate = false;
+                    continue;
+                }
+                // Obstacles and disconnected/lower surfaces cannot act as a bridge.
+                float rise = hit.point.y - previousY;
+                if (rise < -h * 0.08f || rise > stepLimit + skin) break;
+                Vector2 n = SurfaceNormal(hit.collider, hit.point, hit.normal);
+                if (confirmed) break; // Do not let later terrain revoke a safe local landing.
+                bool walkable = n.y >= minNormal;
+                bool withinStep = hit.point.y >= footY - skin && hit.point.y <= footY + stepLimit + skin;
+                bool local = x - entryX <= localReach + skin;
+                if (walkable && withinStep && local)
+                {
+                    if (candidate && Mathf.Abs(hit.point.y - first.y) <=
+                        Mathf.Tan(maximumSlope * Mathf.Deg2Rad) * (x - first.x) + skin)
+                        confirmed = true;
+                    else { first = hit.point; firstNormal = n; candidate = true; }
+                }
+                else candidate = false;
+                previousY = hit.point.y;
             }
-            return false;
+            if (!confirmed) return false;
+            corner = first;
+            landingNormal = firstNormal;
+            return true;
         }
 
         private bool InkWallExceedsHeight(PolygonCollider2D struck, Vector2 contact, float normalLimit, float footY)
@@ -709,6 +749,8 @@ namespace InkRunner.BlackInkPrototype
             int seed = -1;
             float nearest = float.PositiveInfinity;
             float skin = Mathf.Max(0.001f, characterBodyHeight * 0.01f);
+            float windowLeft = contact.x - skin;
+            float windowRight = characterBody.bounds.center.x + characterBodyHeight;
             foreach (InkStrokeGeometry stroke in strokes)
             {
                 if (!stroke || !stroke.isActiveAndEnabled ||
@@ -719,6 +761,16 @@ namespace InkRunner.BlackInkPrototype
                 {
                     Vector2 a = collider.transform.TransformPoint(outline[edge]);
                     Vector2 b = collider.transform.TransformPoint(outline[(edge + 1) % outline.Length]);
+                    if (Mathf.Max(a.x, b.x) < windowLeft || Mathf.Min(a.x, b.x) > windowRight) continue;
+                    float dx = b.x - a.x;
+                    if (Mathf.Abs(dx) > 0.00001f)
+                    {
+                        Vector2 originalA = a, originalB = b;
+                        float t0 = (windowLeft - originalA.x) / dx;
+                        float t1 = (windowRight - originalA.x) / dx;
+                        a = Vector2.Lerp(originalA, originalB, Mathf.Clamp01(Mathf.Min(t0, t1)));
+                        b = Vector2.Lerp(originalA, originalB, Mathf.Clamp01(Mathf.Max(t0, t1)));
+                    }
                     Vector2 delta = b - a;
                     if (delta.sqrMagnitude < 0.00000001f) continue;
                     Vector2 n = orientation * new Vector2(-delta.y, delta.x).normalized;
@@ -833,8 +885,10 @@ namespace InkRunner.BlackInkPrototype
 
             float baseline = supportPoint.y;
             Vector2 probe = new Vector2(front.point.x + skin, baseline + limit + skin);
-            bool inkEntrance = TryInkStepCorner(front.collider, front.point.x,
-                out Vector2 corner, out Vector2 topNormal) && topNormal.y > minimumNormalY;
+            bool isInkEntry = front.collider.GetComponent<InkStrokeGeometry>();
+            bool inkEntrance = TryPlanInkEntry(front.collider, front.point.x, baseline, filter,
+                out Vector2 corner, out Vector2 topNormal);
+            if (isInkEntry && !inkEntrance) return false;
             if (!inkEntrance)
             {
                 RaycastHit2D top = default;
@@ -1038,6 +1092,7 @@ namespace InkRunner.BlackInkPrototype
             float warningTime = endlessWorld ? endlessWorld.PolearmWarningTime : -1f;
             if (hud) hud.ShowPolearmWarning(warningTime);
             if (hud) hud.PresentWind(WindCount);
+            if (hud) hud.ShowCountdown(State == TrialState.Preparing && !InkSceneTransition.IsTransitionActive, preparationRemaining, preparationSeconds);
             string hint = warningTime >= 0f
                 ? "POLEARM  /  Draw WHITE ink across the ! or the blade." : feedback;
             if (hud) hud.Present(BlackInk, maximumInk, characterBodyHeight, Thickness, costPerUnit,

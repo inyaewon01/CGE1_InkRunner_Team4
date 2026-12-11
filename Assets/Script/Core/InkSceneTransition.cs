@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -13,6 +13,7 @@ namespace InkRunner
         private enum Phase { Idle, Capture, Reveal, Cover, StageCover, StageHold, StageReveal }
         private const float RevealSeconds = 1.15f;
         private static InkSceneTransition instance;
+        internal static bool IsTransitionActive => instance && instance.phase != Phase.Idle;
         private Canvas overlay;
         private RawImage sheet;
         private Material ink;
