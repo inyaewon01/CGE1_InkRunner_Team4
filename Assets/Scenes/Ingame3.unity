@@ -1427,7 +1427,7 @@ MonoBehaviour:
   gaugeWidth: 1000
   gaugeHeight: 70
   gaugeGap: 20
-  scorePosition: {x: -30, y: -30}
+  scorePosition: {x: -40, y: -30}
   scoreSize: {x: 460, y: 70}
   scoreFontSize: 44
   blackRingTexture: {fileID: 2800000, guid: 66676cc1a0d748658701c5f3e6d92c2f, type: 3}
