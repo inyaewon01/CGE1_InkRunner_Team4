@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 namespace InkRunner.BlackInkPrototype
 {
@@ -24,6 +24,7 @@ namespace InkRunner.BlackInkPrototype
             game = controller;
             art = GetComponent<SpriteRenderer>();
             art.sortingOrder = 4;
+            art.flipX = target.x > transform.position.x;
             if (material) art.sharedMaterial = material;
             hitbox = GetComponent<BoxCollider2D>();
             hitbox.isTrigger = true;
@@ -65,7 +66,7 @@ namespace InkRunner.BlackInkPrototype
             art.sprite = frames[frame];
             Bounds bounds = art.sprite.bounds;
             hitbox.size = Vector2.Scale(bounds.size, new Vector2(0.84f, 0.87f));
-            hitbox.offset = bounds.center;
+            hitbox.offset = new Vector2(art.flipX ? -bounds.center.x : bounds.center.x, bounds.center.y);
         }
     }
 }

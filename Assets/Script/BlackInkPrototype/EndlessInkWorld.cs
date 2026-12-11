@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 
 namespace InkRunner.BlackInkPrototype
@@ -65,6 +65,9 @@ namespace InkRunner.BlackInkPrototype
         [Header("Falling eaves (stage three)")]
         [SerializeField] private Sprite[] fallingEaveFrames = new Sprite[0];
         private int eaveSitesPassed;
+        [Header("Stage 3 falling eave start (viewport coordinates)")]
+        public Vector2 eaveSpawnViewportX = new Vector2(0.2f, 1f);
+        public Vector2 eaveSpawnViewportY = new Vector2(1.03f, 1.18f);
         private double nextEaveReady;
 
         private double nextSpearReady;
@@ -295,6 +298,24 @@ namespace InkRunner.BlackInkPrototype
                 Vector2 target = new Vector2(x, platform.root.transform.position.y);
                 float height = Mathf.Max(1f, top.y - target.y) + RandomRange(0f, 0.3f);
                 Vector2 start = target + new Vector2(height * RandomRange(0.65f, 0.95f), height);
+                if (gameObject.scene.name == "Ingame3")
+                {
+                    float minX = Mathf.Min(eaveSpawnViewportX.x, eaveSpawnViewportX.y);
+                    float maxX = Mathf.Max(eaveSpawnViewportX.x, eaveSpawnViewportX.y);
+                    float targetX = worldCamera.WorldToViewportPoint(target).x;
+                    bool fromLeft = random.Next(2) == 0;
+                    bool canStartLeft = minX < targetX - 0.05f;
+                    bool canStartRight = maxX > targetX + 0.05f;
+                    if (!canStartLeft) fromLeft = false;
+                    else if (!canStartRight) fromLeft = true;
+                    float startX = canStartLeft || canStartRight
+                        ? (fromLeft ? RandomRange(minX, Mathf.Min(maxX, targetX - 0.05f))
+                            : RandomRange(Mathf.Max(minX, targetX + 0.05f), maxX))
+                        : RandomRange(minX, maxX);
+                    float minY = Mathf.Max(1.03f, Mathf.Min(eaveSpawnViewportY.x, eaveSpawnViewportY.y));
+                    float maxY = Mathf.Max(minY, Mathf.Max(eaveSpawnViewportY.x, eaveSpawnViewportY.y));
+                    start = worldCamera.ViewportToWorldPoint(new Vector3(startX, RandomRange(minY, maxY), depth));
+                }
                 var debris = new GameObject("Falling eave");
                 debris.transform.SetParent(platform.root.transform, false);
                 debris.transform.position = new Vector3(start.x, start.y, platform.root.transform.position.z);
