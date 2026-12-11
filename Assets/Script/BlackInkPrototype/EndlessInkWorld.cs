@@ -66,21 +66,6 @@ namespace InkRunner.BlackInkPrototype
         internal Vector2 PolearmWarningViewport => activePolearm != null ? activePolearm.sweep.WarningPosition : PolearmSweep.WarningViewport;
         internal bool RisingSpearWarning => activePolearm != null && activePolearm.sweep.Rising;
 
-        [Header("Wind pickups")]
-        public Sprite windItemSprite;
-        public Vector2 windItemSize = new Vector2(0.5f, 0.5f);
-        [Min(1)] public int windPlatformInterval = 4;
-
-        [Header("Wind use presentation")]
-        public Texture2D windEffectAtlas;
-        public AudioClip windUseSound;
-        [Min(0.05f)] public float windEffectDuration = 1.2f;
-        [Min(1f)] public float windAnimationFPS = 21.6667f;
-        public float windScreenTravel = 2600f;
-        [Range(0f, 1f)] public float windOpacity = 0.3f;
-        [Min(0.01f)] public float windRemovalDuration = 0.3f;
-        public float windObstacleDrift = 0.5f;
-
         private int ObstacleVariantCount => Mathf.Max(obstacleSprites.Length, obstaclePrefabs != null ? obstaclePrefabs.Length : 0);
 
         public int ActivePlatformCount => platforms.Count;
@@ -310,61 +295,6 @@ namespace InkRunner.BlackInkPrototype
             return false;
         }
 
-        internal void ClearVisibleObstacles()
-        {
-            if (!worldCamera) return;
-            WindUsePresentation.Play(generatedRoot, worldCamera, windEffectAtlas, windUseSound,
-                windEffectDuration, windAnimationFPS, windScreenTravel, windOpacity);
-            var planes = GeometryUtility.CalculateFrustumPlanes(worldCamera);
-            // A visible warning owns its future attack; cancel the encounter, not just its UI.
-            if (activePolearm != null && activePolearm.sweep.WarningTime >= 0f)
-            {
-                Vector2 warning = activePolearm.sweep.WarningPosition;
-                if (warning.x >= 0f && warning.x <= 1f && warning.y >= 0f && warning.y <= 1f)
-                {
-                    WindUsePresentation.FadeObstacle(activePolearm.obstacle, generatedRoot, windRemovalDuration, windObstacleDrift);
-                    CancelPolearm();
-                }
-            }
-            foreach (var platform in platforms)
-            {
-                if (!platform.hasObstacle || !VisibleObstacle(platform.obstacle, planes)) continue;
-                WindUsePresentation.FadeObstacle(platform.obstacle, generatedRoot, windRemovalDuration, windObstacleDrift);
-                if (platform == activePolearm) CancelPolearm();
-                else RemovePlatformObstacle(platform);
-            }
-            foreach (var flying in flyingObstacles)
-            {
-                if (!VisibleObstacle(flying, planes)) continue;
-                WindUsePresentation.FadeObstacle(flying, generatedRoot, windRemovalDuration, windObstacleDrift);
-                ClearMovingObstacle(flying);
-            }
-            // Also cover authored hazards outside the world's generated lists.
-            foreach (var behaviour in Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None))
-            {
-                if (!(behaviour is Obstacle) && !(behaviour is ObstacleKinematic) &&
-                    !(behaviour is InkRunner.Character.InkRunnerObstacle)) continue;
-                if (behaviour.gameObject.scene != gameObject.scene || !VisibleObstacle(behaviour.gameObject, planes)) continue;
-                WindUsePresentation.FadeObstacle(behaviour.gameObject, generatedRoot, windRemovalDuration, windObstacleDrift);
-                ClearMovingObstacle(behaviour.gameObject);
-            }
-        }
-
-        private static bool VisibleObstacle(GameObject obstacle, Plane[] planes)
-        {
-            if (!obstacle || !obstacle.activeInHierarchy) return false;
-            foreach (var renderer in obstacle.GetComponentsInChildren<Renderer>())
-                if (renderer.enabled && GeometryUtility.TestPlanesAABB(planes, renderer.bounds)) return true;
-            return false;
-        }
-
-        private static void ClearMovingObstacle(GameObject obstacle)
-        {
-            var flying = obstacle.GetComponentInParent<ObstacleFlyLeft>();
-            // Retain the existing delayed respawn cycle; never respawn at the cleared position.
-            if (flying) flying.ReturnToPool();
-            else obstacle.SetActive(false);
-        }
         internal void CheckPolearmInk()
         {
             if (activePolearm != null) activePolearm.sweep.CheckInk();
@@ -555,63 +485,12 @@ namespace InkRunner.BlackInkPrototype
             }
             if (buildings && !platform.isBridge)
                 buildings.Decorate(platformObject.transform, width, worldCamera);
-            if (!stageExit && TotalPlatformsCreated > 0 &&
-                TotalPlatformsCreated % Mathf.Max(1, windPlatformInterval) == 0)
-                SpawnWind(platformObject.transform, width, walkingEdge, platform.obstacle);
             platforms.Add(platform);
             TotalPlatformsCreated++;
             nextLeft = platform.right + gapAfter;
             previousGap = gapAfter;
         }
 
-        private void SpawnWind(Transform parent, float width, Vector2[] profile, GameObject obstacle)
-        {
-            if (!windItemSprite || !controller) return;
-            Vector2 size = new Vector2(Mathf.Max(0.01f, windItemSize.x), Mathf.Max(0.01f, windItemSize.y));
-            var blockers = obstacle ? obstacle.GetComponentsInChildren<SpriteRenderer>() : new SpriteRenderer[0];
-            Vector3 chosen = parent.position;
-            bool found = false;
-            for (int attempt = 0; attempt < 9; attempt++)
-            {
-                float x = width * (0.1f + attempt * 0.1f);
-                float y = 0f;
-                for (int i = 1; i < profile.Length; i++)
-                    if (x >= profile[i - 1].x && x <= profile[i].x)
-                    {
-                        y = Mathf.Lerp(profile[i - 1].y, profile[i].y,
-                            Mathf.InverseLerp(profile[i - 1].x, profile[i].x, x));
-                        break;
-                    }
-                Vector3 candidate = parent.TransformPoint(new Vector3(x, y + size.y * 0.5f + 0.05f, 0f));
-                var area = new Bounds(candidate, new Vector3(size.x + 0.05f, size.y + 0.05f, 1f));
-                bool blocked = false;
-                foreach (var renderer in blockers) if (renderer.bounds.Intersects(area)) { blocked = true; break; }
-                chosen = candidate;
-                if (!blocked) { found = true; break; }
-            }
-            if (!found)
-                foreach (var renderer in blockers) chosen.y = Mathf.Max(chosen.y, renderer.bounds.max.y + size.y * 0.5f + 0.05f);
-            var item = new GameObject("Wind pickup", typeof(SpriteRenderer), typeof(CircleCollider2D), typeof(Rigidbody2D));
-            item.transform.SetParent(parent, false);
-            item.transform.position = chosen;
-            var art = item.GetComponent<SpriteRenderer>();
-            art.sprite = windItemSprite;
-            art.sortingOrder = 8;
-            var visual = new GameObject("Wind art", typeof(SpriteRenderer));
-            // Keep the trigger's world dimensions independent from the PNG dimensions.
-            visual.transform.SetParent(item.transform, false);
-            visual.transform.localScale = new Vector3(size.x / windItemSprite.bounds.size.x, size.y / windItemSprite.bounds.size.y, 1f);
-            visual.GetComponent<SpriteRenderer>().sprite = windItemSprite;
-            visual.GetComponent<SpriteRenderer>().sortingOrder = 8;
-            art.enabled = false;
-            var trigger = item.GetComponent<CircleCollider2D>();
-            trigger.isTrigger = true;
-            trigger.radius = Mathf.Min(size.x, size.y) * 0.5f;
-            var body = item.GetComponent<Rigidbody2D>();
-            body.bodyType = RigidbodyType2D.Kinematic;
-            body.gravityScale = 0f;
-            item.AddComponent<WindPickup>().Initialize(controller);
-        }
         // Clip the fixed arch at the height of the two stone caps. Both the renderer
         // placement and the single continuous collider use these same intersections.
         private static List<Vector2> ExposedBridgeProfile(float[] heights)
