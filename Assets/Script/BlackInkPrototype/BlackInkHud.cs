@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
@@ -37,18 +37,6 @@ namespace InkRunner.BlackInkPrototype
         private Image windIcon;
         private readonly List<Image> windDigits = new List<Image>(2);
         private int displayedWind = -1;
-        [Header("Countdown: frames in atlas order (3 / 2 / 1 / Start)")]
-        public Sprite[] countdownThreeFrames = new Sprite[0];
-        public Sprite[] countdownTwoFrames = new Sprite[0];
-        public Sprite[] countdownOneFrames = new Sprite[0];
-        public Sprite[] countdownStartFrames = new Sprite[0];
-        [Min(0.1f)] public float countdownStartScale = 0.75f;
-        [Min(0.1f)] public float countdownEndScale = 1.15f;
-        public Vector2 countdownSize = new Vector2(320f, 240f);
-        public Vector2 countdownPosition = Vector2.zero;
-        private RectTransform countdownRoot;
-        private Image countdownImage;
-        private TextMeshProUGUI countdownFallback;
         private RectTransform scoreRoot;
         public Sprite[] scoreHeadingSprites = new Sprite[0];
         public Sprite[] scoreDigitSprites = new Sprite[10];
@@ -169,7 +157,6 @@ namespace InkRunner.BlackInkPrototype
             blackRing = BuildRing("Black ink gauge", canvasObject.transform, blackRingTexture, out blackRingRoot);
             whiteRing = BuildRing("White ink gauge", canvasObject.transform, whiteRingTexture, out whiteRingRoot);
             UpdateRings(false);
-            BuildCountdown(canvasObject.transform);
             BuildWindUI(canvasObject.transform);
             ApplyLayout();
             BuildDeathVignette(canvasObject.transform);
@@ -392,54 +379,6 @@ namespace InkRunner.BlackInkPrototype
                 image.sprite = number < scoreDigitSprites.Length ? scoreDigitSprites[number] : null;
             }
             LayoutScoreSprites();
-        }
-
-        private void BuildCountdown(Transform canvas)
-        {
-            countdownRoot = Rect("Start countdown", canvas, Vector2.zero, countdownSize, new Vector2(0.5f, 0.5f));
-            var imageRect = Rect("Countdown animation", countdownRoot, Vector2.zero, Vector2.zero);
-            imageRect.pivot = new Vector2(0.5f, 0.5f);
-            imageRect.anchorMin = Vector2.zero;
-            imageRect.anchorMax = Vector2.one;
-            imageRect.offsetMin = imageRect.offsetMax = Vector2.zero;
-            countdownImage = imageRect.gameObject.AddComponent<Image>();
-            countdownImage.preserveAspect = true;
-            countdownImage.raycastTarget = false;
-            countdownFallback = Label("3", countdownRoot, Vector2.zero, countdownSize, 100f, Paper, FontStyles.Bold);
-            var textRect = countdownFallback.rectTransform;
-            textRect.anchorMin = Vector2.zero;
-            textRect.anchorMax = Vector2.one;
-            textRect.offsetMin = textRect.offsetMax = Vector2.zero;
-            countdownFallback.alignment = TextAlignmentOptions.Center;
-            countdownFallback.outlineColor = new Color32(30, 25, 25, 255);
-            countdownFallback.outlineWidth = 0.15f;
-            countdownRoot.gameObject.SetActive(false);
-        }
-
-        public void ShowCountdown(bool preparing, float remaining, float total)
-        {
-            if (!countdownRoot) return;
-            countdownRoot.gameObject.SetActive(preparing && total > 0f);
-            if (!preparing || total <= 0f) return;
-            countdownRoot.sizeDelta = countdownSize;
-            countdownRoot.anchoredPosition = countdownPosition;
-            float phase = Mathf.Clamp((total - remaining) * 4f / total, 0f, 3.99999f);
-            int stage = Mathf.FloorToInt(phase);
-            float phaseProgress = phase - stage;
-            float growth = Mathf.SmoothStep(0f, 1f, phaseProgress);
-            countdownRoot.localScale = Vector3.one * Mathf.Lerp(countdownStartScale, countdownEndScale, growth);
-            float alpha = stage == 3 ? 1f - Mathf.InverseLerp(0.8f, 1f, phaseProgress) : 1f;
-            countdownImage.color = new Color(1f, 1f, 1f, alpha);
-            countdownFallback.alpha = alpha;
-            Sprite[] frames = stage == 0 ? countdownThreeFrames : stage == 1 ? countdownTwoFrames :
-                stage == 2 ? countdownOneFrames : countdownStartFrames;
-            bool hasFrames = frames != null && frames.Length > 0;
-            Sprite sprite = hasFrames ? frames[Mathf.Min(frames.Length - 1,
-                Mathf.FloorToInt((phase - stage) * frames.Length))] : null;
-            countdownImage.enabled = sprite;
-            countdownImage.sprite = sprite;
-            countdownFallback.enabled = !sprite;
-            countdownFallback.text = stage < 3 ? (3 - stage).ToString() : "시작!";
         }
 
         private void BuildWindUI(Transform canvas)

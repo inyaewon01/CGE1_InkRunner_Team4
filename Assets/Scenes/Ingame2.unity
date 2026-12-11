@@ -1436,7 +1436,8 @@ MonoBehaviour:
   windIconSize: 128
   windDigitHeight: 56
   scoreHeadingSprites:
-  - {fileID: 21300000, guid: b3c6869db41a4a141bd2bd789116588a, type: 3}
+  - {fileID: -6907214369538127927, guid: b3c6869db41a4a141bd2bd789116588a, type: 3}
+  - {fileID: 923499591609917074, guid: b3c6869db41a4a141bd2bd789116588a, type: 3}
   scoreDigitSprites:
   - {fileID: 5088316998373936774, guid: 9cfb99dfa3c1c734dac008d6b64ce3c9, type: 3}
   - {fileID: -855298285791758126, guid: d766dff44149d7346aab3049bac36d43, type: 3}
@@ -1449,14 +1450,6 @@ MonoBehaviour:
   - {fileID: 8288426215254106694, guid: 27e6fd6d107ade748ab0a0537c80087a, type: 3}
   - {fileID: 4113829005332862926, guid: 094c0fd3bfec0794eab9b083904ee829, type: 3}
   scoreSpriteSpacing: 8
-  countdownThreeFrames:
-  - {fileID: 21300000, guid: 6632c0dfea254db4784ccba3be046dbb, type: 3}
-  countdownTwoFrames:
-  - {fileID: 21300000, guid: e74fbf37863d91c45b986d0bf026229b, type: 3}
-  countdownOneFrames:
-  - {fileID: 21300000, guid: 8a62520072981714d95d3d8d0ca68785, type: 3}
-  countdownStartFrames:
-  - {fileID: 21300000, guid: e691d22f11755804584c286a60be6b04, type: 3}
 --- !u!114 &857206766
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1505,7 +1498,7 @@ MonoBehaviour:
   minimumPointSpacingRatio: 0.015625002
   minimumStrokeLength: 0.1
   clearPreviousOnNewStroke: 0
-  preparationSeconds: 5.2
+  preparationSeconds: 0
   runSpeed: 1.8
   maximumRunMultiplier: 1.5
   thirdStageMaximumRunMultiplier: 2
