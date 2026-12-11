@@ -351,6 +351,116 @@ TextureImporter:
       indices:
       edges: []
       weights: []
+    - serializedVersion: 2
+      name: Stage3_Eave_Fall
+      rect:
+        serializedVersion: 2
+        x: 12
+        y: 84
+        width: 303
+        height: 326
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0122699387}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eaaaff540fb9563791f4e5621b43db93
+      internalID: 21300012
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Stage3_Eave_Impact1
+      rect:
+        serializedVersion: 2
+        x: 416
+        y: 166
+        width: 327
+        height: 244
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0163934426}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 96cb59cf999d57b487c48852e1ba70d4
+      internalID: 21300013
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Stage3_Eave_Impact2
+      rect:
+        serializedVersion: 2
+        x: 820
+        y: 227
+        width: 327
+        height: 183
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0218579235}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 388377d3ec5d546eb16bde990861bcdd
+      internalID: 21300014
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Stage3_Eave_Impact3
+      rect:
+        serializedVersion: 2
+        x: 1224
+        y: 211
+        width: 328
+        height: 199
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0201005025}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3150a31a39755d1683c88ecac03e9925
+      internalID: 21300015
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Stage3_Eave_Burning
+      rect:
+        serializedVersion: 2
+        x: 1628
+        y: 188
+        width: 328
+        height: 222
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0180180180}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: de910be0a9ef57588cce05ffabf24d33
+      internalID: 21300016
+      vertices: []
+      indices:
+      edges: []
+      weights: []
     outline: []
     customData: 
     physicsShape: []
@@ -376,6 +486,11 @@ TextureImporter:
       Stage3_Shuriken_Curved: 21300009
       Stage3_Shuriken_Star: 21300010
       Stage3_Kunai: 21300011
+      Stage3_Eave_Fall: 21300012
+      Stage3_Eave_Impact1: 21300013
+      Stage3_Eave_Impact2: 21300014
+      Stage3_Eave_Impact3: 21300015
+      Stage3_Eave_Burning: 21300016
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

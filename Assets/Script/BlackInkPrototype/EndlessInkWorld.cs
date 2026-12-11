@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace InkRunner.BlackInkPrototype
@@ -62,6 +62,11 @@ namespace InkRunner.BlackInkPrototype
         [Min(0.1f)] public float risingSpearSpeed = 1.5f;
         [Min(10f)] public float risingSpearCooldown = 10f;
         public Material risingSpearMaterial;
+        [Header("Falling eaves (stage three)")]
+        [SerializeField] private Sprite[] fallingEaveFrames = new Sprite[0];
+        private int eaveSitesPassed;
+        private double nextEaveReady;
+
         private double nextSpearReady;
         internal Vector2 PolearmWarningViewport => activePolearm != null ? activePolearm.sweep.WarningPosition : PolearmSweep.WarningViewport;
         internal bool RisingSpearWarning => activePolearm != null && activePolearm.sweep.Rising;
@@ -109,6 +114,8 @@ namespace InkRunner.BlackInkPrototype
             public bool isBridge;
             public GameObject obstacle;
             public PolearmSweep sweep;
+            public float? eaveLandingX;
+            public FallingEave eave;
             public int paintedCells;
             public int paintedCellCount;
         }
@@ -176,6 +183,8 @@ namespace InkRunner.BlackInkPrototype
             exitSurface = null;
             StageExitQueued = false;
             nextSpearReady = 0d;
+            eaveSitesPassed = 0;
+            nextEaveReady = 0d;
             ClearGeneratedPlatforms();
             if (buildings) buildings.ResetLayout();
             spawnPoint = bodyFoot;
@@ -249,7 +258,39 @@ namespace InkRunner.BlackInkPrototype
                 SpawnFlyingObstaclesFromPrefabs(cameraRight);
             }
 
+            if (hasRunnerStartedMoving && !StageExitQueued && fallingEaveFrames.Length == 5)
+                TryDropEave();
             if (hasRunnerStartedMoving && controller && (!StageExitQueued || activePolearm != null)) TickPolearm();
+        }
+
+        private void TryDropEave()
+        {
+            if (!worldCamera || !runner || Time.timeAsDouble < nextEaveReady) return;
+            float depth = Mathf.Abs(worldCamera.transform.position.z - transform.position.z);
+            Vector3 top = worldCamera.ViewportToWorldPoint(new Vector3(0.8f, 1.02f, depth));
+            float minLead = Mathf.Max(1.25f, controller ? controller.CurrentRunSpeed * 0.85f : 1.5f);
+            foreach (var platform in platforms)
+            {
+                if (!platform.eaveLandingX.HasValue) continue;
+                float x = platform.eaveLandingX.Value;
+                if (x > top.x) break;
+                platform.eaveLandingX = null;
+                if (x < runner.position.x + minLead) continue;
+
+                Vector2 target = new Vector2(x, platform.root.transform.position.y);
+                float height = Mathf.Max(1f, top.y - target.y) + RandomRange(0f, 0.3f);
+                Vector2 start = target + new Vector2(height * RandomRange(0.65f, 0.95f), height);
+                var debris = new GameObject("Falling eave");
+                debris.transform.SetParent(platform.root.transform, false);
+                debris.transform.position = new Vector3(start.x, start.y, platform.root.transform.position.z);
+                platform.eave = debris.AddComponent<FallingEave>();
+                platform.eave.Launch(fallingEaveFrames, target, RandomRange(0.80f, 1.04f), spriteMaterial, controller);
+                platform.obstacle = debris;
+                platform.hasObstacle = true;
+                ActiveObstacleCount++;
+                nextEaveReady = Time.timeAsDouble + 2.8f;
+                return;
+            }
         }
 
         private void TickPolearm()
@@ -470,7 +511,14 @@ namespace InkRunner.BlackInkPrototype
                 platformsUntilObstacle = random.Next(Mathf.Max(1, minimumPlatformsBetweenObstacles),
                     Mathf.Max(minimumPlatformsBetweenObstacles, maximumPlatformsBetweenObstacles) + 1);
             }
-            if (risingSpearTexture && gameObject.scene.name != "Ingame" && !stageExit &&
+            if (fallingEaveFrames.Length == 5 && !stageExit && !platform.isBridge &&
+                !platform.hasObstacle && TotalPlatformsCreated > 0 && width >= 1f && eaveSitesPassed++ % 2 == 0)
+            {
+                // Reserve an interior point on this flat walking edge before scheduling gap hazards.
+                float margin = Mathf.Min(0.48f, width * 0.4f);
+                platform.eaveLandingX = RandomRange(platform.left + margin, platform.right - margin);
+            }
+            if (!platform.eaveLandingX.HasValue && risingSpearTexture && gameObject.scene.name != "Ingame" && !stageExit &&
                 !platform.hasObstacle && !platform.isBridge && TotalPlatformsCreated > 0 && gapAfter > 0.2f)
             {
                 platform.obstacle = new GameObject("Rising spear");
@@ -666,6 +714,8 @@ namespace InkRunner.BlackInkPrototype
             }
 
             instance.SetActive(true);
+            if (instance.TryGetComponent<ObstacleArtVariants>(out var variants))
+                variants.SeatOnDeck(platform, platformWidth);
             if (index == 2 && controller && instance.TryGetComponent<ObstacleKinematic>(out var rotating))
                 instance.AddComponent<PolearmSweep>().Configure(controller, rotating);
             ObstacleVariantsMask |= 1 << index;
@@ -697,7 +747,7 @@ namespace InkRunner.BlackInkPrototype
                 if (!InkPathMath.BodyIntersectsBounds(start, end, thickness, bounds, brushDirection)) continue;
 
                 // obstacle_4(비행 장애물)는 1회 접촉 시 즉시 삭제 (방안 A)
-                if (IsSingleTouchEraseObstacle(platform.obstacle))
+                if (platform.eave || IsSingleTouchEraseObstacle(platform.obstacle))
                 {
                     RemovePlatformObstacle(platform, true);
                     continue;

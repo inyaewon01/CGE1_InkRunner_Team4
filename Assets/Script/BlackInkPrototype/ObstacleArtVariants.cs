@@ -11,6 +11,21 @@ namespace InkRunner.BlackInkPrototype
         [SerializeField] private Sprite[] alternatives = Array.Empty<Sprite>();
         [SerializeField, Min(0.01f)] private float alternativeScale = 2f;
 
+        [SerializeField, Min(0f)] private float deckInset;
+
+        internal void SeatOnDeck(Transform deck, float width)
+        {
+            if (deckInset <= 0f || !artwork || !artwork.sprite) return;
+            // Use the variant selected by OnEnable, including its imported pivot and mirrored root.
+            Bounds art = artwork.bounds;
+            float left = deck.position.x + art.extents.x;
+            float right = deck.position.x + width - art.extents.x;
+            float x = left <= right ? Mathf.Clamp(art.center.x, left, right) : (left + right) * 0.5f;
+            Vector3 offset = new Vector3(x - art.center.x, deck.position.y - deckInset - art.min.y, 0f);
+            transform.position += offset;
+            if (TryGetComponent<Rigidbody2D>(out var body)) body.position = transform.position;
+        }
+
         private sealed class Bag
         {
             public int[] order;
