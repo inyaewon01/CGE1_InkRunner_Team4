@@ -59,7 +59,7 @@ namespace InkRunner.BlackInkPrototype
 
         [Header("Rising spears (later stages only)")]
         public Texture2D risingSpearTexture;
-        [Min(0.1f)] public float risingSpearSpeed = 3f;
+        [Min(0.1f)] public float risingSpearSpeed = 1.5f;
         [Min(10f)] public float risingSpearCooldown = 10f;
         public Material risingSpearMaterial;
         private double nextSpearReady;

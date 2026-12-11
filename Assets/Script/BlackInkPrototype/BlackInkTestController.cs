@@ -210,6 +210,8 @@ namespace InkRunner.BlackInkPrototype
         private readonly RaycastHit2D[] groundHits = new RaycastHit2D[16];
         private bool wasSupported;
         private float stuckElapsed;
+        private float stuckClearElapsed;
+        private bool trackingBlockage;
         private float stuckCheckpointX;
         private float stuckCheckpointY;
         private bool stepLiftPending;
@@ -534,16 +536,15 @@ namespace InkRunner.BlackInkPrototype
             if (normal == Vector2.zero && velocity.y <= 0.01f &&
                 TryFindStepSupport(filter, out RaycastHit2D nearbySupport))
                 normal = SurfaceNormal(nearbySupport.collider, nearbySupport.point, nearbySupport.normal);
+            if (CheckStuckGameOver(frontObstruction || wall)) return;
             // A safely climbable local lip takes precedence over a connected ink wall.
             if (normal != Vector2.zero && TryStepUp(filter))
             {
                 wasSupported = false;
                 stepLiftPending = true;
-                ResetStuckTimer();
                 return;
             }
             if (TryKillAtInkWall(actualContactCount)) return;
-            if (CheckStuckGameOver(frontObstruction || wall)) return;
 
             wasSupported = normal != Vector2.zero;
             if (wasSupported)
@@ -561,20 +562,43 @@ namespace InkRunner.BlackInkPrototype
         private void ResetStuckTimer()
         {
             stuckElapsed = 0f;
+            stuckClearElapsed = 0f;
+            trackingBlockage = false;
             stuckCheckpointX = character ? character.position.x : 0f;
             stuckCheckpointY = character ? character.position.y : 0f;
         }
 
         private bool CheckStuckGameOver(bool obstructed)
         {
-            float progress = Mathf.Max(0.001f, characterBodyHeight * 0.025f);
-            if (!obstructed || CurrentRunSpeed <= 0f ||
-                Mathf.Abs(character.position.y - stuckCheckpointY) >= progress ||
-                character.position.x - stuckCheckpointX >= progress)
+            // Require meaningful net forward travel; returning from a knockback is not progress.
+            float progress = Mathf.Max(0.005f, characterBodyHeight * 0.15f);
+            if (CurrentRunSpeed <= 0f)
             {
                 ResetStuckTimer();
                 return false;
             }
+            if (!trackingBlockage)
+            {
+                if (!obstructed) return false;
+                trackingBlockage = true;
+                stuckCheckpointX = character.position.x;
+                stuckCheckpointY = character.position.y;
+            }
+            if (character.position.x >= stuckCheckpointX + progress)
+            {
+                ResetStuckTimer();
+                return false;
+            }
+            if (!obstructed)
+            {
+                // Brief contact loss during the same wobble pauses, rather than clears, the timer.
+                stuckClearElapsed += Time.fixedDeltaTime;
+                bool fallingAway = character.position.y < stuckCheckpointY - characterBodyHeight * 0.5f &&
+                    character.linearVelocity.y < 0f;
+                if (stuckClearElapsed >= 0.2f || fallingAway) ResetStuckTimer();
+                return false;
+            }
+            stuckClearElapsed = 0f;
             stuckElapsed += Time.fixedDeltaTime;
             if (stuckElapsed < stuckGameOverDelay) return false;
             Fail("진로가 막혀 전진할 수 없습니다.");

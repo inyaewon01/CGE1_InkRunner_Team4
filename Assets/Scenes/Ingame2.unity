@@ -2081,7 +2081,7 @@ MonoBehaviour:
   whiteInkCoverageThreshold: 0.6
   generatedRoot: {fileID: 508283714}
   risingSpearTexture: {fileID: 2800000, guid: a323940c3c9441cda5b7dc7d0b38ca5c, type: 3}
-  risingSpearSpeed: 3
+  risingSpearSpeed: 1.5
   risingSpearCooldown: 10
   risingSpearMaterial: {fileID: 2100000, guid: daeedd46562f47729b59da5b3a00ca19, type: 2}
 --- !u!4 &1229050246
