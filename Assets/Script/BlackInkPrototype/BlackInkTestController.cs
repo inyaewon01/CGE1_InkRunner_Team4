@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Serialization;
@@ -62,6 +62,9 @@ namespace InkRunner.BlackInkPrototype
         [Tooltip("Minimum cursor-driven length before a new stroke is created, in world units.")]
         [Min(0.001f)] public float minimumStrokeLength = 0.1f;
         public bool clearPreviousOnNewStroke;
+
+        [Tooltip("Local ink surface sampling radius relative to body height; smooths tiny mouse-sampling corners for movement only.")]
+        [Range(0.02f, 0.3f)] public float inkSlopeSampleRatio = 0.15f;
 
         [Header("Trial")]
         [Min(0f)] public float preparationSeconds = 3f;
@@ -523,6 +526,7 @@ namespace InkRunner.BlackInkPrototype
 
             float minimumNormalY = Mathf.Cos(maximumSlope * Mathf.Deg2Rad);
             Vector2 normal = Vector2.zero;
+            float supportContactX = float.NegativeInfinity;
             bool wall = false;
             bool frontObstruction = false;
             var filter = new ContactFilter2D();
@@ -548,9 +552,14 @@ namespace InkRunner.BlackInkPrototype
                         entry.y <= characterBody.bounds.min.y + Mathf.Max(0.001f, characterBodyHeight * 0.01f);
                     if (!lowInkEdge) wall = true;
                 }
-                if (n.y > minimumNormalY && n.y > normal.y &&
-                    groundContacts[i].point.y <= characterBody.bounds.center.y)
+                if (n.y >= minimumNormalY && contact.point.y <= characterBody.bounds.center.y &&
+                    contact.point.x > supportContactX)
+                {
+                    // At flat-to-ramp seams the forward supporting face defines travel.
+                    // Choosing the flattest rear contact drives the body into the incline.
+                    supportContactX = contact.point.x;
                     normal = n;
+                }
             }
 
             // Only recover an immediately adjacent support after a grounded step.
@@ -914,10 +923,8 @@ namespace InkRunner.BlackInkPrototype
                 if (Mathf.Abs(dx) <= 0.00001f ||
                     x < Mathf.Min(a.x, b.x) - margin || x > Mathf.Max(a.x, b.x) + margin) continue;
                 corner = Vector2.Lerp(a, b, Mathf.Clamp01((x - a.x) / dx));
-                Vector2 tangent = (b - a).normalized;
-                normal = new Vector2(-tangent.y, tangent.x);
-                if (normal.y < 0f) normal = -normal;
-                return true;
+                normal = SampleInkNormal(ink, i - 1, corner.x);
+                return normal.y > 0f;
             }
             return false;
         }
@@ -930,10 +937,12 @@ namespace InkRunner.BlackInkPrototype
             {
                 RaycastHit2D hit = groundHits[i];
                 if (hit.collider.attachedRigidbody == character) continue;
+                // The nearest physical surface remains authoritative: don't look through walls
+                // or obstacles to a walkable floor hidden underneath them.
                 if (!surface.collider || hit.distance < surface.distance) surface = hit;
             }
             return surface.collider && !IsStepObstacle(surface.collider) &&
-                SurfaceNormal(surface.collider, surface.point, surface.normal).y > minimumNormalY;
+                SurfaceNormal(surface.collider, surface.point, surface.normal).y >= minimumNormalY;
         }
 
         private static bool IsStepObstacle(Collider2D surface) =>
@@ -959,7 +968,41 @@ namespace InkRunner.BlackInkPrototype
             Vector2 a = path[low], b = path[high];
             float top = Mathf.Lerp(a.y, b.y, (p.x - a.x) / (b.x - a.x));
             if (Mathf.Abs(p.y - top) > 0.025f) return fallback;
-            Vector2 tangent = ink.transform.TransformVector(b - a).normalized;
+            return SampleInkNormal(ink, low, point.x);
+        }
+
+        private Vector2 SampleInkNormal(InkStrokeGeometry ink, int segment, float worldX)
+        {
+            var path = ink.Points;
+            Vector2 a = ink.transform.TransformPoint(path[segment]);
+            Vector2 b = ink.transform.TransformPoint(path[segment + 1]);
+            Vector2 raw = b - a;
+            // Keep genuine vertical/tall faces intact. Only short surface noise is averaged.
+            if (raw.x <= 0.00001f || Mathf.Abs(raw.y) > characterBodyHeight * 0.3f)
+            {
+                Vector2 n = new Vector2(-raw.y, raw.x).normalized;
+                return n.y < 0f ? -n : n;
+            }
+            float radius = characterBodyHeight * inkSlopeSampleRatio;
+            int left = segment, right = segment + 1;
+            while (left > 0 && ink.transform.TransformPoint(path[left]).x > worldX - radius) left--;
+            while (right < path.Count - 1 && ink.transform.TransformPoint(path[right]).x < worldX + radius) right++;
+            Vector2 start = ink.transform.TransformPoint(path[left]);
+            Vector2 end = ink.transform.TransformPoint(path[right]);
+            // Clip the sample to a short local window, never the full stroke's uphill span.
+            if (left < segment)
+            {
+                Vector2 next = ink.transform.TransformPoint(path[left + 1]);
+                if (next.x > start.x + 0.00001f)
+                    start = Vector2.Lerp(start, next, Mathf.Clamp01((worldX - radius - start.x) / (next.x - start.x)));
+            }
+            if (right > segment + 1)
+            {
+                Vector2 previous = ink.transform.TransformPoint(path[right - 1]);
+                if (end.x > previous.x + 0.00001f)
+                    end = Vector2.Lerp(previous, end, Mathf.Clamp01((worldX + radius - previous.x) / (end.x - previous.x)));
+            }
+            Vector2 tangent = (end - start).normalized;
             return new Vector2(-tangent.y, tangent.x);
         }
 
