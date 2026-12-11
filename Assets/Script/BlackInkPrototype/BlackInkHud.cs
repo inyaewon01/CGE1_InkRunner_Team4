@@ -128,11 +128,6 @@ namespace InkRunner.BlackInkPrototype
             Label("RUN AND DRAW INK", instructions, new Vector2(18f, 12f), new Vector2(210f, 28f),
                 18f, Red, FontStyles.Bold);
             scoreRoot = Rect("Score", canvasObject.transform, Vector2.zero, scoreSize, new Vector2(1f, 1f));
-            var scoreLayout = scoreRoot.gameObject.AddComponent<HorizontalLayoutGroup>();
-            scoreLayout.childAlignment = TextAnchor.MiddleRight;
-            scoreLayout.childControlWidth = scoreLayout.childControlHeight = false;
-            scoreLayout.childForceExpandWidth = scoreLayout.childForceExpandHeight = false;
-            scoreLayout.spacing = scoreSpriteSpacing;
             scoreImages.Clear();
             digitImages.Clear();
             foreach (var sprite in scoreHeadingSprites)
@@ -410,7 +405,32 @@ namespace InkRunner.BlackInkPrototype
                 image.enabled = i >= 6 - rawDigits.Length;
                 int number = digits[i] - '0';
                 image.sprite = number < scoreDigitSprites.Length ? scoreDigitSprites[number] : null;
+            }
+            LayoutScoreSprites();
+        }
+
+        private void LayoutScoreSprites()
+        {
+            if (!scoreRoot || scoreImages.Count == 0) return;
+            float total = scoreSpriteSpacing * (scoreImages.Count - 1);
+            foreach (var image in scoreImages)
+            {
                 SizeScoreImage(image);
+                total += image.rectTransform.sizeDelta.x;
+            }
+            // Fit the full six-digit maximum inside the right-anchored score box.
+            // Disabled leading digits still have a permanent place; no layout group can drop them.
+            float scale = Mathf.Min(1f, scoreSize.x / Mathf.Max(1f, total));
+            float height = scoreSize.y * scale;
+            float x = scoreSize.x - total * scale;
+            foreach (var image in scoreImages)
+            {
+                var rect = image.rectTransform;
+                float width = rect.sizeDelta.x * scale;
+                rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0f, 1f);
+                rect.sizeDelta = new Vector2(width, height);
+                rect.anchoredPosition = new Vector2(x, -(scoreSize.y - height) * 0.5f);
+                x += width + scoreSpriteSpacing * scale;
             }
         }
 
@@ -427,9 +447,7 @@ namespace InkRunner.BlackInkPrototype
             UpdateRings(selectedWhite);
             scoreRoot.anchoredPosition = scorePosition;
             scoreRoot.sizeDelta = scoreSize;
-            var layout = scoreRoot.GetComponent<HorizontalLayoutGroup>();
-            if (layout) layout.spacing = scoreSpriteSpacing;
-            foreach (var image in scoreImages) SizeScoreImage(image);
+            LayoutScoreSprites();
         }
 
         private static void PlaceGauge(RectTransform rect, Vector2 referencePosition)
