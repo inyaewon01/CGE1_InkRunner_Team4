@@ -417,6 +417,19 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &160738281
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 160738276}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eadb6068cc174cc59b2e07d17263457a, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::ButtonHoverBlink
+  label: {fileID: 1974961757}
 --- !u!1 &160738276
 GameObject:
   m_ObjectHideFlags: 0
@@ -429,6 +442,7 @@ GameObject:
   - component: {fileID: 160738280}
   - component: {fileID: 160738279}
   - component: {fileID: 160738278}
+  - component: {fileID: 160738281}
   m_Layer: 5
   m_Name: QuitButton
   m_TagString: Untagged
@@ -687,6 +701,19 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &579422528
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 579422523}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eadb6068cc174cc59b2e07d17263457a, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::ButtonHoverBlink
+  label: {fileID: 1023232453}
 --- !u!1 &579422523
 GameObject:
   m_ObjectHideFlags: 0
@@ -699,6 +726,7 @@ GameObject:
   - component: {fileID: 579422527}
   - component: {fileID: 579422526}
   - component: {fileID: 579422525}
+  - component: {fileID: 579422528}
   m_Layer: 5
   m_Name: HowtoPlayButton
   m_TagString: Untagged
@@ -1266,6 +1294,19 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 9f977aff87960d04e9e98ee9b5aa75b8, type: 3}
+--- !u!114 &1201851261
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1201851256}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eadb6068cc174cc59b2e07d17263457a, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::ButtonHoverBlink
+  label: {fileID: 1808111217}
 --- !u!1 &1201851256
 GameObject:
   m_ObjectHideFlags: 0
@@ -1278,6 +1319,7 @@ GameObject:
   - component: {fileID: 1201851260}
   - component: {fileID: 1201851259}
   - component: {fileID: 1201851258}
+  - component: {fileID: 1201851261}
   m_Layer: 5
   m_Name: StartButton
   m_TagString: Untagged
