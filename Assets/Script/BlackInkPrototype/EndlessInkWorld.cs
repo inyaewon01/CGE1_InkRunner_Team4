@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace InkRunner.BlackInkPrototype
@@ -50,9 +50,9 @@ namespace InkRunner.BlackInkPrototype
         [Tooltip("Height of the rotating polearm pivot above its supporting platform.")]
         [Min(0.1f)] public float polearmPivotHeight = 1.8f;
 
-        [Tooltip("씬의 obstacle_1, obstacle_2 … 를 프리팹으로 만든 뒤 여기에 연결하세요.\n" +
-                 "SpriteRenderer · BoxCollider2D · Obstacle 컴포넌트가 포함된 오브젝트를 사용합니다.\n" +
-                 "비워 두면 기존 비주얼 전용(충돌 없음) 방식으로 생성됩니다.")]
+        [Tooltip("?? obstacle_1, obstacle_2 . ? ????? ?? ? ??? ?????.\n" +
+                 "SpriteRenderer � BoxCollider2D � Obstacle ????? ??? ????? ?????.\n" +
+                 "?? ?? ?? ??? ??(?? ??) ???? ?????.")]
         public GameObject[] obstaclePrefabs = new GameObject[0];
         [Tooltip("Unique painted cells required out of ten cells across an obstacle's base.")]
         [Range(0.1f, 1f)] public float whiteInkCoverageThreshold = 0.6f;
@@ -174,10 +174,9 @@ namespace InkRunner.BlackInkPrototype
             flyingObstacles.Clear();
         }
 
-        internal bool IsOnExitPlatform(Collider2D body, bool debugRun)
+        internal bool HasReachedExit()
         {
-            if (!exitSurface || runner.position.x < exitSurface.bounds.min.x) return false;
-            return debugRun || (body.IsTouching(exitSurface) && body.bounds.center.y > exitSurface.bounds.max.y);
+            return exitSurface && runner && runner.position.x >= exitSurface.bounds.min.x;
         }
 
         public void Initialize(Camera camera, Rigidbody2D character, PhysicsMaterial2D material,
@@ -264,7 +263,7 @@ namespace InkRunner.BlackInkPrototype
                 CreatePlatform(StageExitQueued);
             }
 
-            // Inkwarrior가 움직이기 시작한 이후에만 비행 장애물(obstacle_4)을 순서와 무관하게 등장시킴
+            // Inkwarrior? ???? ??? ???? ?? ???(obstacle_4)? ??? ???? ????
             if (!hasRunnerStartedMoving && runner && runner.position.x > spawnPoint.x + 0.05f)
             {
                 hasRunnerStartedMoving = true;
@@ -736,13 +735,13 @@ namespace InkRunner.BlackInkPrototype
             }
             if (index < 0) return null;
 
-            // ── 프리팹 경로: obstaclePrefabs[index]가 연결되어 있으면 인스턴스화 ──
+            // ?? ??? ??: obstaclePrefabs[index]? ???? ??? ????? ??
             GameObject prefab = (obstaclePrefabs != null && index < obstaclePrefabs.Length)
                 ? obstaclePrefabs[index] : null;
             if (prefab != null)
                 return CreateObstacleFromPrefab(prefab, platform, platformWidth, index);
 
-            // ── 레거시 경로: 비주얼 전용 (충돌 없음) ──
+            // ?? ??? ??: ??? ?? (?? ??) ??
             Sprite sprite = index < obstacleSprites.Length ? obstacleSprites[index] : null;
             if (!sprite) return null;
             Bounds bounds = sprite.bounds;
@@ -760,18 +759,18 @@ namespace InkRunner.BlackInkPrototype
         }
 
         /// <summary>
-        /// obstaclePrefabs 슬롯에 연결된 프리팹을 인스턴스화하여 플랫폼 위에 배치합니다.
-        /// 프리팹에는 SpriteRenderer, BoxCollider2D, Obstacle 컴포넌트가 포함되어야 합니다.
+        /// obstaclePrefabs ??? ??? ???? ??????? ??? ?? ?????.
+        /// ????? SpriteRenderer, BoxCollider2D, Obstacle ????? ????? ???.
         /// </summary>
         private GameObject CreateObstacleFromPrefab(GameObject prefab, Transform platform, float platformWidth, int index)
         {
-            // 스프라이트 크기 정보는 프리팹의 SpriteRenderer에서 가져옵니다.
+            // ????? ?? ??? ???? SpriteRenderer?? ?????.
             var sr = prefab.GetComponentInChildren<SpriteRenderer>(true);
             if (!sr || !sr.sprite)
             {
-                Debug.LogWarning($"[EndlessInkWorld] obstaclePrefabs[{index}] 에 SpriteRenderer 또는 Sprite가 없습니다. " +
-                                 "레거시(비주얼 전용) 방식으로 대체합니다.", prefab);
-                // 레거시 경로로 폴백
+                Debug.LogWarning($"[EndlessInkWorld] obstaclePrefabs[{index}] ? SpriteRenderer ?? Sprite? ????. " +
+                                 "???(??? ??) ???? ?????.", prefab);
+                // ??? ??? ??
                 Sprite fallback = index < obstacleSprites.Length ? obstacleSprites[index] : null;
                 if (!fallback) return null;
                 Bounds fb = fallback.bounds;
@@ -801,13 +800,13 @@ namespace InkRunner.BlackInkPrototype
                 footY = toRoot.MultiplyPoint3x4(Vector3.zero).y;
             }
 
-            // 프리팹을 인스턴스화하고 플랫폼 자식으로 배치합니다.
+            // ???? ??????? ??? ???? ?????.
             GameObject instance = Object.Instantiate(prefab, platform);
             instance.name = $"obstacle_{index + 1}";
 
             Vector3 prefabScale = prefab.transform.localScale;
 
-            // 1. 공중/천장형 대형 기믹 (obstacle_3: 대검 등)
+            // 1. ??/??? ?? ?? (obstacle_3: ?? ?)
             if (prefab.name.Contains("3") || index == 2)
             {
                 instance.transform.localScale = (prefabScale != Vector3.one) ? prefabScale : Vector3.one;
@@ -816,10 +815,10 @@ namespace InkRunner.BlackInkPrototype
                     polearmPivotHeight,
                     0f);
             }
-            // 2. 일반 지면 장애물 (obstacle_1, obstacle_2 및 향후 추가될 지면 장애물들)
+            // 2. ?? ?? ??? (obstacle_1, obstacle_2 ? ?? ??? ?? ????)
             else
             {
-                // 스케일 결정: 프리팹에 커스텀 스케일이 지정되어 있으면 존중하고, 기본(1,1,1)이면 난수 높이 스케일링
+                // ??? ??: ???? ??? ???? ???? ??? ????, ??(1,1,1)?? ?? ?? ????
                 float scaleY;
                 if (prefabScale != Vector3.one)
                 {
@@ -834,8 +833,8 @@ namespace InkRunner.BlackInkPrototype
                     scaleY = scale;
                 }
 
-                // 위치 결정: 프리팹 Transform의 오염된 localPosition.y를 무시하고,
-                // 스프라이트의 최하단(landmark.x)이 발판 윗면(Y = 0)에 정확히 밀착되도록 계산
+                // ?? ??: ??? Transform? ??? localPosition.y? ????,
+                // ?????? ???(landmark.x)? ?? ??(Y = 0)? ??? ????? ??
                 float groundY = -footY * scaleY;
 
                 instance.transform.localPosition = new Vector3(
@@ -844,11 +843,11 @@ namespace InkRunner.BlackInkPrototype
                     0f);
             }
 
-            // SpriteRenderer 정렬 순서를 플랫폼 레이어와 맞춥니다.
+            // SpriteRenderer ?? ??? ??? ???? ????.
             var instSr = instance.GetComponentInChildren<SpriteRenderer>(true);
             if (instSr) instSr.sortingOrder = 4;
 
-            // Rigidbody2D가 없으면 Static으로 추가합니다 (Obstacle.cs 콜백 수신에 필요).
+            // Rigidbody2D? ??? Static?? ????? (Obstacle.cs ?? ??? ??).
             if (!instance.GetComponent<Rigidbody2D>())
             {
                 var rb = instance.AddComponent<Rigidbody2D>();
@@ -888,7 +887,7 @@ namespace InkRunner.BlackInkPrototype
                 Bounds bounds = collider ? collider.bounds : renderer.bounds;
                 if (!InkPathMath.BodyIntersectsBounds(start, end, thickness, bounds, brushDirection)) continue;
 
-                // obstacle_4(비행 장애물)는 1회 접촉 시 즉시 삭제 (방안 A)
+                // obstacle_4(?? ???)? 1? ?? ? ?? ?? (?? A)
                 if (platform.eave || IsSingleTouchEraseObstacle(platform.obstacle))
                 {
                     RemovePlatformObstacle(platform, true);

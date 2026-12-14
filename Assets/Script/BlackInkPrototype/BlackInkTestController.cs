@@ -328,7 +328,7 @@ namespace InkRunner.BlackInkPrototype
         {
             if (loadingNextStage) return;
             if (State == TrialState.Running && !runningOffscreen && endlessWorld && endlessWorld.StageExitQueued &&
-                endlessWorld.IsOnExitPlatform(characterBody, DebugRunning))
+                endlessWorld.HasReachedExit())
             {
                 runningOffscreen = true;
                 endlessWorld.FinishExitApproach();
