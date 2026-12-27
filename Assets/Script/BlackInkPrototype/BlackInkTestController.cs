@@ -144,7 +144,6 @@ namespace InkRunner.BlackInkPrototype
         public bool DebugRunning { get; private set; }
         private RigidbodyType2D normalBodyType;
         private readonly List<Collider2D> debugDisabledColliders = new List<Collider2D>();
-        private float debugCameraOffsetX;
 #else
         public bool DebugRunning => false;
 #endif
@@ -468,7 +467,6 @@ namespace InkRunner.BlackInkPrototype
             if (active)
             {
                 normalBodyType = character.bodyType;
-                debugCameraOffsetX = characterBody.bounds.center.x - character.position.x;
                 foreach (var col in character.GetComponentsInChildren<Collider2D>(true))
                 {
                     if (!col.enabled || col.attachedRigidbody != character) continue;
@@ -1075,10 +1073,8 @@ namespace InkRunner.BlackInkPrototype
             drawingCamera.orthographicSize = targetPixelHeight / (2f * pixelsPerWorldUnit);
             float viewWidth = 2f * drawingCamera.orthographicSize * drawingCamera.aspect;
             Vector3 position = drawingCamera.transform.position;
-            float runnerX = characterBody.bounds.center.x;
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-            if (DebugRunning) runnerX = character.position.x + debugCameraOffsetX;
-#endif
+            // Match the interpolated render pose. Physics bounds advance only on fixed steps.
+            float runnerX = characterBody.transform.TransformPoint(characterBody.offset).x;
             position.x = runnerX + (0.5f - runnerViewportX) * viewWidth;
             position.y = (0.5f - groundViewportY) * 2f * drawingCamera.orthographicSize;
             drawingCamera.transform.position = position;

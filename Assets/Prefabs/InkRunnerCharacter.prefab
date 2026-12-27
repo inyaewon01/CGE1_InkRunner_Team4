@@ -86,6 +86,7 @@ GameObject:
   - component: {fileID: 1139468178546117180}
   - component: {fileID: 9055244111176924238}
   - component: {fileID: 6294212808153199182}
+  - component: {fileID: 3310687731003660836}
   m_Layer: 0
   m_Name: InkRunnerCharacter
   m_TagString: Untagged
@@ -323,3 +324,129 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InkRunner.Character.InkRunnerLifeCycle
   mapBottomY: -12.255674
+--- !u!114 &3310687731003660836
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6470737530819588393}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6f41d014edd211942b122e01bc20a6c8, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::InkRunner.Character.InkRunnerStride
+  runShader: {fileID: 4800000, guid: aeb9708aaef3ce24b9e7da7bb75a3b73, type: 3}
+  poses:
+  - black: {fileID: 2441378128180625925, guid: a3eaf3e18d8f3671635c25d4d10ab70d, type: 3}
+    white: {fileID: 8398400155704924702, guid: a3eaf3e18d8f3671635c25d4d10ab70d, type: 3}
+    scale: 0.988
+    offsetPixels: {x: -0.18, y: 6.15}
+    blackHairGain: 0.327
+    whiteHairGain: 0.315
+    legGain: 0
+  - black: {fileID: 5617168711592597133, guid: a3eaf3e18d8f3671635c25d4d10ab70d, type: 3}
+    white: {fileID: 8831332044626963648, guid: a3eaf3e18d8f3671635c25d4d10ab70d, type: 3}
+    scale: 0.97
+    offsetPixels: {x: 1.53, y: 2.9}
+    blackHairGain: -0.04
+    whiteHairGain: -0.05
+    legGain: 0
+  - black: {fileID: 3543357619168380122, guid: a3eaf3e18d8f3671635c25d4d10ab70d, type: 3}
+    white: {fileID: 373635864762568447, guid: a3eaf3e18d8f3671635c25d4d10ab70d, type: 3}
+    scale: 1.009
+    offsetPixels: {x: -0.5, y: -0.4}
+    blackHairGain: 0
+    whiteHairGain: 0.01
+    legGain: 0
+  - black: {fileID: 3480812812519665882, guid: a3eaf3e18d8f3671635c25d4d10ab70d, type: 3}
+    white: {fileID: 3905368430391046719, guid: a3eaf3e18d8f3671635c25d4d10ab70d, type: 3}
+    scale: 0.995
+    offsetPixels: {x: 0.73, y: -0.5}
+    blackHairGain: 0
+    whiteHairGain: 0
+    legGain: 0
+  - black: {fileID: 5805674745256532004, guid: a3eaf3e18d8f3671635c25d4d10ab70d, type: 3}
+    white: {fileID: 3322240382855365477, guid: a3eaf3e18d8f3671635c25d4d10ab70d, type: 3}
+    scale: 1.035
+    offsetPixels: {x: -1.68, y: -0.9}
+    blackHairGain: 0.008
+    whiteHairGain: 0.036
+    legGain: 0
+  - black: {fileID: 1740746326092070869, guid: a3eaf3e18d8f3671635c25d4d10ab70d, type: 3}
+    white: {fileID: 5622400933920721081, guid: a3eaf3e18d8f3671635c25d4d10ab70d, type: 3}
+    scale: 0.941
+    offsetPixels: {x: 3.86, y: 2.12}
+    blackHairGain: -0.035
+    whiteHairGain: -0.05
+    legGain: 0
+  - black: {fileID: 4690569307267140065, guid: a3eaf3e18d8f3671635c25d4d10ab70d, type: 3}
+    white: {fileID: 213784488453680787, guid: a3eaf3e18d8f3671635c25d4d10ab70d, type: 3}
+    scale: 1.013
+    offsetPixels: {x: -0.65, y: -1.42}
+    blackHairGain: -0.03
+    whiteHairGain: -0.005
+    legGain: 0
+  - black: {fileID: 452086261908651639, guid: a3eaf3e18d8f3671635c25d4d10ab70d, type: 3}
+    white: {fileID: 7422220815018213908, guid: a3eaf3e18d8f3671635c25d4d10ab70d, type: 3}
+    scale: 0.971
+    offsetPixels: {x: 1.6, y: 1.6}
+    blackHairGain: -0.04
+    whiteHairGain: -0.04
+    legGain: 0
+  - black: {fileID: 9023270904289196756, guid: a3eaf3e18d8f3671635c25d4d10ab70d, type: 3}
+    white: {fileID: 3863045726413144115, guid: a3eaf3e18d8f3671635c25d4d10ab70d, type: 3}
+    scale: 1.038
+    offsetPixels: {x: -2.04, y: -4.86}
+    blackHairGain: 0.445
+    whiteHairGain: 0.538
+    legGain: 0.56
+  - black: {fileID: 6989527077708083726, guid: a3eaf3e18d8f3671635c25d4d10ab70d, type: 3}
+    white: {fileID: 7441052868058331753, guid: a3eaf3e18d8f3671635c25d4d10ab70d, type: 3}
+    scale: 0.96
+    offsetPixels: {x: 2.32, y: 7.33}
+    blackHairGain: 0.43
+    whiteHairGain: 0.508
+    legGain: 0.56
+  - black: {fileID: 103125647116890688, guid: a3eaf3e18d8f3671635c25d4d10ab70d, type: 3}
+    white: {fileID: 2690630116494310, guid: a3eaf3e18d8f3671635c25d4d10ab70d, type: 3}
+    scale: 1.002
+    offsetPixels: {x: -0.6, y: 0.34}
+    blackHairGain: 0.47
+    whiteHairGain: 0.58
+    legGain: 0.35
+  - black: {fileID: 1236438237048501869, guid: a3eaf3e18d8f3671635c25d4d10ab70d, type: 3}
+    white: {fileID: 835099157162786768, guid: a3eaf3e18d8f3671635c25d4d10ab70d, type: 3}
+    scale: 1.02
+    offsetPixels: {x: -1.83, y: 1.48}
+    blackHairGain: 0.46
+    whiteHairGain: 0.575
+    legGain: 0.42
+  - black: {fileID: 3310087639242085291, guid: a3eaf3e18d8f3671635c25d4d10ab70d, type: 3}
+    white: {fileID: 1408126491418481263, guid: a3eaf3e18d8f3671635c25d4d10ab70d, type: 3}
+    scale: 1
+    offsetPixels: {x: -0.35, y: 0.93}
+    blackHairGain: 0.47
+    whiteHairGain: 0.57
+    legGain: 0.32
+  - black: {fileID: 7400595342648466013, guid: a3eaf3e18d8f3671635c25d4d10ab70d, type: 3}
+    white: {fileID: 6242525586306797325, guid: a3eaf3e18d8f3671635c25d4d10ab70d, type: 3}
+    scale: 1.005
+    offsetPixels: {x: -0.05, y: 1.25}
+    blackHairGain: 0.428
+    whiteHairGain: 0.5
+    legGain: 0.39
+  - black: {fileID: 3122773572353826248, guid: a3eaf3e18d8f3671635c25d4d10ab70d, type: 3}
+    white: {fileID: 2051587354495816078, guid: a3eaf3e18d8f3671635c25d4d10ab70d, type: 3}
+    scale: 1.007
+    offsetPixels: {x: -0.5, y: 0.46}
+    blackHairGain: 0.46
+    whiteHairGain: 0.532
+    legGain: 0.39
+  - black: {fileID: 199837310350364176, guid: a3eaf3e18d8f3671635c25d4d10ab70d, type: 3}
+    white: {fileID: 3262139040283962492, guid: a3eaf3e18d8f3671635c25d4d10ab70d, type: 3}
+    scale: 1.009
+    offsetPixels: {x: -0.2, y: -1.61}
+    blackHairGain: 0.477
+    whiteHairGain: 0.585
+    legGain: 0.49
