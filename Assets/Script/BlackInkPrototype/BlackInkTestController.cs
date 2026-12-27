@@ -104,6 +104,9 @@ namespace InkRunner.BlackInkPrototype
         private const double WhiteStrokeLifetime = 2.0;
         [Header("Wind inventory")]
         [Range(1, 99)] public int maximumWind = 99;
+        [Header("Audio")]
+        public AudioClip obstacleEraseSound;
+        private AudioSource sfxSource;
         public int WindCount { get; private set; }
         public bool TryCollectWind()
         {
@@ -139,6 +142,20 @@ namespace InkRunner.BlackInkPrototype
             const int points = 300;
             obstacleBonus += points;
             earnedPoints += points;
+            PlayObstacleEraseSound();
+        }
+
+        private void PlayObstacleEraseSound()
+        {
+            if (!obstacleEraseSound) return;
+            if (!sfxSource)
+            {
+                sfxSource = gameObject.AddComponent<AudioSource>();
+                sfxSource.spatialBlend = 0f;
+                sfxSource.playOnAwake = false;
+                sfxSource.loop = false;
+            }
+            sfxSource.PlayOneShot(obstacleEraseSound);
         }
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         public bool DebugRunning { get; private set; }

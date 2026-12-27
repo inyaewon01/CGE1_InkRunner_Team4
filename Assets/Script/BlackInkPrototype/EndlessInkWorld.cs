@@ -78,6 +78,7 @@ namespace InkRunner.BlackInkPrototype
         public Sprite windItemSprite;
         public Vector2 windItemSize = new Vector2(0.5f, 0.5f);
         [Min(1)] public int windPlatformInterval = 4;
+        public AudioClip windPickupSound;
 
         [Header("Wind use presentation")]
         public Texture2D windEffectAtlas;
@@ -700,7 +701,7 @@ namespace InkRunner.BlackInkPrototype
             var body = item.GetComponent<Rigidbody2D>();
             body.bodyType = RigidbodyType2D.Kinematic;
             body.gravityScale = 0f;
-            item.AddComponent<WindPickup>().Initialize(controller);
+            item.AddComponent<WindPickup>().Initialize(controller, windPickupSound);
         }
         // Clip the fixed arch at the height of the two stone caps. Both the renderer
         // placement and the single continuous collider use these same intersections.
