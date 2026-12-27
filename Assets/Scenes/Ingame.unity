@@ -1462,6 +1462,8 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 8a62520072981714d95d3d8d0ca68785, type: 3}
   countdownStartFrames:
   - {fileID: 21300000, guid: e691d22f11755804584c286a60be6b04, type: 3}
+  countdownBeepSound: {fileID: 8300000, guid: eb0bdfd2997baa246a6d606b2a808f58, type: 3}
+  countdownStartSound: {fileID: 8300000, guid: 79e6baad2fd414b82a6d49ce1568d2e5, type: 3}
 --- !u!114 &857206766
 MonoBehaviour:
   m_ObjectHideFlags: 0

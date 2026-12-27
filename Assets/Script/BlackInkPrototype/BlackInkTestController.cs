@@ -359,7 +359,7 @@ namespace InkRunner.BlackInkPrototype
             if (State == TrialState.Preparing && !InkSceneTransition.IsTransitionActive)
             {
                 preparationRemaining = Mathf.Max(0f, preparationRemaining - Time.unscaledDeltaTime);
-                if (preparationRemaining <= 0f)
+                if (preparationRemaining <= preparationSeconds * 0.25f)
                 {
                     ResumeAfterCountdown();
                     State = TrialState.Running;
@@ -367,6 +367,10 @@ namespace InkRunner.BlackInkPrototype
                     if (characterAnimator) characterAnimator.speed = 1f;
                     if (sceneCharacter) sceneCharacter.BeginRun();
                 }
+            }
+            else if (State == TrialState.Running && preparationRemaining > 0f && !InkSceneTransition.IsTransitionActive)
+            {
+                preparationRemaining = Mathf.Max(0f, preparationRemaining - Time.unscaledDeltaTime);
             }
             if (State == TrialState.Running && (character.position.y < failureY || (sceneCharacter && sceneCharacter.IsDead)))
                 Finish(TrialState.Failed);
@@ -1119,7 +1123,9 @@ namespace InkRunner.BlackInkPrototype
             float warningTime = endlessWorld ? endlessWorld.PolearmWarningTime : -1f;
             if (hud) hud.ShowPolearmWarning(warningTime);
             if (hud) hud.PresentWind(WindCount);
-            if (hud) hud.ShowCountdown(State == TrialState.Preparing && !InkSceneTransition.IsTransitionActive, preparationRemaining, preparationSeconds);
+            bool showCountdown = (State == TrialState.Preparing ||
+                (State == TrialState.Running && preparationRemaining > 0f)) && !InkSceneTransition.IsTransitionActive;
+            if (hud) hud.ShowCountdown(showCountdown, preparationRemaining, preparationSeconds);
             string hint = warningTime >= 0f
                 ? "POLEARM  /  Draw WHITE ink across the ! or the blade." : feedback;
             if (hud) hud.Present(BlackInk, maximumInk, characterBodyHeight, Thickness, costPerUnit,
