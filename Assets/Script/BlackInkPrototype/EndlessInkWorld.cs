@@ -157,7 +157,7 @@ namespace InkRunner.BlackInkPrototype
         private PhysicsMaterial2D groundMaterial;
         private System.Random random;
         private Vector2 spawnPoint;
-        private float nextLeft, previousGap;
+        private float nextLeft, previousGap, previousDeckY;
         private int platformsUntilObstacle, nextObstacleVariant, previousPlatformVariant = -1;
         private bool hasRunnerStartedMoving;
         private bool flyingObstacleSpawned;
@@ -538,7 +538,17 @@ namespace InkRunner.BlackInkPrototype
             string platformName = stageExit ? "Stage exit" : useStartSprite ? "Start" : $"platform_{variant + 1}";
             GameObject platformObject = new GameObject($"Platform {TotalPlatformsCreated + 1:0000} - {platformName}");
             platformObject.transform.SetParent(generatedRoot, false);
-            platformObject.transform.position = new Vector3(nextLeft, spawnPoint.y, transform.position.z);
+            // Limit both the step from the previous deck and total drift in the fixed camera.
+            float deckY = spawnPoint.y;
+            if (!stageExit && TotalPlatformsCreated > 0 && controller)
+            {
+                float limit = controller.characterBodyHeight * 1.1f;
+                deckY = previousGap <= 0.0001f ? previousDeckY : RandomRange(
+                    Mathf.Max(previousDeckY, spawnPoint.y) - limit,
+                    Mathf.Min(previousDeckY, spawnPoint.y) + limit);
+            }
+            previousDeckY = deckY;
+            platformObject.transform.position = new Vector3(nextLeft, deckY, transform.position.z);
 
             // A single edge follows both landings and the bridge crown without collider seams.
             // Adjacent edge hints keep contacts smooth across zero-gap tile boundaries.
