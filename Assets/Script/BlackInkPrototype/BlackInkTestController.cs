@@ -549,7 +549,7 @@ namespace InkRunner.BlackInkPrototype
                 {
                     bool lowInkEdge = TryInkStepCorner(surface, contact.point.x, out Vector2 entry, out Vector2 entryNormal) &&
                         entryNormal.y > minimumNormalY &&
-                        entry.y <= characterBody.bounds.min.y + Mathf.Max(0.001f, characterBodyHeight * 0.01f);
+                        entry.y <= characterBody.bounds.min.y + Mathf.Max(0.001f, characterBodyHeight * 0.025f);
                     if (!lowInkEdge) wall = true;
                 }
                 if (n.y >= minimumNormalY && contact.point.y <= characterBody.bounds.center.y &&
@@ -566,9 +566,11 @@ namespace InkRunner.BlackInkPrototype
             // There is no position snap, long downward ray, or attachment across a cliff.
             if (normal == Vector2.zero && wasSupported && velocity.y <= 0.01f)
             {
-                count = characterBody.Cast(Vector2.down, filter, groundHits, 0.02f);
+                float inkGap = Mathf.Max(0.02f, characterBodyHeight * 0.04f);
+                count = characterBody.Cast(Vector2.down, filter, groundHits, inkGap);
                 for (int i = 0; i < count; i++)
                 {
+                    if (groundHits[i].distance > 0.02f && !groundHits[i].collider.GetComponent<InkStrokeGeometry>()) continue;
                     Vector2 n = SurfaceNormal(groundHits[i].collider, groundHits[i].point, groundHits[i].normal);
                     if (n.y > minimumNormalY && n.y > normal.y) normal = n;
                 }
@@ -958,7 +960,9 @@ namespace InkRunner.BlackInkPrototype
                 if (SurfaceNormal(hit.collider, hit.point, hit.normal).y <= minimumNormalY) return false;
             }
 
-            character.MovePosition(character.position + Vector2.up * lift);
+            // The raised capsule sweep above already checked the forward landing.
+            float advance = isInkEntry ? Mathf.Min(landingDistance, CurrentRunSpeed * Time.fixedDeltaTime) : 0f;
+            character.MovePosition(character.position + new Vector2(advance, lift));
             return true;
         }
 
@@ -1013,7 +1017,17 @@ namespace InkRunner.BlackInkPrototype
             Vector2 p = ink.transform.InverseTransformPoint(point);
             var path = ink.Points;
             int low = 0, high = path.Count - 1;
-            if (p.x <= path[low].x + 0.00001f || p.x >= path[high].x - 0.00001f) return fallback;
+            if (p.x <= path[low].x + 0.00001f || p.x >= path[high].x - 0.00001f)
+            {
+                // At a stroke seam, use the top tangent only for a foot-level contact.
+                int edge = p.x <= path[low].x + 0.00001f ? low : high;
+                float skin = characterBodyHeight * 0.025f;
+                Vector2 tip = ink.transform.TransformPoint(path[edge]);
+                if (Vector2.Distance(tip, point) > skin ||
+                    tip.y > characterBody.bounds.min.y + skin) return fallback;
+                Vector2 topNormal = SampleInkNormal(ink, edge == low ? low : high - 1, tip.x);
+                return topNormal.y > Mathf.Cos(maximumSlope * Mathf.Deg2Rad) ? topNormal : fallback;
+            }
             while (high - low > 1)
             {
                 int middle = (low + high) / 2;
@@ -1176,14 +1190,14 @@ namespace InkRunner.BlackInkPrototype
         private void PaintSweep(Vector2 screen, bool flushEndpoint)
         {
             Vector2 screenDelta = screen - previousScreen;
-            if (!whiteInk && screenDelta.x < 0f)
+            // Keep the rightmost screen X through small pointer jitter.
+            if (!whiteInk && screenDelta.x < 0f && screenDelta.x >= -2f)
             {
-                EndStroke();
-                held = false;
-                suppressUntilRelease = true;
-                previousScreen = screen;
-                return;
+                screen.x = previousScreen.x;
+                screenDelta.x = 0f;
             }
+            // Pause behind the rightmost cursor point. Resume on the same press.
+            if (!whiteInk && screenDelta.x < 0f) return;
 
             // Sample the entire pointer sweep so a fast event cannot jump over UI or a no-draw zone.
             int steps = Mathf.Max(1, Mathf.CeilToInt(screenDelta.magnitude / 6f));
@@ -1253,12 +1267,7 @@ namespace InkRunner.BlackInkPrototype
             if (State != TrialState.Running || !hasAnchor || CurrentInk <= 0f) return false;
             if (!whiteInk && (requestedEnd.x < anchor.x - 0.00001f ||
                 requestedEnd.x - anchor.x - scrollDelta.x < -0.00001f))
-            {
-                EndStroke();
-                held = false;
-                suppressUntilRelease = true;
                 return false;
-            }
             float requestedLength = Vector2.Distance(anchor, requestedEnd);
             if (requestedLength < (forceShortSegment ? 0.00001f : MinimumPointSpacing)) return false;
             float requestedWorldLength = Vector2.Distance(inkRoot.TransformPoint(anchor), inkRoot.TransformPoint(requestedEnd));
