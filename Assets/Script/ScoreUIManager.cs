@@ -35,6 +35,13 @@ public class ScoreUIManager : MonoBehaviour
     [SerializeField] private Sprite highBlackPortrait;
     [SerializeField] private Sprite highWhitePortrait;
 
+    [Header("Score Audio")]
+    [SerializeField] private AudioClip lowScoreSound;
+    [SerializeField] private AudioClip highScoreSound;
+
+    private const int HighScoreThreshold = 30000;
+    private AudioSource sfxSource;
+
     private bool isTransitioning = false;
 
     private void Awake()
@@ -71,6 +78,24 @@ public class ScoreUIManager : MonoBehaviour
     private void Start()
     {
         InitializeUI();
+        PlayResultSound();
+    }
+
+    private void PlayResultSound()
+    {
+        AudioClip clip = InkRunner.BlackInkPrototype.BlackInkTestController.LastRunScore >= HighScoreThreshold
+            ? highScoreSound
+            : lowScoreSound;
+        if (!clip) return;
+
+        if (!sfxSource)
+        {
+            sfxSource = gameObject.AddComponent<AudioSource>();
+            sfxSource.spatialBlend = 0f;
+            sfxSource.playOnAwake = false;
+            sfxSource.loop = false;
+        }
+        sfxSource.PlayOneShot(clip);
     }
 
     private void OnDestroy()

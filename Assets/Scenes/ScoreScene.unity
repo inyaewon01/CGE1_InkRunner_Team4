@@ -1613,6 +1613,8 @@ MonoBehaviour:
   lowWhitePortrait: {fileID: 21300003, guid: e5d116d1f34e5b2eba32f864eea37c92, type: 3}
   highBlackPortrait: {fileID: 21300004, guid: e5d116d1f34e5b2eba32f864eea37c92, type: 3}
   highWhitePortrait: {fileID: 21300005, guid: e5d116d1f34e5b2eba32f864eea37c92, type: 3}
+  lowScoreSound: {fileID: 8300000, guid: 5fdb13d3756c84fecac96f5a2d124370, type: 3}
+  highScoreSound: {fileID: 8300000, guid: 2667a0a008b044e218b63df62e2be749, type: 3}
 --- !u!4 &2000000007
 Transform:
   m_ObjectHideFlags: 0
