@@ -46,6 +46,10 @@ namespace InkRunner.BlackInkPrototype
         [Min(0.1f)] public float countdownEndScale = 1.15f;
         public Vector2 countdownSize = new Vector2(320f, 240f);
         public Vector2 countdownPosition = Vector2.zero;
+        public AudioClip countdownBeepSound;
+        public AudioClip countdownStartSound;
+        private AudioSource countdownAudioSource;
+        private int lastCountdownStage = -1;
         private RectTransform countdownRoot;
         private Image countdownImage;
         private TextMeshProUGUI countdownFallback;
@@ -422,11 +426,20 @@ namespace InkRunner.BlackInkPrototype
         {
             if (!countdownRoot) return;
             countdownRoot.gameObject.SetActive(preparing && total > 0f);
-            if (!preparing || total <= 0f) return;
+            if (!preparing || total <= 0f)
+            {
+                lastCountdownStage = -1;
+                return;
+            }
             countdownRoot.sizeDelta = countdownSize;
             countdownRoot.anchoredPosition = countdownPosition;
             float phase = Mathf.Clamp((total - remaining) * 4f / total, 0f, 3.99999f);
             int stage = Mathf.FloorToInt(phase);
+            if (stage != lastCountdownStage)
+            {
+                lastCountdownStage = stage;
+                PlayCountdownSound(stage < 3 ? countdownBeepSound : countdownStartSound);
+            }
             float phaseProgress = phase - stage;
             float growth = Mathf.SmoothStep(0f, 1f, phaseProgress);
             countdownRoot.localScale = Vector3.one * Mathf.Lerp(countdownStartScale, countdownEndScale, growth);
@@ -442,6 +455,19 @@ namespace InkRunner.BlackInkPrototype
             countdownImage.sprite = sprite;
             countdownFallback.enabled = !sprite;
             countdownFallback.text = stage < 3 ? (3 - stage).ToString() : "시작!";
+        }
+
+        private void PlayCountdownSound(AudioClip clip)
+        {
+            if (!clip) return;
+            if (!countdownAudioSource)
+            {
+                countdownAudioSource = gameObject.AddComponent<AudioSource>();
+                countdownAudioSource.spatialBlend = 0f;
+                countdownAudioSource.playOnAwake = false;
+                countdownAudioSource.loop = false;
+            }
+            countdownAudioSource.PlayOneShot(clip);
         }
 
         private void BuildWindUI(Transform canvas)

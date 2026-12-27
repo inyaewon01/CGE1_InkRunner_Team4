@@ -78,6 +78,7 @@ namespace InkRunner.BlackInkPrototype
         public Sprite windItemSprite;
         public Vector2 windItemSize = new Vector2(0.5f, 0.5f);
         [Min(1)] public int windPlatformInterval = 4;
+        public AudioClip windPickupSound;
 
         [Header("Wind use presentation")]
         public Texture2D windEffectAtlas;
@@ -157,7 +158,7 @@ namespace InkRunner.BlackInkPrototype
         private PhysicsMaterial2D groundMaterial;
         private System.Random random;
         private Vector2 spawnPoint;
-        private float nextLeft, previousGap;
+        private float nextLeft, previousGap, previousDeckY;
         private int platformsUntilObstacle, nextObstacleVariant, previousPlatformVariant = -1;
         private bool hasRunnerStartedMoving;
         private bool flyingObstacleSpawned;
@@ -538,7 +539,29 @@ namespace InkRunner.BlackInkPrototype
             string platformName = stageExit ? "Stage exit" : useStartSprite ? "Start" : $"platform_{variant + 1}";
             GameObject platformObject = new GameObject($"Platform {TotalPlatformsCreated + 1:0000} - {platformName}");
             platformObject.transform.SetParent(generatedRoot, false);
-            platformObject.transform.position = new Vector3(nextLeft, spawnPoint.y, transform.position.z);
+            float deckY = spawnPoint.y;
+            if (TotalPlatformsCreated > 0 && controller && worldCamera)
+            {
+                float limit = controller.characterBodyHeight * 1.1f;
+                float depth = Mathf.Abs(worldCamera.transform.position.z - transform.position.z);
+                float bottom = worldCamera.ViewportToWorldPoint(new Vector3(0.5f, 0.09f, depth)).y;
+                float top = worldCamera.ViewportToWorldPoint(new Vector3(0.5f, 0.62f, depth)).y;
+                if (previousGap <= 0.0001f)
+                    deckY = previousDeckY;
+                else if (stageExit)
+                    deckY = Mathf.MoveTowards(previousDeckY, spawnPoint.y, limit);
+                else
+                {
+                    // Preserve the sampled step size by reversing direction at the screen limits.
+                    float delta = RandomRange(-limit, limit);
+                    deckY = previousDeckY + delta;
+                    if (deckY < bottom || deckY > top)
+                        deckY = previousDeckY - delta;
+                }
+                deckY = Mathf.Clamp(deckY, bottom, top);
+            }
+            previousDeckY = deckY;
+            platformObject.transform.position = new Vector3(nextLeft, deckY, transform.position.z);
 
             // A single edge follows both landings and the bridge crown without collider seams.
             // Adjacent edge hints keep contacts smooth across zero-gap tile boundaries.
@@ -678,7 +701,7 @@ namespace InkRunner.BlackInkPrototype
             var body = item.GetComponent<Rigidbody2D>();
             body.bodyType = RigidbodyType2D.Kinematic;
             body.gravityScale = 0f;
-            item.AddComponent<WindPickup>().Initialize(controller);
+            item.AddComponent<WindPickup>().Initialize(controller, windPickupSound);
         }
         // Clip the fixed arch at the height of the two stone caps. Both the renderer
         // placement and the single continuous collider use these same intersections.

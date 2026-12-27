@@ -28,6 +28,11 @@ public class ScoreUIManager : MonoBehaviour
     [SerializeField] private Sprite secondStagePanorama;
     [SerializeField] private Sprite thirdStagePanorama;
 
+    [Header("Score Header")]
+    [SerializeField] private Image resultHeaderImage;
+    [SerializeField] private Sprite gameOverSprite;
+    [SerializeField] private Sprite endSprite;
+
     [Header("Score Portrait")]
     [SerializeField] private Image resultPortrait;
     [SerializeField] private Sprite lowBlackPortrait;
@@ -35,13 +40,31 @@ public class ScoreUIManager : MonoBehaviour
     [SerializeField] private Sprite highBlackPortrait;
     [SerializeField] private Sprite highWhitePortrait;
 
+    [Header("Score Audio")]
+    [SerializeField] private AudioClip lowScoreSound;
+    [SerializeField] private AudioClip highScoreSound;
+
+    private const int HighScoreThreshold = 30000;
+    private AudioSource sfxSource;
+
     private bool isTransitioning = false;
 
     private void Awake()
     {
         ApplyStagePanorama();
+        ApplyResultHeader();
         ApplyResultPortrait();
         RegisterButtonEvents();
+    }
+
+    private void ApplyResultHeader()
+    {
+        if (!resultHeaderImage) return;
+
+        bool isHighScore = InkRunner.BlackInkPrototype.BlackInkTestController.LastRunScore > HighScoreThreshold;
+        Sprite targetSprite = isHighScore ? endSprite : gameOverSprite;
+        if (targetSprite != null)
+            resultHeaderImage.sprite = targetSprite;
     }
 
     private void ApplyResultPortrait()
@@ -71,6 +94,24 @@ public class ScoreUIManager : MonoBehaviour
     private void Start()
     {
         InitializeUI();
+        PlayResultSound();
+    }
+
+    private void PlayResultSound()
+    {
+        AudioClip clip = InkRunner.BlackInkPrototype.BlackInkTestController.LastRunScore >= HighScoreThreshold
+            ? highScoreSound
+            : lowScoreSound;
+        if (!clip) return;
+
+        if (!sfxSource)
+        {
+            sfxSource = gameObject.AddComponent<AudioSource>();
+            sfxSource.spatialBlend = 0f;
+            sfxSource.playOnAwake = false;
+            sfxSource.loop = false;
+        }
+        sfxSource.PlayOneShot(clip);
     }
 
     private void OnDestroy()
