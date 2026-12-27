@@ -4,7 +4,9 @@ Shader "InkRunner/BlackInkPrototype/InkGaugeUI"
     {
         [PerRendererData] _MainTex ("Source", 2D) = "white" {}
         _Color ("Tint", Color) = (1,1,1,1)
-        _SourceMode ("0 Original, 1 Brush, 2 Red frame", Float) = 0
+        _SourceMode ("0 Original, 1 Brush, 2 Red frame, 3 Ink arc", Float) = 0
+        [HideInInspector] _StrokeRect ("UV center and inverse half-size", Vector) = (0.5,0.5,2,2)
+        [HideInInspector] _InkFraction ("Remaining", Float) = 1
         _StencilComp ("Stencil Comparison", Float) = 8
         _Stencil ("Stencil ID", Float) = 0
         _StencilOp ("Stencil Operation", Float) = 0
@@ -36,7 +38,8 @@ Shader "InkRunner/BlackInkPrototype/InkGaugeUI"
             CGPROGRAM
             #pragma vertex vert
             #pragma fragment frag
-            #pragma target 2.0
+            #pragma target 2.5
+            #pragma editor_sync_compilation
             #pragma multi_compile_local _ UNITY_UI_CLIP_RECT
             #pragma multi_compile_local _ UNITY_UI_ALPHACLIP
             #include "UnityCG.cginc"
@@ -61,6 +64,27 @@ Shader "InkRunner/BlackInkPrototype/InkGaugeUI"
             fixed4 _TextureSampleAdd;
             float4 _ClipRect;
             float _SourceMode;
+            float4 _StrokeRect;
+            float _InkFraction;
+
+            // The UVs stay fixed when the selected and standby gauges swap sizes.
+            float brushTip(float2 uv)
+            {
+                float2 p = (uv - _StrokeRect.xy) * _StrokeRect.zw;
+                float r = length(p);
+                // Clockwise from six o'clock, matching the Image's radial fill.
+                float t = frac(atan2(-p.x, -p.y) / (2.0 * UNITY_PI) + 1.0);
+                // Narrow the dry tips at very low fill and rejoin them at full ink.
+                float taper = min(0.042, 0.78 * min(_InkFraction, 1.0 - _InkFraction));
+                // The brush presses down at the base, then lifts in uneven tapered tufts.
+                float contact = (r - 0.816) * 7.4;
+                float heel = t - taper * min(0.52, contact * contact);
+                float tufts = min(abs(r - 0.802) * 9.0, 0.13 + abs(r - 0.866) * 11.0);
+                tufts = min(tufts, 0.34 + abs(r - 0.738) * 14.0);
+                float tip = _InkFraction - t - taper * min(0.84, tufts);
+                return saturate(min(heel, tip) * 650.0 + 0.5);
+            }
+
             v2f vert(appdata input)
             {
                 v2f output;
@@ -77,7 +101,13 @@ Shader "InkRunner/BlackInkPrototype/InkGaugeUI"
                 fixed4 texel = tex2D(_MainTex, input.texcoord) + _TextureSampleAdd;
                 float redChroma = texel.r - max(texel.g, texel.b);
                 float redAmount = smoothstep(0.035, 0.12, redChroma);
-                if (_SourceMode > 1.5)
+                if (_SourceMode > 2.5)
+                {
+                    // Use only the brush coverage so the UI edge can use its own tint.
+                    texel.rgb = 1;
+                    if (_InkFraction < 1.0) texel.a *= brushTip(input.texcoord);
+                }
+                else if (_SourceMode > 1.5)
                 {
                     // The left cap overlaps the brush in the original composite.
                     // Keep the red frame and discard the dark shaft / light bristles.

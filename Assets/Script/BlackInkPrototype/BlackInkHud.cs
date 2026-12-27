@@ -18,12 +18,12 @@ namespace InkRunner.BlackInkPrototype
         public Vector2 scoreSize = new Vector2(460f, 70f);
         [Min(1f)] public float scoreFontSize = 44f;
         [Header("Ink selection rings")]
-        public Texture2D blackRingTexture;
-        public Texture2D whiteRingTexture;
-        public Vector2 mainRingPosition = new Vector2(120f, 120f);
-        public Vector2 standbyRingPosition = new Vector2(230f, 165f);
-        public float mainRingSize = 200f;
-        public float standbyRingSize = 100f;
+        public Sprite blackRingSprite;
+        public Sprite whiteRingSprite;
+        public Vector2 mainRingPosition = new Vector2(168f, 156f);
+        public Vector2 standbyRingPosition = new Vector2(316.5f, 216.75f);
+        public float mainRingSize = 270f;
+        public float standbyRingSize = 135f;
         private Image blackRing, whiteRing;
         private RectTransform blackRingRoot, whiteRingRoot;
         private bool selectedWhite;
@@ -56,7 +56,6 @@ namespace InkRunner.BlackInkPrototype
         private readonly List<Image> scoreImages = new List<Image>();
         private readonly List<Image> digitImages = new List<Image>();
         private int displayedScore = -1;
-        private readonly List<Sprite> gaugeSprites = new List<Sprite>(2);
         private static readonly Color Paper = new Color(0.97f, 0.95f, 0.90f, 0.97f);
         private static readonly Color Ink = new Color(0.13f, 0.12f, 0.11f, 1f);
         private static readonly Color Red = new Color(0.57f, 0.12f, 0.10f, 1f);
@@ -83,8 +82,9 @@ namespace InkRunner.BlackInkPrototype
         private Texture2D deathMask;
         private RawImage polearmGlow;
         private TextMeshProUGUI polearmMark;
-        private Material brushMaterial;
-        private Material frameMaterial;
+        private static readonly int InkFraction = Shader.PropertyToID("_InkFraction");
+        private Material blackRingMaterial;
+        private Material whiteRingMaterial;
         private GameObject ownedEventSystem;
         private Action resetAction;
         private Action refillAction;
@@ -166,8 +166,10 @@ namespace InkRunner.BlackInkPrototype
             panel.gameObject.SetActive(false);
             instructions.gameObject.SetActive(false);
             status.gameObject.SetActive(false);
-            blackRing = BuildRing("Black ink gauge", canvasObject.transform, blackRingTexture, out blackRingRoot);
-            whiteRing = BuildRing("White ink gauge", canvasObject.transform, whiteRingTexture, out whiteRingRoot);
+            blackRing = BuildRing("Black ink gauge", canvasObject.transform, blackRingSprite, false,
+                out blackRingRoot, out blackRingMaterial);
+            whiteRing = BuildRing("White ink gauge", canvasObject.transform, whiteRingSprite, true,
+                out whiteRingRoot, out whiteRingMaterial);
             UpdateRings(false);
             BuildCountdown(canvasObject.transform);
             BuildWindUI(canvasObject.transform);
@@ -300,12 +302,12 @@ namespace InkRunner.BlackInkPrototype
             lastStrokes = strokes;
             float value = Mathf.Clamp(current, 0f, Mathf.Max(0f, maximum));
             float fraction = maximum > 0f ? Mathf.Clamp01(value / maximum) : 0f;
-            blackRing.fillAmount = fraction;
+            SetRemaining(blackRing, blackRingMaterial, fraction);
             float availableLength = costPerUnit > 0f ? value / costPerUnit : 0f;
             inkReadout.text = $"BLACK  {value:0.0} / {Mathf.Max(0f, maximum):0.0}   |   {availableLength:0.00} u available";
             float whiteValue = Mathf.Clamp(whiteCurrent, 0f, Mathf.Max(0f, whiteMaximum));
             float whiteFraction = whiteMaximum > 0f ? Mathf.Clamp01(whiteValue / whiteMaximum) : 0f;
-            whiteRing.fillAmount = whiteFraction;
+            SetRemaining(whiteRing, whiteRingMaterial, whiteFraction);
             float whiteAvailableLength = whiteCostPerUnit > 0f ? whiteValue / whiteCostPerUnit : 0f;
             whiteInkReadout.text = $"WHITE  {whiteValue:0.0} / {Mathf.Max(0f, whiteMaximum):0.0}   |   {whiteAvailableLength:0.00} u available";
             inkColorLabel.text = inkColor;
@@ -537,19 +539,39 @@ namespace InkRunner.BlackInkPrototype
             LayoutScoreSprites();
         }
 
-        private Image BuildRing(string name, Transform canvas, Texture2D texture, out RectTransform root)
+        private static void SetRemaining(Image fill, Material ink, float amount)
+        {
+            if (fill.fillAmount == amount) return;
+            fill.fillAmount = amount;
+            if (ink) ink.SetFloat(InkFraction, fill.fillAmount);
+        }
+
+        private Image BuildRing(string name, Transform canvas, Sprite sprite, bool white,
+            out RectTransform root, out Material ink)
         {
             root = Rect(name, canvas, Vector2.zero, Vector2.one, Vector2.zero);
             root.pivot = new Vector2(0.5f, 0.5f);
-            Sprite sprite = null;
-            if (texture)
-            {
-                sprite = Sprite.Create(texture, new UnityEngine.Rect(0f, 0f, texture.width, texture.height),
-                    new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
-                gaugeSprites.Add(sprite);
-            }
-            CreateRingImage("Empty ring (20%)", root, sprite, 0.2f);
+            CreateRingImage("Empty ring", root, sprite, white ? 0.15f : 0.42f);
             var fill = CreateRingImage("Remaining ink", root, sprite, 1f);
+
+            // Radial360 is the meter. The shader just feathers its two cut edges.
+            ink = null;
+            if (gaugeShader && gaugeShader.isSupported && sprite)
+            {
+                var uv = UnityEngine.Sprites.DataUtility.GetOuterUV(sprite);
+                ink = new Material(gaugeShader) { name = name + " tip" };
+                ink.SetFloat("_SourceMode", 3f);
+                ink.SetVector("_StrokeRect", new Vector4((uv.x + uv.z) * 0.5f, (uv.y + uv.w) * 0.5f,
+                    2f / (uv.z - uv.x), 2f / (uv.w - uv.y)));
+                fill.material = ink;
+                fill.color = white ? new Color32(250, 238, 222, 255) : new Color32(36, 22, 28, 255);
+            }
+
+            // A soft contact edge keeps a thin stroke visible over the stone floor.
+            var outline = fill.gameObject.AddComponent<Outline>();
+            outline.effectColor = white ? new Color(0.14f, 0.09f, 0.11f, 0.45f)
+                                        : new Color(0.76f, 0.71f, 0.67f, 0.24f);
+            outline.effectDistance = Vector2.one * 0.95f;
             fill.type = Image.Type.Filled;
             fill.fillMethod = Image.FillMethod.Radial360;
             fill.fillOrigin = (int)Image.Origin360.Bottom;
@@ -582,8 +604,13 @@ namespace InkRunner.BlackInkPrototype
             standby.anchoredPosition = standbyRingPosition;
             main.sizeDelta = Vector2.one * mainRingSize;
             standby.sizeDelta = Vector2.one * standbyRingSize;
-            standby.SetAsLastSibling();
-            main.SetAsLastSibling();
+            // Keep the two gauges in front without rebuilding the canvas every frame.
+            int last = main.parent.childCount - 1;
+            if (main.GetSiblingIndex() != last || standby.GetSiblingIndex() != last - 1)
+            {
+                standby.SetAsLastSibling();
+                main.SetAsLastSibling();
+            }
         }
 
         private static float GaugeHeight(Image image, float width)
@@ -732,8 +759,6 @@ namespace InkRunner.BlackInkPrototype
             hudCanvas = null;
             raycaster = null;
             blockingRects.Clear();
-            foreach (var sprite in gaugeSprites) Release(sprite);
-            gaugeSprites.Clear();
             blackRingRoot = whiteRingRoot = scoreRoot = null;
             deathVignette = null;
             polearmGlow = null;
@@ -742,12 +767,12 @@ namespace InkRunner.BlackInkPrototype
             deathMask = null;
             Release(fillTexture);
             Release(whiteFillTexture);
-            Release(brushMaterial);
-            Release(frameMaterial);
+            Release(blackRingMaterial);
+            Release(whiteRingMaterial);
             fillTexture = null;
             whiteFillTexture = null;
-            brushMaterial = null;
-            frameMaterial = null;
+            blackRingMaterial = null;
+            whiteRingMaterial = null;
         }
 
         private static void Release(UnityEngine.Object value)

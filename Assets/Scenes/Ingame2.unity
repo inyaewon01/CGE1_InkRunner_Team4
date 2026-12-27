@@ -1424,12 +1424,12 @@ MonoBehaviour:
   scorePosition: {x: -40, y: -30}
   scoreSize: {x: 460, y: 70}
   scoreFontSize: 44
-  blackRingTexture: {fileID: 2800000, guid: 66676cc1a0d748658701c5f3e6d92c2f, type: 3}
-  whiteRingTexture: {fileID: 2800000, guid: ef459c22c5654552b1d3c22d334942b6, type: 3}
-  mainRingPosition: {x: 120, y: 120}
-  standbyRingPosition: {x: 230, y: 165}
-  mainRingSize: 200
-  standbyRingSize: 100
+  blackRingSprite: {fileID: 21300000, guid: 52f4859a08a847ffb59fe4cc15425c18, type: 3}
+  whiteRingSprite: {fileID: 21300002, guid: 52f4859a08a847ffb59fe4cc15425c18, type: 3}
+  mainRingPosition: {x: 168, y: 156}
+  standbyRingPosition: {x: 316.5, y: 216.75}
+  mainRingSize: 270
+  standbyRingSize: 135
   windIconSprite: {fileID: 21300000, guid: c08a0256a2214a1bbd525d7c26bd52af, type: 3}
   windUIPosition: {x: -40, y: 10}
   windUISize: {x: 260, y: 128}
