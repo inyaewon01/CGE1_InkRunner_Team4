@@ -28,6 +28,11 @@ public class ScoreUIManager : MonoBehaviour
     [SerializeField] private Sprite secondStagePanorama;
     [SerializeField] private Sprite thirdStagePanorama;
 
+    [Header("Score Header")]
+    [SerializeField] private Image resultHeaderImage;
+    [SerializeField] private Sprite gameOverSprite;
+    [SerializeField] private Sprite endSprite;
+
     [Header("Score Portrait")]
     [SerializeField] private Image resultPortrait;
     [SerializeField] private Sprite lowBlackPortrait;
@@ -47,8 +52,19 @@ public class ScoreUIManager : MonoBehaviour
     private void Awake()
     {
         ApplyStagePanorama();
+        ApplyResultHeader();
         ApplyResultPortrait();
         RegisterButtonEvents();
+    }
+
+    private void ApplyResultHeader()
+    {
+        if (!resultHeaderImage) return;
+
+        bool isHighScore = InkRunner.BlackInkPrototype.BlackInkTestController.LastRunScore > HighScoreThreshold;
+        Sprite targetSprite = isHighScore ? endSprite : gameOverSprite;
+        if (targetSprite != null)
+            resultHeaderImage.sprite = targetSprite;
     }
 
     private void ApplyResultPortrait()
