@@ -61,7 +61,7 @@ namespace InkRunner.BlackInkPrototype
             if (sound) sound.Stop();
         }
 
-        internal void ConfigureRising(BlackInkTestController controller, Texture2D texture, float speed, float ground, Material outlineMaterial)
+        internal void ConfigureRising(BlackInkTestController controller, Sprite source, float speed, float ground, Material outlineMaterial)
         {
             game = controller;
             Rising = true;
@@ -70,8 +70,11 @@ namespace InkRunner.BlackInkPrototype
             AnchorX = transform.position.x;
             lethal = true;
             art = GetComponent<SpriteRenderer>();
-            risingSprite = Sprite.Create(texture, new Rect(texture.width * 0.44f, texture.height * 0.06f,
-                texture.width * 0.18f, texture.height * 0.86f), new Vector2(0.5f, 0f), 100f, 0, SpriteMeshType.FullRect);
+            // The original crop is relative to the spear sprite, not the entire atlas page.
+            Rect region = source.textureRect;
+            var blade = new Rect(region.x + region.width * 0.44f, region.y + region.height * 0.06f,
+                region.width * 0.18f, region.height * 0.86f);
+            risingSprite = Sprite.Create(source.texture, blade, new Vector2(0.5f, 0f), 100f, 0, SpriteMeshType.FullRect);
             art.sprite = risingSprite;
             float scale = game.characterBodyHeight * 1.5f / risingSprite.bounds.size.y;
             transform.localScale = Vector3.one * scale;

@@ -58,7 +58,7 @@ namespace InkRunner.BlackInkPrototype
         [Range(0.1f, 1f)] public float whiteInkCoverageThreshold = 0.6f;
 
         [Header("Rising spears (later stages only)")]
-        public Texture2D risingSpearTexture;
+        public Sprite risingSpearSprite;
         [Min(0.1f)] public float risingSpearSpeed = 1.5f;
         [Min(10f)] public float risingSpearCooldown = 10f;
         public Material risingSpearMaterial;
@@ -631,7 +631,7 @@ namespace InkRunner.BlackInkPrototype
                 float margin = Mathf.Min(0.48f, width * 0.4f);
                 platform.eaveLandingX = RandomRange(platform.left + margin, platform.right - margin);
             }
-            if (!platform.eaveLandingX.HasValue && risingSpearTexture && gameObject.scene.name != "Ingame" && !stageExit &&
+            if (!platform.eaveLandingX.HasValue && risingSpearSprite && gameObject.scene.name != "Ingame" && !stageExit &&
                 !platform.hasObstacle && !platform.isBridge && TotalPlatformsCreated > 0 && gapAfter > 0.2f)
             {
                 platform.obstacle = new GameObject("Rising spear");
@@ -640,7 +640,7 @@ namespace InkRunner.BlackInkPrototype
                 var renderer = platform.obstacle.AddComponent<SpriteRenderer>();
                 renderer.sortingOrder = 4;
                 platform.sweep = platform.obstacle.AddComponent<PolearmSweep>();
-                platform.sweep.ConfigureRising(controller, risingSpearTexture, risingSpearSpeed, platformObject.transform.position.y, risingSpearMaterial);
+                platform.sweep.ConfigureRising(controller, risingSpearSprite, risingSpearSpeed, platformObject.transform.position.y, risingSpearMaterial);
                 platform.hasObstacle = true;
                 ActiveObstacleCount++;
             }
