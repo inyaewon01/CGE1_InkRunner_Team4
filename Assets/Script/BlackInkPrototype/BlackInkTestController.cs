@@ -1224,12 +1224,21 @@ namespace InkRunner.BlackInkPrototype
         private bool IsOverUI(Vector2 screen) => hud && hud.IsScreenPointOverUI(screen);
         private static bool InWindow(Vector2 screen) => screen.x >= 0f && screen.y >= 0f && screen.x < Screen.width && screen.y < Screen.height;
 
+        private Bounds DrawingExclusionBounds()
+        {
+            Bounds body = characterBody.bounds;
+            float feet = body.min.y;
+            body.Expand(Thickness * 0.5f + 0.04f);
+            // Ink extends below the cursor, so no extra clearance is needed underfoot.
+            body.min = new Vector3(body.min.x, feet, body.min.z);
+            return body;
+        }
+
         private bool PointAllowed(Vector2 local)
         {
             if (!InsideDrawingArea(local)) return false;
             Vector2 world = inkRoot.TransformPoint(local);
-            Bounds body = characterBody.bounds;
-            body.Expand(Thickness * 0.5f + 0.04f);
+            Bounds body = DrawingExclusionBounds();
             if (body.Contains(new Vector3(world.x, world.y, body.center.z))) return false;
             foreach (Collider2D zone in noDrawZones)
                 if (zone && zone.enabled && zone.OverlapPoint(world)) return false;
@@ -1360,8 +1369,7 @@ namespace InkRunner.BlackInkPrototype
         {
             if (!InsideDrawingArea(localEnd)) return false;
             Vector2 a = inkRoot.TransformPoint(localStart), b = inkRoot.TransformPoint(localEnd);
-            Bounds body = characterBody.bounds;
-            body.Expand(Thickness * 0.5f + 0.04f);
+            Bounds body = DrawingExclusionBounds();
             Vector2 brushDirection = inkRoot.TransformVector(InkPathMath.BrushDirection(localStart, localEnd));
             if (InkPathMath.BodyIntersectsBounds(a, b, Thickness, body, brushDirection)) return false;
             foreach (Collider2D zone in noDrawZones)
