@@ -538,14 +538,26 @@ namespace InkRunner.BlackInkPrototype
             string platformName = stageExit ? "Stage exit" : useStartSprite ? "Start" : $"platform_{variant + 1}";
             GameObject platformObject = new GameObject($"Platform {TotalPlatformsCreated + 1:0000} - {platformName}");
             platformObject.transform.SetParent(generatedRoot, false);
-            // Limit both the step from the previous deck and total drift in the fixed camera.
             float deckY = spawnPoint.y;
-            if (!stageExit && TotalPlatformsCreated > 0 && controller)
+            if (TotalPlatformsCreated > 0 && controller && worldCamera)
             {
                 float limit = controller.characterBodyHeight * 1.1f;
-                deckY = previousGap <= 0.0001f ? previousDeckY : RandomRange(
-                    Mathf.Max(previousDeckY, spawnPoint.y) - limit,
-                    Mathf.Min(previousDeckY, spawnPoint.y) + limit);
+                float depth = Mathf.Abs(worldCamera.transform.position.z - transform.position.z);
+                float bottom = worldCamera.ViewportToWorldPoint(new Vector3(0.5f, 0.09f, depth)).y;
+                float top = worldCamera.ViewportToWorldPoint(new Vector3(0.5f, 0.62f, depth)).y;
+                if (previousGap <= 0.0001f)
+                    deckY = previousDeckY;
+                else if (stageExit)
+                    deckY = Mathf.MoveTowards(previousDeckY, spawnPoint.y, limit);
+                else
+                {
+                    // Preserve the sampled step size by reversing direction at the screen limits.
+                    float delta = RandomRange(-limit, limit);
+                    deckY = previousDeckY + delta;
+                    if (deckY < bottom || deckY > top)
+                        deckY = previousDeckY - delta;
+                }
+                deckY = Mathf.Clamp(deckY, bottom, top);
             }
             previousDeckY = deckY;
             platformObject.transform.position = new Vector3(nextLeft, deckY, transform.position.z);
